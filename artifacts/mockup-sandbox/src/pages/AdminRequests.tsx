@@ -37,6 +37,7 @@ import AdminUserProfileDialog from "@/components/AdminUserProfileDialog";
 import { useTranslation } from "@/lib/i18n/context";
 import { toast } from "@/components/ui/toast";
 import * as api from "@/lib/api";
+import { ApiConnectionError } from "@/components/ApiConnectionError";
 
 const statusBadge = (status: string) => {
   const map: Record<string, string> = {
@@ -94,6 +95,7 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
 
   const [requests, setRequests] = useState<api.RequestEngagement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [sortField, setSortField] = useState<string>("createdAt");
@@ -114,6 +116,7 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
 
   const fetchRequests = useCallback(async () => {
     setLoading(true);
+    setFetchError(null);
     try {
       const result = await api.getRequestEngagement({
         search,
@@ -124,7 +127,7 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
       setRequests(result.data || []);
       setTotalPages(result.meta?.totalPages || 1);
     } catch (err) {
-      console.error("Failed to fetch requests:", err);
+      setFetchError(err instanceof Error ? err.message : "Failed to load requests");
     } finally {
       setLoading(false);
     }
@@ -324,6 +327,9 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
 
   return (
     <div className="space-y-4">
+      {fetchError && !loading && (
+        <ApiConnectionError message={fetchError} onRetry={fetchRequests} />
+      )}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
         <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">
           <div className="relative w-full sm:w-60">

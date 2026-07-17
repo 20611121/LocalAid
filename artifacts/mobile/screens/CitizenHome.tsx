@@ -55,7 +55,7 @@ export default function CitizenHome() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, connectivity } = useAuth();
   const { requests, notifications, campaigns, refreshData } = useData();
   const { t } = useLanguage();
 
@@ -191,6 +191,24 @@ export default function CitizenHome() {
           icon={<Feather name="plus" size={18} color={colors.primary} />}
         />
       </LinearGradient>
+
+      {connectivity === "offline" && (
+        <View
+          style={{
+            backgroundColor: "#FEF3C7",
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <Feather name="wifi-off" size={14} color="#92400E" />
+          <Text style={{ fontSize: 13, color: "#92400E", fontFamily: "Inter_500Medium" }}>
+            {t("offline") || "You're offline. Some features may be unavailable."}
+          </Text>
+        </View>
+      )}
 
       <ScrollView
         style={{ flex: 1 }}

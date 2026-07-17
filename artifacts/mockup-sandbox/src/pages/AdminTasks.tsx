@@ -40,6 +40,7 @@ import AdminUserProfileDialog from "@/components/AdminUserProfileDialog";
 import { useTranslation } from "@/lib/i18n/context";
 import * as api from "@/lib/api";
 import { toast } from "@/components/ui/toast";
+import { ApiConnectionError } from "@/components/ApiConnectionError";
 
 const statuses = [
   "all",
@@ -113,6 +114,7 @@ export default function AdminTasks({ onAction }: { onAction?: () => void }) {
   const [tasks, setTasks] = useState<api.TaskDashboardRequest[]>([]);
   const [volunteers, setVolunteers] = useState<api.User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [page, setPage] = useState(1);
@@ -135,6 +137,7 @@ export default function AdminTasks({ onAction }: { onAction?: () => void }) {
 
   const fetchTasks = useCallback(async () => {
     setLoading(true);
+    setFetchError(null);
     try {
       const [taskResult, statsResult] = await Promise.all([
         api.getTaskDashboard({
@@ -149,7 +152,7 @@ export default function AdminTasks({ onAction }: { onAction?: () => void }) {
       setTotalPages(taskResult.meta?.totalPages || 1);
       setStats(statsResult);
     } catch (err) {
-      console.error("Failed to fetch task dashboard data:", err);
+      setFetchError(err instanceof Error ? err.message : "Failed to load tasks");
     } finally {
       setLoading(false);
     }
@@ -376,6 +379,9 @@ export default function AdminTasks({ onAction }: { onAction?: () => void }) {
 
   return (
     <div className="space-y-5">
+      {fetchError && !loading && (
+        <ApiConnectionError message={fetchError} onRetry={fetchTasks} />
+      )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">

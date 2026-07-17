@@ -26,6 +26,7 @@ import { useTranslation } from "@/lib/i18n/context";
 import { Users, ClipboardList, Activity, Trophy, ShieldAlert, Award, ChevronRight, UserCheck, Building2, UserCog, FileDown, Loader2, Download } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import * as api from "@/lib/api";
+import { ApiConnectionError } from "@/components/ApiConnectionError";
 
 interface Props {
   dashboardData: any;
@@ -83,6 +84,8 @@ export default function AdminAnalytics({
   const [impactReport, setImpactReport] = useState<api.ImpactReport | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
   const [reportDateRange, setReportDateRange] = useState({ start: "", end: "" });
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
+  const [analyticsError, setAnalyticsError] = useState<string | null>(null);
 
   const handleGenerateReport = async () => {
     if (!reportDateRange.start || !reportDateRange.end) {
@@ -105,12 +108,21 @@ export default function AdminAnalytics({
   };
 
   useEffect(() => {
-    api.getTaskStats().then(setTaskStats).catch(() => {});
-    api.request("/admin/tasks/completion-metrics").then(setMetrics).catch(() => {});
-    api.getRegistrationTrend().then(setRegistrationTrend).catch(() => {});
-    api.getPriorityBreakdown().then(setPriorityData).catch(() => {});
-    api.getResolutionTimeline().then(setResolutionTimeline).catch(() => {});
-    api.getDistrictCoverage().then(setCoverageData).catch(() => {});
+    setAnalyticsLoading(true);
+    setAnalyticsError(null);
+    Promise.allSettled([
+      api.getTaskStats().then(setTaskStats),
+      api.request("/admin/tasks/completion-metrics").then(setMetrics),
+      api.getRegistrationTrend().then(setRegistrationTrend),
+      api.getPriorityBreakdown().then(setPriorityData),
+      api.getResolutionTimeline().then(setResolutionTimeline),
+      api.getDistrictCoverage().then(setCoverageData),
+    ]).then((results) => {
+      const failures = results.filter((r) => r.status === "rejected");
+      if (failures.length === results.length) {
+        setAnalyticsError("Failed to load analytics data");
+      }
+    }).finally(() => setAnalyticsLoading(false));
   }, []);
 
   const totalCitizens = dashboardData?.totalCitizens || 0;
@@ -230,6 +242,25 @@ export default function AdminAnalytics({
 
   return (
     <div className="space-y-6">
+      {analyticsError && !analyticsLoading && (
+        <ApiConnectionError message={analyticsError} onRetry={() => {
+          setAnalyticsLoading(true);
+          setAnalyticsError(null);
+          Promise.allSettled([
+            api.getTaskStats().then(setTaskStats),
+            api.request("/admin/tasks/completion-metrics").then(setMetrics),
+            api.getRegistrationTrend().then(setRegistrationTrend),
+            api.getPriorityBreakdown().then(setPriorityData),
+            api.getResolutionTimeline().then(setResolutionTimeline),
+            api.getDistrictCoverage().then(setCoverageData),
+          ]).then((results) => {
+            const failures = results.filter((r) => r.status === "rejected");
+            if (failures.length === results.length) {
+              setAnalyticsError("Failed to load analytics data");
+            }
+          }).finally(() => setAnalyticsLoading(false));
+        }} />
+      )}
       {/* Tab Select Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
         <div>

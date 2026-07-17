@@ -18,7 +18,7 @@ export default function VolunteerHome() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, connectivity } = useAuth();
   const { requests, notifications, campaigns, refreshData } = useData();
   const { t } = useLanguage();
   const [refreshing, setRefreshing] = useState(false);
@@ -270,6 +270,24 @@ export default function VolunteerHome() {
           </View>
         </View>
       </LinearGradient>
+
+      {connectivity === "offline" && (
+        <View
+          style={{
+            backgroundColor: "#FEF3C7",
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <Feather name="wifi-off" size={14} color="#92400E" />
+          <Text style={{ fontSize: 13, color: "#92400E", fontFamily: "Inter_500Medium" }}>
+            {t("offline") || "You're offline. Some features may be unavailable."}
+          </Text>
+        </View>
+      )}
 
       <ScrollView
         style={{ flex: 1 }}

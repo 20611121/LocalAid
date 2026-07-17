@@ -36,6 +36,7 @@ import AdminUserProfileDialog from "@/components/AdminUserProfileDialog";
 import { useTranslation } from "@/lib/i18n/context";
 import * as api from "@/lib/api";
 import { toast } from "@/components/ui/toast";
+import { ApiConnectionError } from "@/components/ApiConnectionError";
 
 const roleBadge = (role: string) => {
   const map: Record<string, string> = {
@@ -77,6 +78,7 @@ export default function AdminUsers({ onAction }: { onAction?: () => void }) {
 
   const [users, setUsers] = useState<api.User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState(initialRole);
   const [statusFilter, setStatusFilter] = useState(initialStatus);
@@ -102,12 +104,13 @@ export default function AdminUsers({ onAction }: { onAction?: () => void }) {
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
+    setFetchError(null);
     try {
       const result = await api.getUsers({ limit: 1000 });
       setUsers(result.data || []);
       setTotalPages((result as any).meta?.totalPages || 1);
     } catch (err) {
-      console.error("Failed to fetch users:", err);
+      setFetchError(err instanceof Error ? err.message : "Failed to load users");
     } finally {
       setLoading(false);
     }
@@ -348,6 +351,9 @@ export default function AdminUsers({ onAction }: { onAction?: () => void }) {
 
   return (
     <div className="space-y-4">
+      {fetchError && !loading && (
+        <ApiConnectionError message={fetchError} onRetry={fetchUsers} />
+      )}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
         <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">
           <div className="relative w-full sm:w-60">
