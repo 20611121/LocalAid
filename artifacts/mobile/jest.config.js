@@ -6,9 +6,8 @@ module.exports = {
   transform: {
     "^.+\\.(js|jsx|ts|tsx)$": "babel-jest",
   },
-  transformIgnorePatterns: [
-    "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|react-native-reanimated|react-native-gesture-handler|react-native-screens|react-native-safe-area-context|react-native-maps|react-native-get-random-values|expo-secure-store|expo-font|expo-haptics|expo-image-picker|expo-notifications|expo-router|react-native-worklets)/)",
-  ],
+  // jest-expo preset handles transformIgnorePatterns correctly
+  // Only override if you need to transform specific node_modules packages
   testEnvironment: "jsdom",
   setupFiles: [],
   setupFilesAfterEnv: ["./tests/setup.ts"],
