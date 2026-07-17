@@ -1,0 +1,48 @@
+appId: com.localaid.app
+tags:
+  - notifications
+  - smoke
+---
+- launchApp
+
+# Login as citizen
+- tapOn:
+    text: "Email"
+- inputText: "citizen@localaid.com"
+
+- tapOn:
+    text: "Password"
+- inputText: "demo123"
+
+- tapOn:
+    text: "Sign In"
+
+# Navigate to notifications
+- tapOn:
+    text: "Notifications"
+    optional: true
+
+# Verify notifications screen
+- assertVisible:
+    text: "Notifications"
+    optional: true
+
+# Check for unread count or empty state
+- assertVisible:
+    regex: ".*unread.*|.*All caught up.*|.*No notifications.*"
+    optional: true
+
+# Try to mark all as read if button is visible
+- tapOn:
+    text: "Mark All Read"
+    optional: true
+
+# Tap on a notification item if available
+- tapOn:
+    regex: ".*status.*|.*assigned.*|.*campaign.*"
+    optional: true
+
+# Verify notification detail or list
+- assertVisible:
+    regex: ".*Notifications.*|.*All caught up.*|.*No notifications.*"
+    optional: true

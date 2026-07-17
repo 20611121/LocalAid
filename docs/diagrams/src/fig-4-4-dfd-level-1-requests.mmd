@@ -1,0 +1,41 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#4A90D9', 'primaryTextColor': '#fff', 'primaryBorderColor': '#2E6BA6', 'lineColor': '#5C5C5C', 'fontSize': '13px'}}}%%
+graph TB
+    subgraph EXTERNAL["External Entities"]
+        CITIZEN["Citizen"]
+        VOLUNTEER["Volunteer"]
+    end
+
+    subgraph P2["Manage Help Requests (P2)"]
+        P21["2.1\nSubmit\nRequest"]
+        P22["2.2\nAssign\nVolunteer"]
+        P23["2.3\nUpdate Request\nStatus"]
+        P24["2.4\nRecord Timeline\nEntry"]
+    end
+
+    subgraph STORES["Data Stores"]
+        D2[("Requests")]
+    end
+
+    CITIZEN -->|"request payload"| P21
+    P21 -->|"new request"| D2
+
+    P21 -->|"request created event"| P22
+    P22 -->|"assign volunteer"| D2
+    VOLUNTEER -->|"accept / decline"| P22
+
+    VOLUNTEER -->|"status change"| P23
+    P23 -->|"updated status"| D2
+    CITIZEN -->|"view status"| P23
+
+    P23 -->|"status changed event"| P24
+    P24 -->|"append timeline"| D2
+
+    P22 -->|"assignment event"| P24
+
+    classDef entity fill:#F5A623,stroke:#D4891A,color:#fff,stroke-width:2px
+    classDef process fill:#4A90D9,stroke:#2E6BA6,color:#fff,stroke-width:2px
+    classDef store fill:#E8F4FD,stroke:#4A90D9,color:#333,stroke-width:2px
+
+    class CITIZEN,VOLUNTEER entity
+    class P21,P22,P23,P24 process
+    class D2 store

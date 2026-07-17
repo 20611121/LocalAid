@@ -1,0 +1,18 @@
+%%{init: {'theme': 'base', 'themeVariables': {'actorTextColor': '#fff', 'actorBkg': '#4A90D9', 'actorBorder': '#2E6BA6', 'signalColor': '#5C5C5C', 'signalTextColor': '#333', 'labelBoxBkgColor': '#F5F5F5', 'fontSize': '13px'}}}%%
+sequenceDiagram
+    actor User as Mobile App
+    participant API as Express API
+    participant DB as MongoDB
+
+    User->>API: POST /api/requests {title, description, category, urgency, location}
+
+    alt Zod validation passes
+        API->>API: Generate unique request ID
+        API->>DB: Request.create(requestData)
+        DB-->>API: saved document
+        API-->>User: 201 {request} (confirmed)
+        User->>User: Reconcile optimistic local entry with confirmed response
+    else Zod validation fails
+        API-->>User: 400 Validation error {errors}
+        User->>User: Display validation errors to user
+    end

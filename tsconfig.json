@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "exclude": ["node_modules", "dist", "build"],
+  "references": [
+    {
+      "path": "./lib/mongodb"
+    }
+  ]
+}

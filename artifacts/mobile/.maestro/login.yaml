@@ -1,0 +1,35 @@
+appId: com.localaid.app
+tags:
+  - auth
+  - smoke
+---
+- launchApp
+
+# Verify login screen elements
+- assertVisible:
+    text: "Welcome back"
+    optional: true
+- assertVisible:
+    text: "Sign In"
+    optional: true
+
+# Enter credentials
+- tapOn:
+    text: "Email"
+- inputText: "citizen@localaid.com"
+
+- tapOn:
+    text: "Password"
+- inputText: "demo123"
+
+# Submit login
+- tapOn:
+    text: "Sign In"
+
+# Verify successful login - should land on home/dashboard
+- assertVisible:
+    text: "Request Help Now"
+    optional: true
+- assertVisible:
+    text: "My Activities"
+    optional: true

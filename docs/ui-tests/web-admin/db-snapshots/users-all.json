@@ -1,0 +1,1400 @@
+[
+  {
+    "_id": "6a59959d2b1c9c3547e16a33",
+    "id": "usr-1784255900537-lltvhb",
+    "displayId": "VOL-0015",
+    "name": "RaceVol",
+    "email": "race_vol_1784255900331@x.com",
+    "role": "volunteer",
+    "phone": "+9779076207237",
+    "isVerified": false,
+    "accountStatus": "active",
+    "location": {
+      "district": "Kathmandu"
+    },
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-17T02:38:21.251Z",
+    "updatedAt": "2026-07-17T02:38:21.251Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a5995952b1c9c3547e169b3",
+    "id": "usr-1784255893453-ko8a7y",
+    "displayId": "CIT-0017",
+    "name": "TestCitizen_UI",
+    "email": "test_cit_ui_1784255893261@x.com",
+    "role": "citizen",
+    "phone": "+9776602210087",
+    "isVerified": false,
+    "accountStatus": "active",
+    "location": {
+      "district": "Kathmandu"
+    },
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-17T02:38:13.566Z",
+    "updatedAt": "2026-07-17T02:38:13.566Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a598ff52b1c9c3547e16835",
+    "id": "usr-1784254453543-ai89p4",
+    "displayId": "CIT-0016",
+    "name": "TestUser_UI",
+    "email": "test_ui_verify_1784254453317@test.com",
+    "role": "citizen",
+    "phone": "+9777383748848",
+    "isVerified": false,
+    "accountStatus": "active",
+    "location": {
+      "district": "Kathmandu"
+    },
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-17T02:14:13.682Z",
+    "updatedAt": "2026-07-17T02:14:13.682Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a58f4814c2e8e61ce1e0513",
+    "id": "usr-1784214656870-j3zp0d",
+    "displayId": "CIT-0015",
+    "name": "Bhusan",
+    "email": "bhusan@gmail.com",
+    "role": "citizen",
+    "isVerified": false,
+    "accountStatus": "active",
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-16T15:10:57.066Z",
+    "updatedAt": "2026-07-16T15:10:57.066Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a58ea994c2e8e61ce1e003e",
+    "id": "usr-1784212121116-de0fhd",
+    "displayId": "CIT-0014",
+    "name": "Bhusan raj lamichhane",
+    "email": "bhusan1@localaid.com",
+    "role": "citizen",
+    "isVerified": false,
+    "accountStatus": "active",
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-16T14:28:41.320Z",
+    "updatedAt": "2026-07-16T14:36:48.924Z",
+    "__v": 0,
+    "location": {
+      "address": "",
+      "district": ""
+    },
+    "phone": "",
+    "suspendedAt": null,
+    "suspendedBy": null,
+    "suspensionReason": null
+  },
+  {
+    "_id": "6a534fe638c870df11dcdede",
+    "id": "usr-1783844837939-cyf9sp",
+    "displayId": "CIT-0013",
+    "name": "Test Citizen",
+    "email": "test_citizen_1783844837764@test.com",
+    "role": "citizen",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:27:18.054Z",
+    "updatedAt": "2026-07-12T08:27:18.054Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534cd85aca9be18ad82d5c",
+    "id": "usr-1783844056482-fqazxd",
+    "displayId": "CIT-0012",
+    "name": "Test Citizen",
+    "email": "test_citizen_1783844056310@test.com",
+    "role": "citizen",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:14:16.577Z",
+    "updatedAt": "2026-07-12T08:14:16.577Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534b6ad0883c3d21f33804",
+    "id": "usr-1783843690160-u7kf9l",
+    "displayId": "USR-0003",
+    "name": "Integ Admin",
+    "email": "integ-admin@localaid-test.com",
+    "role": "admin",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:08:10.280Z",
+    "updatedAt": "2026-07-12T08:08:10.280Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534b69d0883c3d21f33803",
+    "id": "usr-1783843689809-uukqd8",
+    "displayId": "ADM-0002",
+    "name": "Integ NGO",
+    "email": "integ-ngo@localaid-test.com",
+    "role": "ngo",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:08:09.953Z",
+    "updatedAt": "2026-07-12T08:08:09.953Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534b69d0883c3d21f33802",
+    "id": "usr-1783843689495-qh0837",
+    "displayId": "VOL-0014",
+    "name": "Integ Volunteer 2",
+    "email": "integ-vol2@localaid-test.com",
+    "role": "volunteer",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:08:09.614Z",
+    "updatedAt": "2026-07-12T08:08:09.614Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534b69d0883c3d21f33801",
+    "id": "usr-1783843689171-fi96xa",
+    "displayId": "VOL-0013",
+    "name": "Integ Volunteer 1",
+    "email": "integ-vol1@localaid-test.com",
+    "role": "volunteer",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 1,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:08:09.294Z",
+    "updatedAt": "2026-07-14T09:20:02.568Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534b68d0883c3d21f33800",
+    "id": "usr-1783843688833-kiqezc",
+    "displayId": "CIT-0011",
+    "name": "Integ Citizen",
+    "email": "integ-citizen@localaid-test.com",
+    "role": "citizen",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:08:08.952Z",
+    "updatedAt": "2026-07-12T08:08:08.952Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534b24d0883c3d21f33736",
+    "id": "usr-1783843620172-f0zd53",
+    "displayId": "USR-0002",
+    "name": "Integ Admin",
+    "email": "integ-admin-1783843618828@test.com",
+    "role": "admin",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:07:00.267Z",
+    "updatedAt": "2026-07-12T08:07:00.267Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534b23d0883c3d21f33735",
+    "id": "usr-1783843619897-biocri",
+    "displayId": "ADM-0001",
+    "name": "Integ NGO",
+    "email": "integ-ngo-1783843618828@test.com",
+    "role": "ngo",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:06:59.988Z",
+    "updatedAt": "2026-07-12T08:06:59.988Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534b23d0883c3d21f33734",
+    "id": "usr-1783843619604-wm0nj0",
+    "displayId": "VOL-0012",
+    "name": "Integ Volunteer 2",
+    "email": "integ-vol2-1783843618828@test.com",
+    "role": "volunteer",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:06:59.700Z",
+    "updatedAt": "2026-07-12T08:06:59.700Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534b23d0883c3d21f33733",
+    "id": "usr-1783843619325-ood5zx",
+    "displayId": "VOL-0011",
+    "name": "Integ Volunteer 1",
+    "email": "integ-vol1-1783843618828@test.com",
+    "role": "volunteer",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:06:59.419Z",
+    "updatedAt": "2026-07-12T08:07:02.402Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a534b23d0883c3d21f33732",
+    "id": "usr-1783843619007-dqr9xs",
+    "displayId": "CIT-0010",
+    "name": "Integ Citizen",
+    "email": "integ-citizen-1783843618828@test.com",
+    "role": "citizen",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-07-12T08:06:59.120Z",
+    "updatedAt": "2026-07-12T08:06:59.120Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a4f69dcc8c075f0256652db",
+    "id": "usr-1783587204363-honqn1",
+    "__v": 0,
+    "completedTaskCount": 0,
+    "createdAt": "2026-07-09T09:28:43.800Z",
+    "displayId": "CIT-0009",
+    "email": "bhusan@example.com",
+    "isVerified": false,
+    "name": "Bhusan Raj Lamichhane",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": true,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "rating": 0,
+    "role": "citizen",
+    "skills": [],
+    "totalHoursContributed": 0,
+    "updatedAt": "2026-07-16T03:31:50.815Z",
+    "location": {
+      "address": "Bhaktapur",
+      "district": "Bhaktapur"
+    },
+    "phone": "9845231652"
+  },
+  {
+    "_id": "6a43b34d38aad5e66dab84b7",
+    "id": "usr-1782821709419-62kc",
+    "displayId": "CIT-0008",
+    "name": "UpdatedProfile",
+    "email": "citizen@localaid.com",
+    "username": "citizen",
+    "role": "citizen",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-06-30T12:15:09.553Z",
+    "updatedAt": "2026-07-17T02:38:32.127Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a43b34d38aad5e66dab84b6",
+    "id": "usr-1782821709053-bnhl",
+    "displayId": "VOL-0010",
+    "name": "Volunteer User",
+    "email": "volunteer@localaid.com",
+    "username": "volunteer",
+    "role": "volunteer",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": true,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "completedTaskCount": 2,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "createdAt": "2026-06-30T12:15:09.194Z",
+    "updatedAt": "2026-07-17T02:38:18.339Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a3d2f56962dac83a04ac9d3",
+    "id": "usr-1782394710668-mp77",
+    "displayId": "USR-0001",
+    "name": "Admin User",
+    "email": "admin@localaid.np",
+    "username": "admin",
+    "role": "admin",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": false,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "badges": [],
+    "createdAt": "2026-06-25T13:38:30.788Z",
+    "updatedAt": "2026-07-09T09:28:43.620Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a3d2f56962dac83a04ac9ce",
+    "id": "usr-1782394710007-94fn",
+    "displayId": "SUP-0001",
+    "name": "Super Admin",
+    "email": "super_admin@localaid.np",
+    "username": "superadmin",
+    "role": "superadmin",
+    "isVerified": false,
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": false,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "badges": [],
+    "createdAt": "2026-06-25T13:38:30.453Z",
+    "updatedAt": "2026-07-09T09:28:43.559Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a38e17ad0d1554b192019ea",
+    "id": "usr-1782112634783-gdjv",
+    "displayId": "VOL-0009",
+    "name": "Jane Volunteer",
+    "email": "volunteer@localaid.np",
+    "role": "volunteer",
+    "phone": "9841238900",
+    "isVerified": true,
+    "location": {
+      "lat": 27.7172,
+      "lng": 85.324,
+      "address": "Kathmandu",
+      "district": "Kathmandu"
+    },
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": false,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [
+      "Medical",
+      "Social Services"
+    ],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 15,
+    "totalHoursContributed": 67,
+    "rating": 3.1203444933310798,
+    "badges": [],
+    "createdAt": "2026-06-22T07:17:14.890Z",
+    "updatedAt": "2026-07-09T09:28:43.499Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a38e17ad0d1554b192019d9",
+    "id": "usr-1782112634070-d888",
+    "displayId": "CIT-0007",
+    "name": "John Citizen",
+    "email": "citizen@localaid.np",
+    "role": "citizen",
+    "phone": "9841234560",
+    "isVerified": true,
+    "location": {
+      "lat": 27.7172,
+      "lng": 85.324,
+      "address": "Kathmandu",
+      "district": "Kathmandu"
+    },
+    "notificationPrefs": {
+      "statusUpdates": true,
+      "newAssignments": false,
+      "campaigns": true,
+      "digest": false
+    },
+    "privacy": {
+      "showActivity": true,
+      "dataSharing": false,
+      "locationVisible": true
+    },
+    "skills": [],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "badges": [],
+    "createdAt": "2026-06-22T07:17:14.172Z",
+    "updatedAt": "2026-07-09T09:28:43.439Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a34bd41b8e8bf90d99eeb26",
+    "id": "usr-1781841217883-0y3l",
+    "name": "Sunita Bhandari",
+    "email": "sunita.volunteer@example.com",
+    "role": "volunteer",
+    "isVerified": true,
+    "locationDistrict": "Lalitpur",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [
+      "Food",
+      "Medical"
+    ],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 26,
+    "rating": 4.482412564344949,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:37.948Z",
+    "updatedAt": "2026-07-09T09:28:43.381Z",
+    "__v": 0,
+    "locationLat": 27.6588,
+    "locationLng": 85.3247,
+    "phone": "9851122102",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "VOL-0008",
+    "location": {
+      "lat": 27.6588,
+      "lng": 85.3247,
+      "address": "Lalitpur",
+      "district": "Lalitpur"
+    }
+  },
+  {
+    "_id": "6a34bd41b8e8bf90d99eeb23",
+    "id": "usr-1781841217744-773w",
+    "name": "Rajesh Subedi",
+    "email": "rajesh.volunteer@example.com",
+    "role": "volunteer",
+    "isVerified": true,
+    "locationDistrict": "Pokhara",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [
+      "Logistics",
+      "Construction"
+    ],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 1,
+    "totalHoursContributed": 90,
+    "rating": 3.2536754161219856,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:37.808Z",
+    "updatedAt": "2026-07-09T09:28:43.321Z",
+    "__v": 0,
+    "locationLat": 28.2096,
+    "locationLng": 83.9856,
+    "phone": "9841231101",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "VOL-0007",
+    "location": {
+      "lat": 28.2096,
+      "lng": 83.9856,
+      "address": "Pokhara",
+      "district": "Pokhara"
+    }
+  },
+  {
+    "_id": "6a34bd41b8e8bf90d99eeb20",
+    "id": "usr-1781841217596-hb1p",
+    "name": "Samikshya Thapa",
+    "email": "samikshya.volunteer@example.com",
+    "role": "volunteer",
+    "isVerified": true,
+    "locationDistrict": "Kathmandu",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [
+      "Social Services",
+      "Education"
+    ],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 17,
+    "totalHoursContributed": 61,
+    "rating": 3.077395031354112,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:37.661Z",
+    "updatedAt": "2026-07-09T09:28:43.260Z",
+    "__v": 0,
+    "locationLat": 27.7172,
+    "locationLng": 85.324,
+    "phone": "9861122101",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "VOL-0006",
+    "location": {
+      "lat": 27.7172,
+      "lng": 85.324,
+      "address": "Kathmandu",
+      "district": "Kathmandu"
+    }
+  },
+  {
+    "_id": "6a34bd41b8e8bf90d99eeb1d",
+    "id": "usr-1781841217456-3ip3",
+    "name": "Deepak Acharya",
+    "email": "deepak.volunteer@example.com",
+    "role": "volunteer",
+    "isVerified": true,
+    "locationDistrict": "Birgunj",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [
+      "Education",
+      "Food"
+    ],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 12,
+    "totalHoursContributed": 38,
+    "rating": 4.649900455533006,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:37.520Z",
+    "updatedAt": "2026-07-09T09:28:43.201Z",
+    "__v": 0,
+    "locationLat": 27.0167,
+    "locationLng": 84.8667,
+    "phone": "9859988101",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "VOL-0005",
+    "location": {
+      "lat": 27.0167,
+      "lng": 84.8667,
+      "address": "Birgunj",
+      "district": "Birgunj"
+    }
+  },
+  {
+    "_id": "6a34bd41b8e8bf90d99eeb1a",
+    "id": "usr-1781841217309-pa1f",
+    "name": "Anju Neupane",
+    "email": "anju.volunteer@example.com",
+    "role": "volunteer",
+    "isVerified": true,
+    "locationDistrict": "Bharatpur",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [
+      "Medical",
+      "Social Services"
+    ],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 13,
+    "totalHoursContributed": 42,
+    "rating": 3.4931380723895122,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:37.373Z",
+    "updatedAt": "2026-07-09T09:28:43.140Z",
+    "__v": 0,
+    "locationLat": 27.6833,
+    "locationLng": 84.4333,
+    "phone": "9845566102",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "VOL-0004",
+    "location": {
+      "lat": 27.6833,
+      "lng": 84.4333,
+      "address": "Bharatpur",
+      "district": "Bharatpur"
+    }
+  },
+  {
+    "_id": "6a34bd41b8e8bf90d99eeb17",
+    "id": "usr-1781841217169-qc5u",
+    "name": "Sagar Tamang",
+    "email": "sagar.volunteer@example.com",
+    "role": "volunteer",
+    "isVerified": true,
+    "locationDistrict": "Lalitpur",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [
+      "Construction",
+      "Logistics"
+    ],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 3,
+    "totalHoursContributed": 27,
+    "rating": 4.911168934175349,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:37.233Z",
+    "updatedAt": "2026-07-09T09:28:43.079Z",
+    "__v": 0,
+    "locationLat": 27.6588,
+    "locationLng": 85.3247,
+    "phone": "9865566101",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "VOL-0003",
+    "location": {
+      "lat": 27.6588,
+      "lng": 85.3247,
+      "address": "Lalitpur",
+      "district": "Lalitpur"
+    }
+  },
+  {
+    "_id": "6a34bd41b8e8bf90d99eeb14",
+    "id": "usr-1781841217020-8d8w",
+    "name": "Pooja Karki",
+    "email": "pooja.volunteer@example.com",
+    "role": "volunteer",
+    "isVerified": true,
+    "locationDistrict": "Pokhara",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [
+      "Food",
+      "Social Services"
+    ],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 17,
+    "totalHoursContributed": 23,
+    "rating": 3.5202285409580565,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:37.087Z",
+    "updatedAt": "2026-07-09T09:28:43.020Z",
+    "__v": 0,
+    "locationLat": 28.2096,
+    "locationLng": 83.9856,
+    "phone": "9851122901",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "VOL-0002",
+    "location": {
+      "lat": 28.2096,
+      "lng": 83.9856,
+      "address": "Pokhara",
+      "district": "Pokhara"
+    }
+  },
+  {
+    "_id": "6a34bd40b8e8bf90d99eeb11",
+    "id": "usr-1781841216852-nxcx",
+    "name": "Bishnu Rai",
+    "email": "bishnu.volunteer@example.com",
+    "role": "volunteer",
+    "isVerified": true,
+    "locationDistrict": "Kathmandu",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [
+      "Medical",
+      "Education"
+    ],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 78,
+    "rating": 4.628494523629307,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:36.916Z",
+    "updatedAt": "2026-07-09T09:28:42.959Z",
+    "__v": 0,
+    "locationLat": 27.7172,
+    "locationLng": 85.324,
+    "phone": "9841238901",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "avatar": "http://10.1.1.170:4000/uploads/avatar-1781852575768.jpeg",
+    "displayId": "VOL-0001",
+    "location": {
+      "lat": 27.7172,
+      "lng": 85.324,
+      "address": "Kathmandu",
+      "district": "Kathmandu"
+    }
+  },
+  {
+    "_id": "6a34bd40b8e8bf90d99eeb0e",
+    "id": "usr-1781841216601-dr6h",
+    "name": "Bimala Shahi",
+    "email": "bimala@example.com",
+    "role": "citizen",
+    "isVerified": true,
+    "locationDistrict": "Kathmandu",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:36.665Z",
+    "updatedAt": "2026-07-09T09:28:42.899Z",
+    "__v": 0,
+    "locationLat": 27.7172,
+    "locationLng": 85.324,
+    "phone": "9861122334",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "CIT-0006",
+    "location": {
+      "lat": 27.7172,
+      "lng": 85.324,
+      "address": "Kathmandu",
+      "district": "Kathmandu"
+    }
+  },
+  {
+    "_id": "6a34bd40b8e8bf90d99eeb0b",
+    "id": "usr-1781841216453-gqhj",
+    "name": "Krishna Adhikari",
+    "email": "krishna@example.com",
+    "role": "citizen",
+    "isVerified": true,
+    "locationDistrict": "Birgunj",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:36.520Z",
+    "updatedAt": "2026-07-09T09:28:42.839Z",
+    "__v": 0,
+    "locationLat": 27.0167,
+    "locationLng": 84.8667,
+    "phone": "9859988776",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "CIT-0005",
+    "location": {
+      "lat": 27.0167,
+      "lng": 84.8667,
+      "address": "Birgunj",
+      "district": "Birgunj"
+    }
+  },
+  {
+    "_id": "6a34bd40b8e8bf90d99eeb08",
+    "id": "usr-1781841216303-frfn",
+    "name": "Gita Gurung",
+    "email": "gita@example.com",
+    "role": "citizen",
+    "isVerified": true,
+    "locationDistrict": "Bharatpur",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:36.369Z",
+    "updatedAt": "2026-07-09T09:28:42.779Z",
+    "__v": 0,
+    "locationLat": 27.6833,
+    "locationLng": 84.4333,
+    "phone": "9845566778",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "CIT-0004",
+    "location": {
+      "lat": 27.6833,
+      "lng": 84.4333,
+      "address": "Bharatpur",
+      "district": "Bharatpur"
+    }
+  },
+  {
+    "_id": "6a34bd40b8e8bf90d99eeb05",
+    "id": "usr-1781841216152-nse5",
+    "name": "Ram Thapa",
+    "email": "ram@example.com",
+    "role": "citizen",
+    "isVerified": true,
+    "locationDistrict": "Lalitpur",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:36.217Z",
+    "updatedAt": "2026-07-09T09:28:42.719Z",
+    "__v": 0,
+    "locationLat": 27.6588,
+    "locationLng": 85.3247,
+    "phone": "9865566778",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "CIT-0003",
+    "location": {
+      "lat": 27.6588,
+      "lng": 85.3247,
+      "address": "Lalitpur",
+      "district": "Lalitpur"
+    }
+  },
+  {
+    "_id": "6a34bd3fb8e8bf90d99eeb01",
+    "id": "usr-1781841215922-fslu",
+    "name": "Sita Poudel",
+    "email": "sita@example.com",
+    "role": "citizen",
+    "isVerified": true,
+    "locationDistrict": "Pokhara",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:35.986Z",
+    "updatedAt": "2026-07-09T09:28:42.658Z",
+    "__v": 0,
+    "locationLat": 28.2096,
+    "locationLng": 83.9856,
+    "phone": "9851122334",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "CIT-0002",
+    "location": {
+      "lat": 28.2096,
+      "lng": 83.9856,
+      "address": "Pokhara",
+      "district": "Pokhara"
+    }
+  },
+  {
+    "_id": "6a34bd3fb8e8bf90d99eeafb",
+    "id": "usr-1781841215739-k1z0",
+    "name": "Aarav Sharma",
+    "email": "aarav@example.com",
+    "role": "citizen",
+    "isVerified": false,
+    "locationDistrict": "Kathmandu",
+    "notificationStatusUpdates": true,
+    "notificationNewAssignments": false,
+    "notificationCampaigns": true,
+    "notificationDigest": false,
+    "privacyShowActivity": true,
+    "privacyDataSharing": false,
+    "privacyLocationVisible": true,
+    "skills": [],
+    "serviceRadiusKm": 5,
+    "isVerifiedByNgo": false,
+    "completedTaskCount": 0,
+    "totalHoursContributed": 0,
+    "rating": 0,
+    "badges": [],
+    "createdAt": "2026-06-19T03:53:35.805Z",
+    "updatedAt": "2026-07-17T02:37:35.103Z",
+    "__v": 0,
+    "locationLat": 27.7172,
+    "locationLng": 85.324,
+    "phone": "9841234567",
+    "notificationPrefs": {
+      "campaigns": true,
+      "digest": false,
+      "newAssignments": false,
+      "statusUpdates": true
+    },
+    "privacy": {
+      "dataSharing": false,
+      "locationVisible": true,
+      "showActivity": true
+    },
+    "displayId": "CIT-0001",
+    "location": {
+      "lat": 27.7172,
+      "lng": 85.324,
+      "address": "Kathmandu",
+      "district": "Kathmandu"
+    },
+    "accountStatus": "suspended",
+    "suspendedAt": "2026-07-17T02:37:35.046Z",
+    "suspendedBy": "usr-1782394710007-94fn",
+    "suspensionReason": null
+  }
+]

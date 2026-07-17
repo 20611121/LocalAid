@@ -1,0 +1,28 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#4A90D9', 'primaryTextColor': '#fff', 'primaryBorderColor': '#2E6BA6', 'lineColor': '#5C5C5C', 'fontSize': '14px'}}}%%
+graph TB
+    SYSTEM["LocalAid System"]
+
+    CITIZEN["Citizen"]
+    VOLUNTEER["Volunteer"]
+    NGO["NGO / Administrator"]
+    DB["MongoDB Atlas"]
+
+    CITIZEN -->|"request submission"| SYSTEM
+    SYSTEM -->|"status updates / notifications"| CITIZEN
+
+    VOLUNTEER -->|"task acceptance / updates"| SYSTEM
+    SYSTEM -->|"task assignment"| VOLUNTEER
+
+    NGO -->|"campaign registration / management"| SYSTEM
+    SYSTEM -->|"dashboard data / reports"| NGO
+
+    SYSTEM -->|"persisted records"| DB
+    DB -->|"retrieved records"| SYSTEM
+
+    classDef central fill:#4A90D9,stroke:#2E6BA6,color:#fff,stroke-width:3px,font-size:16px
+    classDef external fill:#F5A623,stroke:#D4891A,color:#fff,stroke-width:2px
+    classDef db fill:#7ED321,stroke:#5B9A1A,color:#fff,stroke-width:2px
+
+    class SYSTEM central
+    class CITIZEN,VOLUNTEER,NGO external
+    class DB db

@@ -1,0 +1,55 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#4A90D9', 'primaryTextColor': '#fff', 'primaryBorderColor': '#2E6BA6', 'lineColor': '#5C5C5C', 'fontSize': '13px'}}}%%
+graph TB
+    subgraph EXTERNAL["External Entities"]
+        CITIZEN["Citizen"]
+        VOLUNTEER["Volunteer"]
+        NGO["NGO / Administrator"]
+    end
+
+    subgraph PROCESSES["Processes"]
+        P1["P1\nManage\nAuthentication"]
+        P2["P2\nManage Help\nRequests"]
+        P3["P3\nManage\nCampaigns"]
+        P4["P4\nManage\nNotifications"]
+        P5["P5\nGenerate Dashboard\nStatistics"]
+    end
+
+    subgraph STORES["Data Stores"]
+        D1[("Users")]
+        D2[("Requests")]
+        D3[("Campaigns")]
+        D4[("Notifications")]
+    end
+
+    CITIZEN -->|"login / registration"| P1
+    VOLUNTEER -->|"login / registration"| P1
+    NGO -->|"login / registration"| P1
+    P1 -->|"credentials"| D1
+
+    CITIZEN -->|"submit request"| P2
+    VOLUNTEER -->|"accept / update task"| P2
+    P2 -->|"read/write request"| D2
+
+    NGO -->|"create / manage campaign"| P3
+    P3 -->|"read/write campaign"| D3
+
+    P2 -->|"trigger notification"| P4
+    P3 -->|"trigger notification"| P4
+    P4 -->|"notification data"| D4
+    P4 -->|"send update"| CITIZEN
+    P4 -->|"send update"| VOLUNTEER
+    P4 -->|"send update"| NGO
+
+    P5 -->|"aggregate"| D1
+    P5 -->|"aggregate"| D2
+    P5 -->|"aggregate"| D3
+    P5 -->|"aggregate"| D4
+    P5 -->|"dashboard data"| NGO
+
+    classDef entity fill:#F5A623,stroke:#D4891A,color:#fff,stroke-width:2px
+    classDef process fill:#4A90D9,stroke:#2E6BA6,color:#fff,stroke-width:2px
+    classDef store fill:#E8F4FD,stroke:#4A90D9,color:#333,stroke-width:2px
+
+    class CITIZEN,VOLUNTEER,NGO entity
+    class P1,P2,P3,P4,P5 process
+    class D1,D2,D3,D4 store

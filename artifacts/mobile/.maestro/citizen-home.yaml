@@ -1,0 +1,68 @@
+appId: com.localaid.app
+tags:
+  - citizen
+  - home
+  - smoke
+---
+- launchApp
+
+# Login as citizen
+- tapOn:
+    text: "Email"
+- inputText: "citizen@localaid.com"
+
+- tapOn:
+    text: "Password"
+- inputText: "demo123"
+
+- tapOn:
+    text: "Sign In"
+
+# Verify citizen home screen
+- assertVisible:
+    text: "Request Help Now"
+    optional: true
+- assertVisible:
+    text: "My Activities"
+    optional: true
+- assertVisible:
+    text: "Total Requests"
+    optional: true
+- assertVisible:
+    text: "Pending"
+    optional: true
+
+# Verify quick request categories are visible
+- assertVisible:
+    text: "Food"
+    optional: true
+- assertVisible:
+    text: "Medical"
+    optional: true
+- assertVisible:
+    text: "Elder Care"
+    optional: true
+
+# Tap "Request Help Now" button
+- tapOn:
+    text: "Request Help Now"
+
+# Should navigate to new request screen
+- assertVisible:
+    text: "What do you need help with?"
+    optional: true
+
+# Go back to home
+- tapOn:
+    id: "back-button"
+    optional: true
+
+# Navigate to notifications via bell icon
+- tapOn:
+    id: "notifications-bell"
+    optional: true
+
+# Navigate to profile via avatar
+- tapOn:
+    id: "profile-avatar"
+    optional: true

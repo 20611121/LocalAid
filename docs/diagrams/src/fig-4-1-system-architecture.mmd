@@ -1,0 +1,48 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#4A90D9', 'primaryTextColor': '#fff', 'primaryBorderColor': '#2E6BA6', 'lineColor': '#5C5C5C', 'secondaryColor': '#F5A623', 'tertiaryColor': '#E8F4FD', 'fontSize': '14px'}}}%%
+graph TB
+    subgraph PRESENTATION["Presentation Layer"]
+        direction LR
+        MOB["Mobile App\nReact Native / Expo"]
+        WEB["Web Admin Portal\nVite / React"]
+    end
+
+    subgraph APPLICATION["Application Layer"]
+        direction LR
+        API["Express API"]
+        subgraph MIDDLEWARE["Middleware Stack"]
+            direction TB
+            CORS["CORS"]
+            HELMET["Helmet"]
+            PINO["Pino Logging"]
+            RATE["Rate Limiting"]
+            JWT["JWT Auth"]
+            ZOD["Zod Validation"]
+        end
+    end
+
+    subgraph DATA["Data Layer"]
+        direction LR
+        MONGO["MongoDB Atlas\nvia Mongoose"]
+        FALLBACK["FallbackStorage\nDisk-backed Store"]
+        SYNC["Sync Queue"]
+    end
+
+    MOB -->|"HTTP/REST"| API
+    WEB -->|"HTTP/REST"| API
+
+    API --> CORS --> HELMET --> PINO --> RATE --> JWT --> ZOD
+
+    ZOD -->|"Read/Write"| MONGO
+    ZOD -->|"Offline fallback"| FALLBACK
+    FALLBACK -->|"Sync back"| SYNC
+    SYNC -->|"Reconnect"| MONGO
+
+    classDef presentation fill:#4A90D9,stroke:#2E6BA6,color:#fff,stroke-width:2px
+    classDef application fill:#F5A623,stroke:#D4891A,color:#fff,stroke-width:2px
+    classDef data fill:#7ED321,stroke:#5B9A1A,color:#fff,stroke-width:2px
+    classDef middleware fill:#E8F4FD,stroke:#4A90D9,color:#333,stroke-width:1px
+
+    class MOB,WEB presentation
+    class API application
+    class MONGO,FALLBACK,SYNC data
+    class CORS,HELMET,PINO,RATE,JWT,ZOD middleware

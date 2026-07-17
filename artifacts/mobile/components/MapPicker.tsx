@@ -1,0 +1,151 @@
+import React, { useState } from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { useColors } from "@/hooks/useColors";
+
+interface MapPickerProps {
+  latitude?: number;
+  longitude?: number;
+  onLocationChange?: (lat: number, lng: number) => void;
+  height?: number;
+  readOnly?: boolean;
+}
+
+const KATHMANDU_REGION = {
+  latitude: 27.7172,
+  longitude: 85.324,
+  latitudeDelta: 0.05,
+  longitudeDelta: 0.05,
+};
+
+let MapView: any = null;
+let Marker: any = null;
+let mapsAvailable = false;
+
+try {
+  const maps = require("react-native-maps");
+  MapView = maps.default || maps.MapView;
+  Marker = maps.Marker;
+  if (MapView) mapsAvailable = true;
+} catch {
+  // react-native-maps not available (e.g. Expo Go) - use fallback
+}
+
+function MapFallback({
+  height,
+  readOnly,
+  latitude,
+  longitude,
+}: {
+  height: number;
+  readOnly: boolean;
+  latitude?: number;
+  longitude?: number;
+}) {
+  const colors = useColors();
+  return (
+    <View
+      style={[
+        styles.container,
+        { height },
+        { borderColor: colors.border, backgroundColor: colors.muted },
+      ]}
+    >
+      <Text
+        style={{
+          color: colors.mutedForeground,
+          fontSize: 13,
+          fontFamily: "Inter_400Regular",
+          textAlign: "center",
+        }}
+      >
+        {readOnly
+          ? "Map available on mobile."
+          : "Map requires a development build.\nEnter your location manually below."}
+      </Text>
+      {latitude != null && longitude != null && (
+        <Text
+          style={{
+            color: colors.mutedForeground,
+            fontSize: 11,
+            fontFamily: "Inter_400Regular",
+            textAlign: "center",
+            marginTop: 8,
+          }}
+        >
+          {latitude.toFixed(4)}, {longitude.toFixed(4)}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+export default function MapPicker({
+  latitude,
+  longitude,
+  onLocationChange,
+  height = 240,
+  readOnly = false,
+}: MapPickerProps) {
+  const colors = useColors();
+  const [region] = useState(
+    latitude && longitude
+      ? { latitude, longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 }
+      : KATHMANDU_REGION,
+  );
+
+  if (!mapsAvailable || !MapView || !Marker) {
+    return (
+      <MapFallback
+        height={height}
+        readOnly={readOnly}
+        latitude={latitude}
+        longitude={longitude}
+      />
+    );
+  }
+
+  return (
+    <View
+      style={[styles.container, { height }, { borderColor: colors.border }]}
+    >
+      <MapView
+        style={StyleSheet.absoluteFill}
+        initialRegion={region}
+        scrollEnabled={!readOnly}
+        zoomEnabled={!readOnly}
+        showsUserLocation={!readOnly}
+        showsMyLocationButton={!readOnly}
+      >
+        <Marker
+          coordinate={{
+            latitude: region.latitude,
+            longitude: region.longitude,
+          }}
+          title={readOnly ? "Location" : "Your location"}
+          draggable={!readOnly}
+          onDragEnd={
+            onLocationChange
+              ? (e: any) => {
+                  const { latitude: lat, longitude: lng } =
+                    e.nativeEvent.coordinate;
+                  onLocationChange(lat, lng);
+                }
+              : undefined
+          }
+        />
+      </MapView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: "hidden",
+    marginBottom: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
+  },
+});

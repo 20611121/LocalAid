@@ -1,0 +1,21 @@
+%%{init: {'theme': 'base', 'themeVariables': {'actorTextColor': '#fff', 'actorBkg': '#4A90D9', 'actorBorder': '#2E6BA6', 'signalColor': '#5C5C5C', 'signalTextColor': '#333', 'labelBoxBkgColor': '#F5F5F5', 'fontSize': '13px'}}}%%
+sequenceDiagram
+    actor User as Mobile App
+    participant API as Express API
+    participant DB as MongoDB
+
+    User->>API: POST /api/auth/login {email, password}
+    API->>DB: User.findOne({email})
+    DB-->>API: user document (or null)
+
+    alt User found
+        API->>API: bcrypt.compare(password, user.password)
+        alt Password matches
+            API->>API: jwt.sign({id, role}, SECRET)
+            API-->>User: 200 {token, user}
+        else Password mismatch
+            API-->>User: 401 Invalid credentials
+        end
+    else User not found
+        API-->>User: 401 Invalid credentials
+    end

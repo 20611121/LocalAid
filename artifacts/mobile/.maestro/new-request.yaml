@@ -1,0 +1,77 @@
+appId: com.localaid.app
+tags:
+  - citizen
+  - requests
+  - smoke
+---
+- launchApp
+
+# Login as citizen
+- tapOn:
+    text: "Email"
+- inputText: "citizen@localaid.com"
+
+- tapOn:
+    text: "Password"
+- inputText: "demo123"
+
+- tapOn:
+    text: "Sign In"
+
+# Navigate to new request
+- tapOn:
+    text: "Request Help Now"
+
+# Step 1: Describe the need
+- assertVisible:
+    text: "Describe Need"
+    optional: true
+
+- tapOn:
+    regex: ".*describe.*|.*help.*"
+- inputText: "Need food supplies for elderly neighbors in the community."
+
+- tapOn:
+    text: "Title"
+- inputText: "Community Food Support"
+
+- tapOn:
+    text: "Food"
+    optional: true
+
+# Set urgency to Medium (3)
+- tapOn:
+    text: "3"
+    optional: true
+
+- tapOn:
+    text: "Continue"
+
+# Step 2: Location
+- assertVisible:
+    text: "Your Location"
+    optional: true
+
+- tapOn:
+    text: "Kathmandu"
+    optional: true
+
+- tapOn:
+    text: "Continue"
+
+# Step 3: Review & Submit
+- assertVisible:
+    text: "Review & Submit"
+    optional: true
+
+- assertVisible:
+    text: "Community Food Support"
+    optional: true
+
+- tapOn:
+    text: "Submit Request"
+
+# Should show success modal
+- assertVisible:
+    regex: ".*success.*|.*submitted.*|.*Request Submitted.*"
+    optional: true

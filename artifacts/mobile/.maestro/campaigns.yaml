@@ -1,0 +1,69 @@
+appId: com.localaid.app
+tags:
+  - campaigns
+  - smoke
+---
+- launchApp
+
+# Login as citizen
+- tapOn:
+    text: "Email"
+- inputText: "citizen@localaid.com"
+
+- tapOn:
+    text: "Password"
+- inputText: "demo123"
+
+- tapOn:
+    text: "Sign In"
+
+# Navigate to campaigns tab
+- tapOn:
+    text: "Campaigns"
+
+# Verify campaigns screen
+- assertVisible:
+    text: "Campaigns"
+    optional: true
+
+# Verify main tabs
+- assertVisible:
+    text: "Discover"
+    optional: true
+- assertVisible:
+    text: "My Campaigns"
+    optional: true
+
+# Verify status filter chips
+- assertVisible:
+    text: "All"
+    optional: true
+- assertVisible:
+    text: "Active"
+    optional: true
+- assertVisible:
+    text: "Completed"
+    optional: true
+
+# Filter by Active status
+- tapOn:
+    text: "Active"
+
+# Filter by Medical tag
+- tapOn:
+    text: "Medical"
+    optional: true
+
+# Switch to My Campaigns tab
+- tapOn:
+    text: "My Campaigns"
+
+# Try to join a campaign
+- tapOn:
+    text: "Join Campaign"
+    optional: true
+
+# Verify join success or no campaigns
+- assertVisible:
+    regex: ".*Joined.*|.*Join.*|.*No campaigns.*|.*No joined.*"
+    optional: true

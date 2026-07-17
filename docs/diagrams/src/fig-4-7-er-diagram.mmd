@@ -1,0 +1,57 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#4A90D9', 'primaryTextColor': '#fff', 'primaryBorderColor': '#2E6BA6', 'lineColor': '#5C5C5C', 'fontSize': '13px'}}}%%
+erDiagram
+    USER {
+        ObjectId _id PK
+        String name
+        String email UK
+        String password
+        String role "citizen | volunteer | ngo"
+        String phone
+        String language "en | ne"
+        String theme "light | dark"
+        DateTime createdAt
+    }
+
+    REQUEST {
+        ObjectId _id PK
+        String citizenId FK
+        String assignedVolunteerId FK
+        String title
+        String description
+        String category "medical | food | shelter | other"
+        String urgency "low | medium | high | critical"
+        String status "pending | assigned | in_progress | resolved"
+        Object location "lat, lng"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    CAMPAIGN {
+        ObjectId _id PK
+        String ngoId FK
+        String title
+        String description
+        String category
+        DateTime startDate
+        DateTime endDate
+        String status "active | completed | cancelled"
+        Array participants "userId references"
+        DateTime createdAt
+    }
+
+    NOTIFICATION {
+        ObjectId _id PK
+        String userId FK
+        String title
+        String message
+        String type "info | alert | update"
+        Boolean read
+        String relatedRequestId FK
+        DateTime createdAt
+    }
+
+    USER ||--o{ REQUEST : "submits as citizen (citizenId)"
+    USER ||--o{ REQUEST : "assigned as volunteer (assignedVolunteerId)"
+    USER ||--o{ CAMPAIGN : "creates as NGO (ngoId)"
+    USER ||--o{ NOTIFICATION : "receives (userId)"
+    CAMPAIGN ||--o{ NOTIFICATION : "triggers (relatedRequestId)"

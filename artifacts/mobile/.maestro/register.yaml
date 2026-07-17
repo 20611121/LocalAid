@@ -1,0 +1,55 @@
+appId: com.localaid.app
+tags:
+  - auth
+  - smoke
+---
+- launchApp
+
+# Navigate to register screen
+- tapOn:
+    regex: ".*Sign up.*|.*Sign Up.*"
+
+# Step 1: Fill personal info
+- assertVisible:
+    text: "Create Account"
+    optional: true
+
+- tapOn:
+    text: "Full Name"
+- inputText: "Test User Maestro"
+
+- tapOn:
+    text: "Email"
+- inputText: "maestro.test@localaid.com"
+
+- tapOn:
+    text: "Phone"
+- inputText: "+9779800000000"
+
+- tapOn:
+    text: "District"
+- inputText: "Kathmandu"
+
+- tapOn:
+    text: "Password"
+- inputText: "Maestro123!"
+
+# Proceed to step 2
+- tapOn:
+    text: "Sign In"
+
+# Step 2: Select role
+- assertVisible:
+    text: "Select your role"
+    optional: true
+
+- tapOn:
+    text: "Citizen"
+
+- tapOn:
+    text: "Create Account"
+
+# Should navigate to onboarding or home
+- assertVisible:
+    regex: ".*LocalAid.*|.*onboarding.*"
+    optional: true

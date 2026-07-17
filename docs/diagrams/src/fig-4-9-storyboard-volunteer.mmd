@@ -1,0 +1,14 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#4A90D9', 'primaryTextColor': '#fff', 'primaryBorderColor': '#2E6BA6', 'lineColor': '#5C5C5C', 'fontSize': '13px'}}}%%
+graph LR
+    A["Login Screen\nEmail / Password"] --> B["Volunteer Home\nDashboard Summary"]
+    B --> C["Available Tasks\nList View"]
+    B --> D["My Tasks\nAssigned & In-Progress"]
+    C --> E["Task Detail\nDescription & Location"]
+    D --> E
+    E --> F["Status Update Controls\nAccept / Start / Complete"]
+
+    classDef screen fill:#4A90D9,stroke:#2E6BA6,color:#fff,stroke-width:2px,rx:10,ry:10
+    classDef action fill:#7ED321,stroke:#5B9A1A,color:#fff,stroke-width:2px,rx:10,ry:10
+
+    class A,B,C,D,E screen
+    class F action
