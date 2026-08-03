@@ -72,8 +72,8 @@ export default function CampaignDetailScreen() {
       setJoined(true);
     } catch (error: any) {
       Alert.alert(
-        "Could not join campaign",
-        error.message || "Please try again.",
+        t("campaignDetail.couldNotJoin"),
+        error.message || t("campaignDetail.tryAgain"),
       );
     } finally {
       setIsJoining(false);
@@ -147,7 +147,7 @@ export default function CampaignDetailScreen() {
                     fontFamily: "Inter_400Regular",
                   }}
                 >
-                  Date
+                  {t("campaignDetail.date")}
                 </Text>
               </View>
               <Text
@@ -163,7 +163,7 @@ export default function CampaignDetailScreen() {
                       day: "numeric",
                       year: "numeric",
                     })
-                  : "Date TBD"}
+                  : t("campaignDetail.dateTbd")}
               </Text>
             </View>
             <View style={{ flex: 1 }}>
@@ -221,7 +221,7 @@ export default function CampaignDetailScreen() {
                   fontFamily: "Inter_400Regular",
                 }}
               >
-                No map coordinates available
+                {t("noCoordinates")}
               </Text>
             </View>
           )}
@@ -244,7 +244,7 @@ export default function CampaignDetailScreen() {
                 fontFamily: "Inter_600SemiBold",
               }}
             >
-              Volunteers
+              {t("campaignDetail.volunteers")}
             </Text>
             <Text
               style={{
@@ -255,9 +255,9 @@ export default function CampaignDetailScreen() {
             >
               {maxVolunteers > 0
                 ? spotsLeft > 0
-                  ? `${spotsLeft} spots left`
-                  : "Full"
-                : "Open"}
+                  ? t("campaignDetail.spotsLeft", { count: spotsLeft })
+                  : t("campaignDetail.full")
+                : t("campaignDetail.open")}
             </Text>
           </View>
           <View
@@ -287,8 +287,8 @@ export default function CampaignDetailScreen() {
               }}
             >
               {maxVolunteers > 0
-                ? `${registeredCount} of ${maxVolunteers} volunteers registered`
-                : `${registeredCount} participants registered`}
+                ? t("campaignDetail.registered", { count: registeredCount, max: maxVolunteers })
+                : t("campaignDetail.participantsRegistered", { count: registeredCount })}
             </Text>
           </Pressable>
         </Card>
@@ -308,7 +308,7 @@ export default function CampaignDetailScreen() {
 
         {spotsLeft > 0 && (
           <Button
-            title={hasJoined ? "Already Joined" : "Join This Campaign"}
+            title={hasJoined ? t("campaignDetail.alreadyJoined") : t("campaignDetail.join")}
             onPress={handleJoin}
             fullWidth
             size="lg"
@@ -321,8 +321,8 @@ export default function CampaignDetailScreen() {
 
       <ThemedModal
         visible={joined}
-        title="You have joined the campaign successfully!"
-        message={`You're registered for ${campaign.title}. We'll send you updates.`}
+        title={t("campaignDetail.joinedTitle")}
+        message={t("campaignDetail.joinedDesc", { title: campaign.title })}
         type="success"
         onClose={() => setJoined(false)}
       />

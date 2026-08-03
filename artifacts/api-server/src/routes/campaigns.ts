@@ -4,7 +4,8 @@ import { Campaign, User } from "@workspace/mongodb";
 import { authenticate } from "../middlewares/auth.js";
 import { authorizeSuperAdmin, authorizeAdmin } from "../middlewares/authorize.js";
 import { notifyCampaignUpdate, notifyNewActivity } from "../lib/notify.js";
-import { createNotification } from "../lib/notification-helper.js";
+import { notifyUser } from "../lib/notification-helper.js";
+import { success, created, error as apiError, paginated } from "../lib/response.js";
 
 const router: IRouter = Router();
 
@@ -13,8 +14,8 @@ const VALID_CAMPAIGN_STATUSES = [
   "published",
   "ongoing",
   "active",
-  "FINISHED",
   "completed",
+  "cancelled",
 ] as const;
 
 const createCampaignSchema = z.object({
@@ -83,13 +84,12 @@ router.get("/campaigns", authenticate, async (req, res) => {
       .limit(limit);
     const total = await Campaign.countDocuments(query);
 
-    return res.json({
-      data: campaigns,
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
-    });
+    return res.json(
+      paginated(campaigns, { total, page, limit, totalPages: Math.ceil(total / limit) }),
+    );
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Failed to fetch campaigns" });
+    return res.status(500).json(apiError("Failed to fetch campaigns"));
   }
 });
 
@@ -102,10 +102,10 @@ router.get("/campaigns/joined", authenticate, async (req, res) => {
     })
       .sort({ eventDate: 1 })
       .lean();
-    return res.json({ data: campaigns || [] });
+    return res.json(success(campaigns || []));
   } catch (error) {
     console.error("[GET /campaigns/joined] Error:", error);
-    return res.status(500).json({ error: "Failed to fetch joined campaigns" });
+    return res.status(500).json(apiError("Failed to fetch joined campaigns"));
   }
 });
 
@@ -113,11 +113,11 @@ router.get("/campaigns/joined", authenticate, async (req, res) => {
 router.get("/campaigns/:id", authenticate, async (req, res) => {
   try {
     const campaign = await Campaign.findOne({ id: req.params.id });
-    if (!campaign) return res.status(404).json({ error: "Campaign not found" });
-    return res.json(campaign);
+    if (!campaign) return res.status(404).json(apiError("Campaign not found"));
+    return res.json(success(campaign));
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Failed to fetch campaign" });
+    return res.status(500).json(apiError("Failed to fetch campaign"));
   }
 });
 
@@ -130,10 +130,9 @@ router.post(
     try {
       const parsed = createCampaignSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({
-          error: parsed.error.issues.map((i) => i.message).join("; "),
-          details: parsed.error.format(),
-        });
+        return res.status(400).json(
+          apiError(parsed.error.issues.map((i) => i.message).join("; ")),
+        );
       }
 
       const id = `cmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -154,17 +153,19 @@ router.post(
       notifyCampaignUpdate(newCampaign.toObject ? newCampaign.toObject() : newCampaign);
       notifyNewActivity({ type: "campaign_created", title: campaignData.title, ngoId });
 
-      await createNotification({
+      await notifyUser({
         userId: ngoId,
         type: "new_campaign",
         title: "Campaign Created",
         message: `Your campaign "${campaignData.title}" has been created successfully.`,
+        data: { campaignId: id },
+        push: true,
       });
 
-      return res.status(201).json(newCampaign);
+      return res.status(201).json(created(newCampaign));
     } catch (error) {
       console.error("Error creating campaign:", error);
-      return res.status(500).json({ error: "Failed to create campaign" });
+      return res.status(500).json(apiError("Failed to create campaign"));
     }
   },
 );
@@ -178,23 +179,26 @@ router.put(
     try {
       const existing = await Campaign.findOne({ id: req.params.id });
       if (!existing)
-        return res.status(404).json({ error: "Campaign not found" });
+        return res.status(404).json(apiError("Campaign not found"));
 
       const parsed = updateCampaignSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({
-          error: parsed.error.issues.map((i) => i.message).join("; "),
-          details: parsed.error.format(),
-        });
+        return res.status(400).json(
+          apiError(parsed.error.issues.map((i) => i.message).join("; ")),
+        );
       }
 
       const updatedData: any = { ...parsed.data };
-      if (updatedData.status === "FINISHED" && existing.status !== "FINISHED") {
+      // Normalize "FINISHED" → "completed"
+      if (updatedData.status === "FINISHED") {
+        updatedData.status = "completed";
+      }
+      if (updatedData.status === "completed" && existing.status !== "completed") {
         updatedData.finishedAt = new Date().toISOString();
       } else if (
         updatedData.status &&
-        updatedData.status !== "FINISHED" &&
-        existing.status === "FINISHED"
+        updatedData.status !== "completed" &&
+        existing.status === "completed"
       ) {
         updatedData.finishedAt = "";
       }
@@ -205,26 +209,28 @@ router.put(
         { new: true },
       );
       if (!updatedCampaign)
-        return res.status(404).json({ error: "Campaign not found" });
+        return res.status(404).json(apiError("Campaign not found"));
 
       notifyCampaignUpdate(updatedCampaign);
 
       if (updatedData.status && updatedData.status !== existing.status) {
         const participants = (existing.participants || []) as any[];
         for (const p of participants) {
-          await createNotification({
+          await notifyUser({
             userId: p.userId,
             type: "status_update",
             title: "Campaign Update",
             message: `Campaign "${existing.title}" status changed to ${updatedData.status}.`,
+            data: { campaignId: existing.id },
+            push: true,
           });
         }
       }
 
-      return res.json(updatedCampaign);
+      return res.json(success(updatedCampaign));
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ error: "Failed to update campaign" });
+      return res.status(500).json(apiError("Failed to update campaign"));
     }
   },
 );
@@ -238,12 +244,12 @@ router.delete(
     try {
       const deleted = await Campaign.findOneAndDelete({ id: req.params.id });
       if (!deleted)
-        return res.status(404).json({ error: "Campaign not found" });
+        return res.status(404).json(apiError("Campaign not found"));
       notifyCampaignUpdate({ id: req.params.id, deleted: true });
-      return res.json({ message: "Campaign deleted successfully" });
+      return res.json(success(null, "Campaign deleted successfully"));
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ error: "Failed to delete campaign" });
+      return res.status(500).json(apiError("Failed to delete campaign"));
     }
   },
 );
@@ -254,7 +260,7 @@ router.post("/campaigns/:id/join", authenticate, async (req, res) => {
     if (!["citizen", "volunteer"].includes(currentUser.role)) {
       return res
         .status(403)
-        .json({ error: "Only citizens and volunteers can join campaigns" });
+        .json(apiError("Only citizens and volunteers can join campaigns"));
     }
 
     const participant = {
@@ -284,46 +290,49 @@ router.post("/campaigns/:id/join", authenticate, async (req, res) => {
     );
 
     if (campaign) {
-      await createNotification({
+      await notifyUser({
         userId: campaign.ngoId,
         type: "volunteer_matched",
         title: "New Participant",
         message: `${participant.name} has joined your campaign "${campaign.title}".`,
+        data: { campaignId: campaign.id },
+        push: true,
       });
       notifyCampaignUpdate(campaign);
-      return res.json({
-        message: "You have joined the campaign successfully!",
-        campaign,
-      });
+      return res.json(
+        success({
+          message: "You have joined the campaign successfully!",
+          campaign,
+        }),
+      );
     }
 
     const existing = await Campaign.findOne({ id: req.params.id });
-    if (!existing) return res.status(404).json({ error: "Campaign not found" });
+    if (!existing) return res.status(404).json(apiError("Campaign not found"));
     if (!["published", "ongoing"].includes(existing.status)) {
       return res
         .status(400)
-        .json({ error: "This campaign is not open for joining" });
+        .json(apiError("This campaign is not open for joining"));
     }
     const alreadyJoined = (existing.participants || []).some(
       (p: any) => p.userId === currentUser.id,
     );
     if (alreadyJoined) {
-      return res.status(409).json({
-        error: "You have already joined this campaign",
-        campaign: existing,
-      });
+      return res.status(409).json(
+        apiError("You have already joined this campaign"),
+      );
     }
     if (
       existing.maxVolunteers > 0 &&
       existing.registeredCount >= existing.maxVolunteers
     ) {
-      return res.status(409).json({ error: "This campaign is already full" });
+      return res.status(409).json(apiError("This campaign is already full"));
     }
 
-    return res.status(409).json({ error: "Unable to join campaign right now" });
+    return res.status(409).json(apiError("Unable to join campaign right now"));
   } catch (error) {
     console.error("[POST /campaigns/:id/join] Error:", error);
-    return res.status(500).json({ error: "Failed to join campaign" });
+    return res.status(500).json(apiError("Failed to join campaign"));
   }
 });
 
@@ -336,15 +345,17 @@ router.get("/volunteers", authenticate, async (_req, res) => {
       .sort({ completedTaskCount: -1, totalHoursContributed: -1, name: 1 })
       .lean();
 
-    return res.json({
-      data: volunteers.map((volunteer: any) => ({
-        ...volunteer,
-        district: volunteer.location?.district || volunteer.district || "",
-      })),
-    });
+    return res.json(
+      success(
+        volunteers.map((volunteer: any) => ({
+          ...volunteer,
+          district: volunteer.location?.district || volunteer.district || "",
+        })),
+      ),
+    );
   } catch (error) {
     console.error("[GET /volunteers] Error:", error);
-    return res.status(500).json({ error: "Failed to fetch volunteers" });
+    return res.status(500).json(apiError("Failed to fetch volunteers"));
   }
 });
 
@@ -352,7 +363,7 @@ router.get("/volunteers", authenticate, async (_req, res) => {
 router.get("/campaigns/:id/participants", authenticate, async (req, res) => {
   try {
     const campaign = await Campaign.findOne({ id: req.params.id }).lean();
-    if (!campaign) return res.status(404).json({ error: "Campaign not found" });
+    if (!campaign) return res.status(404).json(apiError("Campaign not found"));
 
     // Fetch full user details for participants
     const participantUserIds = (campaign.participants || []).map(
@@ -396,10 +407,9 @@ router.get("/campaigns/:id/participants", authenticate, async (req, res) => {
           inProgress: volunteerTasks.filter(
             (t: any) => t.status === "accepted" || t.status === "in_progress",
           ).length,
-          completed: volunteerTasks.filter((t: any) => t.status === "completed")
+          completed: volunteerTasks.filter((t: any) => ["completed", "resolved"].includes(t.status))
             .length,
-          finished: volunteerTasks.filter((t: any) => t.status === "FINISHED")
-            .length,
+          finished: 0,
         };
       }
 
@@ -413,10 +423,10 @@ router.get("/campaigns/:id/participants", authenticate, async (req, res) => {
       };
     });
 
-    return res.json({ data: enrichedParticipants });
+    return res.json(success(enrichedParticipants));
   } catch (error) {
     console.error("[GET /campaigns/:id/participants] Error:", error);
-    return res.status(500).json({ error: "Failed to fetch participants" });
+    return res.status(500).json(apiError("Failed to fetch participants"));
   }
 });
 

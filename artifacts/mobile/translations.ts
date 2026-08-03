@@ -248,6 +248,178 @@ export const translations = {
     checkBackLater: "Check back later for new opportunities",
     localAid: "LocalAid",
     chat: "Chat",
+
+    // Login errors and UI
+    "loginError.invalid": "Invalid email or password. Please try again.",
+    "loginError.slow": "Connection is slow. Please check your network and try again.",
+    "loginError.restricted": "Access Restricted",
+    "loginError.offline": "Working Offline",
+    "loginError.offlineDesc": "The server isn't reachable. You can continue with cached data. Everything will sync when the connection is restored.",
+    "loginError.connection": "Connection Issue",
+    "loginError.connectionDesc": "We're having trouble reaching the server. Please check your internet connection and try again.",
+    "loginError.enterCredentials": "Please enter your email and password.",
+    "login.emailPlaceholder": "your@email.com",
+    "login.tagline": "Community-Centric Social Support System",
+
+    // Register screen validations
+    "register.emailRequired": "Email is required",
+    "register.emailInvalid": "Please enter a valid email address",
+    "register.phoneRequired": "Phone number is required",
+    "register.phoneInvalid": "Please enter a valid phone number",
+    "register.passwordRequired": "Password is required",
+    "register.passwordMin": "Password must be at least 8 characters",
+    "register.passwordUppercase": "Password must contain at least one uppercase letter",
+    "register.passwordLowercase": "Password must contain at least one lowercase letter",
+    "register.passwordNumber": "Password must contain at least one number",
+    "register.passwordSpecial": "Password must contain at least one special character",
+    "register.nameRequired": "Full name is required",
+    "register.nameMin": "Name must be at least 2 characters",
+    "register.districtRequired": "District is required",
+    "register.roleRequired": "Please select your role.",
+    "register.offlineDesc": "Registration requires a connection to the server. Please check your internet and try again.",
+    "register.accountExists": "Account Exists",
+    "register.phoneExists": "This phone number is already registered. Please use a different number.",
+    "register.emailExists": "An account with this email already exists. Please try logging in instead.",
+    "register.failed": "Registration Failed",
+    "register.failedDesc": "Could not complete registration. Please check your connection and try again.",
+    "register.namePlaceholder": "Your Name",
+    "register.emailPlaceholder": "your@email.com",
+    "register.phonePlaceholder": "+977XXXXXXXXX",
+    "register.districtPlaceholder": "e.g. Kathmandu",
+    "register.passwordPlaceholder": "Min. 8 characters",
+
+    // Missing category/status keys
+    submitted: "Submitted",
+    emergency: "Emergency",
+    welfare: "Welfare",
+    shelter: "Shelter",
+    dashboard: "Dashboard",
+
+    // Onboarding screen
+    "onboarding.requestHelp": "Request help in minutes",
+    "onboarding.requestHelpDesc": "Describe what you need, and we'll match you with local volunteers and NGOs ready to help.",
+    "onboarding.localSupport": "Localised support",
+    "onboarding.localSupportDesc": "Your request is seen by NGOs and volunteers near you, ensuring help comes from your own community.",
+    "onboarding.realTime": "Stay updated in real-time",
+    "onboarding.realTimeDesc": "Track your request status, receive notifications, and communicate with volunteers every step of the way.",
+    "onboarding.makeDifference": "Make a real difference",
+    "onboarding.makeDifferenceDesc": "Browse help requests near you, offer your skills, and earn badges for every contribution you make.",
+    "onboarding.flexibleHelp": "Help on your schedule",
+    "onboarding.flexibleHelpDesc": "Set your availability, choose tasks that fit your routine, and help when it's convenient for you.",
+    "onboarding.earnRecognition": "Earn recognition",
+    "onboarding.earnRecognitionDesc": "Track your impact, earn badges, climb the leaderboard, and get recognised for your contributions.",
+    "onboarding.skip": "Skip",
+    "onboarding.next": "Next",
+    "onboarding.getStarted": "Get Started",
+    "onboarding.step": "{current} of {total}",
+
+    // New request screen
+    "newRequest.categoryHeader": "What do you need help with?",
+    "newRequest.charCount": "{count} characters",
+    "newRequest.selected": "Selected: ",
+    "newRequest.criticalWarning": "Critical urgency — this will be escalated immediately.",
+
+    // Campaign detail
+    "campaignDetail.date": "Date",
+    "campaignDetail.dateTbd": "Date TBD",
+    "campaignDetail.volunteers": "Volunteers",
+    "campaignDetail.spotsLeft": "{count} spots left",
+    "campaignDetail.full": "Full",
+    "campaignDetail.open": "Open",
+    "campaignDetail.registered": "{count} of {max} volunteers registered",
+    "campaignDetail.participantsRegistered": "{count} participants registered",
+    "campaignDetail.alreadyJoined": "Already Joined",
+    "campaignDetail.join": "Join This Campaign",
+    "campaignDetail.joinedTitle": "You have joined the campaign successfully!",
+    "campaignDetail.joinedDesc": "You're registered for {title}. We'll send you updates.",
+    "campaignDetail.couldNotJoin": "Could not join campaign",
+    "campaignDetail.tryAgain": "Please try again.",
+
+    // Task detail and status messages
+    "task.acceptedBy": "Accepted by {name}",
+"task.checkedInBy": "Checked in by {name}",
+    "task.acceptedTitle": "Task Accepted!",
+    "task.acceptedDesc": "The citizen has been notified. Check-in when you arrive.",
+    "task.checkedInTitle": "Checked In!",
+    "task.checkedInDesc": "Great! The citizen has been notified you've arrived.",
+    "task.completedByVolunteer": "Task completed by volunteer",
+    "task.completedTitle": "Task Completed!",
+    "task.completedDesc": "Thank you for your service! The citizen has been notified.",
+    "task.finishedByVolunteer": "Task finished by volunteer",
+    "task.finishedTitle": "Task Finished!",
+    "task.finishedDesc": "This task has been marked as finished.",
+    "task.cancelConfirm": "Are you sure you want to cancel this request?",
+
+    // Request/Task detail fallbacks
+    "detail.unknown": "Unknown",
+    "detail.unknownLocation": "Unknown location",
+    "detail.unknownDistrict": "Unknown district",
+    "detail.locationSharedSoon": "Location shared soon",
+    "detail.chatWith": "Chat with ",
+
+    // Not found screen
+    "notFound.title": "Oops!",
+    "notFound.message": "This screen doesn't exist.",
+    "notFound.goHome": "Go to home screen!",
+
+    // Chat screen
+    "chat.taskChat": "Task Chat",
+    "chat.noMessages": "No messages yet. Start the conversation!",
+    "chat.placeholder": "Type a message...",
+
+    // Campaign participants modal
+    "participants.title": "Participants ({count})",
+    "participants.search": "Search by name...",
+    "participants.all": "All",
+    "participants.volunteer": "Volunteer",
+    "participants.coordinator": "Coordinator",
+    "participants.none": "No participants found.",
+    "participants.unknownUser": "Unknown User",
+    "participants.joined": "Joined ",
+    "participants.tasksCompleted": "Tasks Completed: ",
+
+    // Error fallback
+    "errorFallback.title": "Something went wrong",
+    "errorFallback.message": "We encountered an unexpected error.\nPlease reload the app to continue.",
+    "errorFallback.retry": "Try Again",
+    "errorFallback.viewDetails": "View error details",
+    "errorFallback.detailsTitle": "Error Details",
+    "errorFallback.closeDetails": "Close error details",
+
+    // Map picker
+    "mapPicker.availableOnMobile": "Map available on mobile.",
+    "mapPicker.requiresDevBuild": "Map requires a development build.\nEnter your location manually below.",
+    "mapPicker.yourLocation": "Your location",
+
+    // Task card
+    "taskCard.neighbor": "Neighbor",
+    "taskCard.nearby": "Nearby",
+    "taskCard.locationSharedSoon": "Location shared soon",
+    "taskCard.update": "Update",
+    "taskCard.accept": "Accept",
+
+    // Constants / categories
+    "const.firstTask": "Completed your first task",
+    "const.tenTasks": "Completed 10 tasks",
+    "const.fiftyHours": "50 volunteer hours contributed",
+    "const.hundredHours": "100+ volunteer hours",
+
+    // Auth context
+    "auth.mobileOnly": "Mobile app is for citizens, volunteers, and NGOs only. Please use the web admin portal.",
+    "auth.connectionError": "Could not connect to the server. Please check your connection.",
+
+    // Data context
+    "data.requestSubmitted": "Request submitted",
+    "data.createError": "Could not create request. Please check your connection.",
+    "data.updateError": "Could not update request. Please check your connection.",
+    "data.createCampaignError": "Could not create campaign. Please check your connection.",
+
+    // Urgency labels
+    "urgency.critical": "Critical",
+    "urgency.high": "High",
+    "urgency.medium": "Medium",
+    "urgency.low": "Low",
+    "urgency.minimal": "Minimal",
   },
   ne: {
     // Tab bar / Navigation
@@ -488,5 +660,177 @@ export const translations = {
     checkBackLater: "नयाँ अवसरहरूको लागि पछि फर्कनुहोस्",
     localAid: "LocalAid",
     chat: "च्याट",
+
+    // Login errors and UI
+    "loginError.invalid": "गलत इमेल वा पासवर्ड। कृपया पुन: प्रयास गर्नुहोस्।",
+    "loginError.slow": "जडान ढिलो छ। कृपया आफ्नो नेटवर्क जाँच गर्नुहोस् र पुन: प्रयास गर्नुहोस्।",
+    "loginError.restricted": "पहुँच प्रतिबन्धित",
+    "loginError.offline": "अफलाइन काम गर्दै",
+    "loginError.offlineDesc": "सर्भर पुग्न सकिँदैन। तपाईं क्यास गरिएको डाटाको साथ जारी राख्न सक्नुहुन्छ। जडान पुनर्स्थापित हुँदा सबै सिङ्क हुनेछ।",
+    "loginError.connection": "जडान समस्या",
+    "loginError.connectionDesc": "हामीलाई सर्भरमा पुग्न समस्या भइरहेको छ। कृपया आफ्नो इन्टरनेट जडान जाँच गर्नुहोस् र पुन: प्रयास गर्नुहोस्।",
+    "loginError.enterCredentials": "कृपया आफ्नो इमेल र पासवर्ड प्रविष्ट गर्नुहोस्।",
+    "login.emailPlaceholder": "your@email.com",
+    "login.tagline": "समुदाय-केन्द्रित सामाजिक सहयोग प्रणाली",
+
+    // Register screen validations
+    "register.emailRequired": "इमेल आवश्यक छ",
+    "register.emailInvalid": "कृपया मान्य इमेल ठेगाना प्रविष्ट गर्नुहोस्",
+    "register.phoneRequired": "फोन नम्बर आवश्यक छ",
+    "register.phoneInvalid": "कृपया मान्य फोन नम्बर प्रविष्ट गर्नुहोस्",
+    "register.passwordRequired": "पासवर्ड आवश्यक छ",
+    "register.passwordMin": "पासवर्ड कम्तिमा ८ क्यारेक्टर हुनुपर्छ",
+    "register.passwordUppercase": "पासवर्डमा कम्तिमा एउटा ठूलो अक्षर हुनुपर्छ",
+    "register.passwordLowercase": "पासवर्डमा कम्तिमा एउटा सानो अक्षर हुनुपर्छ",
+    "register.passwordNumber": "पासवर्डमा कम्तिमा एउटा नम्बर हुनुपर्छ",
+    "register.passwordSpecial": "पासवर्डमा कम्तिमा एउटा विशेष क्यारेक्टर हुनुपर्छ",
+    "register.nameRequired": "पूरा नाम आवश्यक छ",
+    "register.nameMin": "नाम कम्तिमा २ क्यारेक्टर हुनुपर्छ",
+    "register.districtRequired": "जिल्ला आवश्यक छ",
+    "register.roleRequired": "कृपया आफ्नो भूमिका चयन गर्नुहोस्।",
+    "register.offlineDesc": "दर्ताको लागि सर्भरमा जडान आवश्यक छ। कृपया आफ्नो इन्टरनेट जाँच गर्नुहोस् र पुन: प्रयास गर्नुहोस्।",
+    "register.accountExists": "खाता अवस्थित छ",
+    "register.phoneExists": "यो फोन नम्बर पहिले नै दर्ता भइसकेको छ। कृपया फरक नम्बर प्रयोग गर्नुहोस्।",
+    "register.emailExists": "यो इमेलको साथ खाता पहिले नै अवस्थित छ। कृपया लगइन गर्नुहोस्।",
+    "register.failed": "दर्ता असफल",
+    "register.failedDesc": "दर्ता पूरा गर्न सकिएन। कृपया आफ्नो जडान जाँच गर्नुहोस् र पुन: प्रयास गर्नुहोस्।",
+    "register.namePlaceholder": "तपाईंको नाम",
+    "register.emailPlaceholder": "your@email.com",
+    "register.phonePlaceholder": "+977XXXXXXXXX",
+    "register.districtPlaceholder": "जस्तै: काठमाडौं",
+    "register.passwordPlaceholder": "कम्तिमा ८ क्यारेक्टर",
+
+    // Missing category/status keys
+    submitted: "पेश गरिएको",
+    emergency: "आपतकालीन",
+    welfare: "कल्याण",
+    shelter: "आश्रय",
+    dashboard: "ड्यासबोर्ड",
+
+    // Onboarding screen
+    "onboarding.requestHelp": "मिनेटमा सहायता अनुरोध गर्नुहोस्",
+    "onboarding.requestHelpDesc": "तपाईंलाई के चाहिन्छ वर्णन गर्नुहोस्, र हामी तपाईंलाई मद्दत गर्न तयार स्थानीय स्वयंसेवक र एनजीओहरूसँग मिलाउनेछौं।",
+    "onboarding.localSupport": "स्थानीयकृत समर्थन",
+    "onboarding.localSupportDesc": "तपाईंको अनुरोध तपाईंको नजिकका एनजीओ र स्वयंसेवकहरूले देख्छन्, जसले गर्दा तपाईंको आफ्नै समुदायबाट सहायता आउँछ।",
+    "onboarding.realTime": "वास्तविक-समयमा अपडेट रहनुहोस्",
+    "onboarding.realTimeDesc": "आफ्नो अनुरोध स्थिति ट्र्याक गर्नुहोस्, सूचनाहरू प्राप्त गर्नुहोस्, र हरेक चरणमा स्वयंसेवकहरूसँग सञ्चार गर्नुहोस्।",
+    "onboarding.makeDifference": "वास्तविक परिवर्तन गर्नुहोस्",
+    "onboarding.makeDifferenceDesc": "आफ्नो नजिकको सहायता अनुरोधहरू ब्राउज गर्नुहोस्, आफ्नो सीपहरू प्रस्ताव गर्नुहोस्, र हरेक योगदानको लागि ब्याजहरू कमाउनुहोस्।",
+    "onboarding.flexibleHelp": "आफ्नो तालिका अनुसार मद्दत गर्नुहोस्",
+    "onboarding.flexibleHelpDesc": "आफ्नो उपलब्धता सेट गर्नुहोस्, आफ्नो दिनचर्या अनुरूप कार्यहरू छान्नुहोस्, र तपाईंलाई सुविधाजनक हुँदा मद्दत गर्नुहोस्।",
+    "onboarding.earnRecognition": "मान्यता कमाउनुहोस्",
+    "onboarding.earnRecognitionDesc": "आफ्नो प्रभाव ट्र्याक गर्नुहोस्, ब्याजहरू कमाउनुहोस्, लिडरबोर्डमा चढ्नुहोस्, र आफ्नो योगदानको लागि मान्यता पाउनुहोस्।",
+    "onboarding.skip": "छोड्नुहोस्",
+    "onboarding.next": "अर्को",
+    "onboarding.getStarted": "सुरु गर्नुहोस्",
+    "onboarding.step": "{current} मध्ये {total}",
+
+    // New request screen
+    "newRequest.categoryHeader": "तपाईंलाई केमा मद्दत चाहिन्छ?",
+    "newRequest.charCount": "{count} क्यारेक्टर",
+    "newRequest.selected": "चयन गरिएको: ",
+    "newRequest.criticalWarning": "गम्भीर आवश्यकता — यो तुरुन्तै बढाइनेछ।",
+
+    // Campaign detail
+    "campaignDetail.date": "मिति",
+    "campaignDetail.dateTbd": "मिति पछि तय हुनेछ",
+    "campaignDetail.volunteers": "स्वयंसेवकहरू",
+    "campaignDetail.spotsLeft": "{count} स्थान बाँकी",
+    "campaignDetail.full": "भरिएको",
+    "campaignDetail.open": "खुला",
+    "campaignDetail.registered": "{max} मध्ये {count} स्वयंसेवक दर्ता",
+    "campaignDetail.participantsRegistered": "{count} सहभागीहरू दर्ता",
+    "campaignDetail.alreadyJoined": "पहिले नै सहभागी",
+    "campaignDetail.join": "यो अभियानमा सहभागी हुनुहोस्",
+    "campaignDetail.joinedTitle": "तपाईं सफलतापूर्वक अभियानमा सहभागी हुनुभयो!",
+    "campaignDetail.joinedDesc": "तपाईं {title} को लागि दर्ता हुनुभएको छ। हामी तपाईंलाई अपडेटहरू पठाउनेछौं।",
+    "campaignDetail.couldNotJoin": "अभियानमा सहभागी हुन सकिएन",
+    "campaignDetail.tryAgain": "कृपया पुन: प्रयास गर्नुहोस्।",
+
+    // Task detail and status messages
+    "task.acceptedBy": "{name} द्वारा स्वीकार गरियो",
+    "task.checkedInBy": "{name} द्वारा जाँच गरियो",
+    "task.acceptedTitle": "कार्य स्वीकार गरियो!",
+    "task.acceptedDesc": "नागरिकलाई सूचित गरिएको छ। आइपुग्दा चेक इन गर्नुहोस्।",
+    "task.checkedInTitle": "चेक इन भयो!",
+    "task.checkedInDesc": "राम्रो! नागरिकलाई तपाईं आइपुग्नुभएको सूचित गरिएको छ।",
+    "task.completedByVolunteer": "स्वयंसेवक द्वारा कार्य पूरा",
+    "task.completedTitle": "कार्य पूरा भयो!",
+    "task.completedDesc": "तपाईंको सेवाको लागि धन्यवाद! नागरिकलाई सूचित गरिएको छ।",
+    "task.finishedByVolunteer": "स्वयंसेवक द्वारा कार्य समाप्त",
+    "task.finishedTitle": "कार्य समाप्त भयो!",
+    "task.finishedDesc": "यो कार्य समाप्त भएको चिन्ह लगाइएको छ।",
+    "task.cancelConfirm": "के तपाईं यो अनुरोध रद्द गर्न निश्चित हुनुहुन्छ?",
+
+    // Request/Task detail fallbacks
+    "detail.unknown": "अज्ञात",
+    "detail.unknownLocation": "अज्ञात स्थान",
+    "detail.unknownDistrict": "अज्ञात जिल्ला",
+    "detail.locationSharedSoon": "स्थान चाँडै साझा गरिनेछ",
+    "detail.chatWith": "सँग कुराकानी ",
+
+    // Not found screen
+    "notFound.title": "ओहो!",
+    "notFound.message": "यो स्क्रिन अवस्थित छैन।",
+    "notFound.goHome": "गृहपृष्ठमा जानुहोस्!",
+
+    // Chat screen
+    "chat.taskChat": "कार्य कुराकानी",
+    "chat.noMessages": "अहिलेसम्म कुनै सन्देश छैन। कुराकानी सुरु गर्नुहोस्!",
+    "chat.placeholder": "सन्देश टाइप गर्नुहोस्...",
+
+    // Campaign participants modal
+    "participants.title": "सहभागीहरू ({count})",
+    "participants.search": "नामले खोज्नुहोस्...",
+    "participants.all": "सबै",
+    "participants.volunteer": "स्वयंसेवक",
+    "participants.coordinator": "समन्वयक",
+    "participants.none": "कुनै सहभागी फेला परेन।",
+    "participants.unknownUser": "अज्ञात प्रयोगकर्ता",
+    "participants.joined": "सहभागी भएको ",
+    "participants.tasksCompleted": "पूरा गरिएका कार्यहरू: ",
+
+    // Error fallback
+    "errorFallback.title": "केही गलत भयो",
+    "errorFallback.message": "हामीले अप्रत्याशित त्रुटि सामना गर्यौं।\nकृपया जारी राख्न एप पुन: लोड गर्नुहोस्।",
+    "errorFallback.retry": "पुन: प्रयास गर्नुहोस्",
+    "errorFallback.viewDetails": "त्रुटि विवरण हेर्नुहोस्",
+    "errorFallback.detailsTitle": "त्रुटि विवरण",
+    "errorFallback.closeDetails": "त्रुटि विवरण बन्द गर्नुहोस्",
+
+    // Map picker
+    "mapPicker.availableOnMobile": "नक्सा मोबाइलमा उपलब्ध छ।",
+    "mapPicker.requiresDevBuild": "नक्साको लागि विकास बिल्ड आवश्यक छ।\nकृपया तल आफ्नो स्थान म्यानुअल रूपमा प्रविष्ट गर्नुहोस्।",
+    "mapPicker.yourLocation": "तपाईंको स्थान",
+
+    // Task card
+    "taskCard.neighbor": "छिमेकी",
+    "taskCard.nearby": "नजिकै",
+    "taskCard.locationSharedSoon": "स्थान चाँडै साझा गरिनेछ",
+    "taskCard.update": "अपडेट",
+    "taskCard.accept": "स्वीकार गर्नुहोस्",
+
+    // Constants / categories
+    "const.firstTask": "तपाईंको पहिलो कार्य पूरा गर्नुभयो",
+    "const.tenTasks": "१० कार्यहरू पूरा गर्नुभयो",
+    "const.fiftyHours": "५० स्वयंसेवक घण्टा योगदान",
+    "const.hundredHours": "१००+ स्वयंसेवक घण्टा",
+
+    // Auth context
+    "auth.mobileOnly": "मोबाइल एप नागरिक, स्वयंसेवक र एनजीओको लागि मात्र हो। कृपया वेब एड्मिन पोर्टल प्रयोग गर्नुहोस्।",
+    "auth.connectionError": "सर्भरमा जडान गर्न सकिएन। कृपया आफ्नो जडान जाँच गर्नुहोस्।",
+
+    // Data context
+    "data.requestSubmitted": "अनुरोध पेश गरियो",
+    "data.createError": "अनुरोध सिर्जना गर्न सकिएन। कृपया आफ्नो जडान जाँच गर्नुहोस्।",
+    "data.updateError": "अनुरोध अपडेट गर्न सकिएन। कृपया आफ्नो जडान जाँच गर्नुहोस्।",
+    "data.createCampaignError": "अभियान सिर्जना गर्न सकिएन। कृपया आफ्नो जडान जाँच गर्नुहोस्।",
+
+    // Urgency labels
+    "urgency.critical": "गम्भीर",
+    "urgency.high": "उच्च",
+    "urgency.medium": "मध्यम",
+    "urgency.low": "कम",
+    "urgency.minimal": "न्यूनतम",
   },
 };

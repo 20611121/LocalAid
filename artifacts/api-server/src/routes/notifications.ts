@@ -1,27 +1,10 @@
 import { Router, type IRouter } from "express";
-import { Notification, getFallbackStorage } from "@workspace/mongodb";
+import { Notification, PushToken } from "@workspace/mongodb";
 import { authenticate } from "../middlewares/auth.js";
+import { authorizeSuperAdmin } from "../middlewares/authorize.js";
+import { success, error as apiError } from "../lib/response.js";
 
 const router: IRouter = Router();
-
-// ============================================
-// PUSH TOKEN STORAGE (FallbackStorage)
-// ============================================
-
-interface PushTokenEntry {
-  userId: string;
-  pushToken: string;
-  platform: string;
-  registeredAt: string;
-}
-
-function getPushTokenStore(): Record<string, PushTokenEntry> {
-  const storage = getFallbackStorage();
-  if (!(storage.data as any).pushTokens) {
-    (storage.data as any).pushTokens = {};
-  }
-  return (storage.data as any).pushTokens as Record<string, PushTokenEntry>;
-}
 
 // ============================================
 // SEND PUSH NOTIFICATION VIA EXPO
@@ -46,8 +29,20 @@ export async function sendPushNotification(
       }),
     });
     const result: any = await response.json();
+
+    // Remove invalid tokens
     if (result.data?.status === "error") {
-      console.error("[Push] Expo error:", result.data?.message);
+      const msg = result.data?.message || "";
+      if (
+        msg.includes("DeviceNotRegistered") ||
+        msg.includes("InvalidCredentials") ||
+        msg.includes("MessageTooLong")
+      ) {
+        console.warn(`[Push] Removing invalid token: ${pushToken.slice(0, 20)}...`);
+        await PushToken.deleteOne({ token: pushToken }).catch(() => {});
+      } else {
+        console.error("[Push] Expo error:", msg);
+      }
     }
     return result;
   } catch (err) {
@@ -67,10 +62,9 @@ export async function sendPushToUser(
   data?: Record<string, any>,
 ): Promise<void> {
   try {
-    const store = getPushTokenStore();
-    const tokens = Object.values(store).filter((entry) => entry.userId === userId);
+    const tokens = await PushToken.find({ userId }).lean();
     for (const entry of tokens) {
-      await sendPushNotification(entry.pushToken, title, body, data);
+      await sendPushNotification(entry.token, title, body, data);
     }
   } catch (err) {
     console.error("[Push] sendPushToUser failed:", err);
@@ -79,47 +73,53 @@ export async function sendPushToUser(
 
 /* =========================
    POST /notifications/register-push
+   Now requires authentication
    ========================= */
-router.post("/notifications/register-push", (req, res) => {
+router.post("/notifications/register-push", authenticate, async (req, res) => {
   try {
-    const { userId, pushToken } = req.body;
+    const userId = req.user!.id;
+    const { pushToken, platform } = req.body;
 
-    if (!userId || !pushToken) {
-      return res
-        .status(400)
-        .json({ error: "Missing required fields: userId, pushToken" });
+    if (!pushToken) {
+      return res.status(400).json(apiError("Missing required field: pushToken"));
     }
 
-    const store = getPushTokenStore();
-    const key = `${userId}_${pushToken.slice(-8)}`;
+    await PushToken.findOneAndUpdate(
+      { token: pushToken },
+      {
+        token: pushToken,
+        userId,
+        platform: platform || "unknown",
+        createdAt: new Date().toISOString(),
+      },
+      { upsert: true, new: true },
+    );
 
-    store[key] = {
-      userId,
-      pushToken,
-      platform: req.body.platform || "unknown",
-      registeredAt: new Date().toISOString(),
-    };
-
-    return res.status(200).json({ success: true });
+    return res.status(200).json(success(true));
   } catch (error) {
     console.error("[Push] Registration error:", error);
-    return res.status(500).json({ error: "Failed to register push token" });
+    return res.status(500).json(apiError("Failed to register push token"));
   }
 });
 
 /* =========================
    GET /notifications/push-tokens
+   Superadmin only — prevents token leak
    ========================= */
-router.get("/notifications/push-tokens", authenticate, (req, res) => {
-  try {
-    const store = getPushTokenStore();
-    const tokens = Object.values(store);
-    return res.json({ data: tokens, total: tokens.length });
-  } catch (error) {
-    console.error("[Push] Error fetching tokens:", error);
-    return res.status(500).json({ error: "Failed to fetch push tokens" });
-  }
-});
+router.get(
+  "/notifications/push-tokens",
+  authenticate,
+  authorizeSuperAdmin(),
+  async (_req, res) => {
+    try {
+      const tokens = await PushToken.find({}).lean();
+      return res.json(success({ data: tokens, total: tokens.length }));
+    } catch (error) {
+      console.error("[Push] Error fetching tokens:", error);
+      return res.status(500).json(apiError("Failed to fetch push tokens"));
+    }
+  },
+);
 
 /* =========================
    GET ALL NOTIFICATIONS FOR USER
@@ -137,10 +137,10 @@ router.get("/notifications", authenticate, async (req, res) => {
       .skip(skip)
       .limit(limit);
 
-    return res.json(notifications);
+    return res.json(success(notifications));
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Failed to fetch notifications" });
+    return res.status(500).json(apiError("Failed to fetch notifications"));
   }
 });
 
@@ -162,13 +162,62 @@ router.put("/notifications/:id", authenticate, async (req, res) => {
     if (!notification) {
       return res
         .status(404)
-        .json({ error: "Notification not found or unauthorized" });
+        .json(apiError("Notification not found or unauthorized"));
     }
 
-    return res.json(notification);
+    return res.json(success(notification));
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Failed to update notification" });
+    return res.status(500).json(apiError("Failed to update notification"));
+  }
+});
+
+/* =========================
+   PATCH /notifications/mark-all-read
+   Bulk mark all as read
+   ========================= */
+router.patch("/notifications/mark-all-read", authenticate, async (req, res) => {
+  try {
+    // @ts-ignore
+    const userId = req.user.id;
+
+    const result = await Notification.updateMany(
+      { userId, read: false },
+      { $set: { read: true } },
+    );
+
+    return res.json(
+      success({
+        message: "All notifications marked as read",
+        modifiedCount: result.modifiedCount,
+      }),
+    );
+  } catch (error) {
+    console.error("[PATCH /notifications/mark-all-read] Error:", error);
+    return res.status(500).json(apiError("Failed to mark all as read"));
+  }
+});
+
+/* =========================
+   DELETE /notifications/:id
+   ========================= */
+router.delete("/notifications/:id", authenticate, async (req, res) => {
+  try {
+    // @ts-ignore
+    const userId = req.user.id;
+    const { id } = req.params;
+
+    const deleted = await Notification.findOneAndDelete({ id, userId });
+    if (!deleted) {
+      return res
+        .status(404)
+        .json(apiError("Notification not found or unauthorized"));
+    }
+
+    return res.json(success(null, "Notification deleted"));
+  } catch (error) {
+    console.error("[DELETE /notifications/:id] Error:", error);
+    return res.status(500).json(apiError("Failed to delete notification"));
   }
 });
 

@@ -1,57 +1,96 @@
 %%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#4A90D9', 'primaryTextColor': '#fff', 'primaryBorderColor': '#2E6BA6', 'lineColor': '#5C5C5C', 'fontSize': '13px'}}}%%
 erDiagram
     USER {
-        ObjectId _id PK
+        String id PK "usr-{timestamp}-{random}"
+        String displayId UK "CIT-0001, VOL-0002"
         String name
-        String email UK
-        String password
-        String role "citizen | volunteer | ngo"
+        String email UK "unique, lowercased"
+        String username UK "unique, sparse"
+        String passwordHash "bcrypt hashed"
+        String role "citizen|volunteer|ngo|admin|superadmin"
         String phone
-        String language "en | ne"
-        String theme "light | dark"
+        String avatar
+        Boolean isVerified
+        String accountStatus "active|inactive|suspended"
+        Object location "lat, lng, address, district"
+        Object notificationPrefs "statusUpdates, newAssignments, campaigns, digest"
+        Object privacy "showActivity, dataSharing, locationVisible"
+        String[] skills
+        Number completedTaskCount
+        Number totalHoursContributed
+        Number rating
         DateTime createdAt
+        DateTime updatedAt
     }
 
     REQUEST {
-        ObjectId _id PK
-        String citizenId FK
-        String assignedVolunteerId FK
+        String id PK "req-{timestamp}-{random}"
+        String citizenId FK "→ User.id"
+        String citizenName "denormalized"
         String title
         String description
-        String category "medical | food | shelter | other"
-        String urgency "low | medium | high | critical"
-        String status "pending | assigned | in_progress | resolved"
-        Object location "lat, lng"
+        String category
+        Number urgency "1-5, default 3"
+        String status "submitted|accepted|in_progress|completed|cancelled|FINISHED"
+        String district
+        Object location "address, district, lat, lng"
+        String[] photos
+        String assignedVolunteerId FK "→ User.id"
+        String assignedNgoId FK "→ User.id"
+        Boolean allowReassign
+        Object[] timeline "status, timestamp, note"
         DateTime createdAt
         DateTime updatedAt
     }
 
     CAMPAIGN {
-        ObjectId _id PK
-        String ngoId FK
+        String id PK "cmp-{timestamp}-{random}"
+        String ngoId FK "→ User.id"
+        String ngoName "denormalized"
         String title
         String description
         String category
-        DateTime startDate
-        DateTime endDate
-        String status "active | completed | cancelled"
-        Array participants "userId references"
+        String status "draft|published|ongoing|active|completed|FINISHED"
+        String[] tags
+        String district
+        Object location "address, district, lat, lng"
+        String eventDate
+        Number maxVolunteers "default 10"
+        Number registeredCount "default 0"
+        Object[] participants "userId, name, role, joinedAt"
+        String[] photos
         DateTime createdAt
+        DateTime updatedAt
     }
 
     NOTIFICATION {
-        ObjectId _id PK
-        String userId FK
+        String id PK "not-{timestamp}-{random}"
+        String userId FK "→ User.id"
+        String type "status_update|assignment|campaign|system"
         String title
         String message
-        String type "info | alert | update"
-        Boolean read
-        String relatedRequestId FK
+        Boolean read "default false"
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    CHATMESSAGE {
+        String id PK "chat-{timestamp}-{random}"
+        String taskId FK "→ Request.id"
+        String senderId FK "→ User.id"
+        String senderName
+        String senderRole
+        String content
+        String timestamp
+        Boolean read "default false"
         DateTime createdAt
     }
 
-    USER ||--o{ REQUEST : "submits as citizen (citizenId)"
+    USER ||--o{ REQUEST : "creates as citizen (citizenId)"
     USER ||--o{ REQUEST : "assigned as volunteer (assignedVolunteerId)"
+    USER ||--o{ REQUEST : "manages as NGO (assignedNgoId)"
     USER ||--o{ CAMPAIGN : "creates as NGO (ngoId)"
     USER ||--o{ NOTIFICATION : "receives (userId)"
-    CAMPAIGN ||--o{ NOTIFICATION : "triggers (relatedRequestId)"
+    USER ||--o{ CHATMESSAGE : "sends (senderId)"
+    REQUEST ||--o{ CHATMESSAGE : "thread (taskId)"
+    CAMPAIGN }o--o{ USER : "participants[] contains"

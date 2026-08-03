@@ -73,7 +73,7 @@ export default function NewRequestScreen() {
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
 
   const showError = (message: string) => {
-    setModalConfig({ visible: true, title: "Error", message, type: "error" });
+    setModalConfig({ visible: true, title: t("error"), message, type: "error" });
   };
 
   const handleNext = () => {
@@ -211,7 +211,7 @@ export default function NewRequestScreen() {
           {step === 1 && (
             <>
               <Text style={styles.sectionLabel(colors)}>
-                What do you need help with?
+                {t("newRequest.categoryHeader")}
               </Text>
               <TextInput
                 value={description}
@@ -243,7 +243,7 @@ export default function NewRequestScreen() {
                   fontFamily: "Inter_400Regular",
                 }}
               >
-                {description.length} characters
+                {t("newRequest.charCount", { count: description.length })}
               </Text>
 
               <Text style={styles.sectionLabel(colors)}>{t("titleLabel")}</Text>
@@ -359,14 +359,14 @@ export default function NewRequestScreen() {
                   marginBottom: 4,
                 }}
               >
-                Selected:{" "}
+                {t("newRequest.selected")}
                 <Text
                   style={{
                     fontFamily: "Inter_600SemiBold",
                     color: colors.accent,
                   }}
                 >
-                  {URGENCY_LABELS[urgency]}
+                  {t(["", "urgency.minimal", "urgency.low", "urgency.medium", "urgency.high", "urgency.critical"][urgency])}
                 </Text>
               </Text>
               {urgency === 5 && (
@@ -394,7 +394,7 @@ export default function NewRequestScreen() {
                       flex: 1,
                     }}
                   >
-                    Critical urgency — this will be escalated immediately.
+                    {t("newRequest.criticalWarning")}
                   </Text>
                 </View>
               )}
@@ -462,8 +462,7 @@ export default function NewRequestScreen() {
                 {
                   label: t("categoryLabel"),
                   value:
-                    CATEGORIES.find((c) => c.value === category)?.label ??
-                    "Other",
+                    category ? t(category) : t("other"),
                 },
                 { label: t("districtLabel"), value: district },
                 {
@@ -563,6 +562,7 @@ export default function NewRequestScreen() {
           bottom: 0,
           left: 0,
           right: 0,
+          zIndex: 10,
           padding: 20,
           backgroundColor: colors.card,
           borderTopWidth: 1,

@@ -138,28 +138,30 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
   let flatIndex = -1;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh]">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-[#0F172A]/40 dark:bg-[#0F172A]/60 backdrop-blur-md"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Dialog */}
-      <div className="relative w-full max-w-lg rounded-lg border bg-background shadow-2xl animate-in fade-in-0 zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg rounded-2xl border border-[#E2E8F0] dark:border-[#2C3A33] bg-white dark:bg-[#18211D] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25),0_0_0_1px_rgba(0,0,0,0.05)] animate-in fade-in-0 zoom-in-95 duration-200 overflow-hidden">
         {/* Search input */}
-        <div className="flex items-center gap-2 border-b px-4">
-          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <div className="flex items-center gap-3 border-b border-[#E2E8F0] dark:border-[#2C3A33] px-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0B6B4A]/10 shrink-0">
+            <Search className="h-4 w-4 text-[#0B6B4A]" />
+          </div>
           <input
             ref={inputRef}
             type="text"
             placeholder="Type a command or search..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground"
+            className="flex-1 bg-transparent py-4 text-sm text-[#0F172A] dark:text-[#E8EDE9] outline-none placeholder:text-[#64748B] dark:placeholder:text-gray-400 font-medium"
           />
-          <kbd className="pointer-events-none hidden select-none rounded-md border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline-block">
+          <kbd className="pointer-events-none hidden select-none rounded-lg border border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC] dark:bg-[#18211D] px-2 py-1 text-[10px] font-semibold text-[#64748B] dark:text-gray-400 sm:inline-block">
             ESC
           </kbd>
         </div>
@@ -167,7 +169,7 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
         {/* Results */}
         <div ref={listRef} className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 && (
-            <p className="py-6 text-center text-sm text-muted-foreground">
+            <p className="py-8 text-center text-sm text-[#64748B] dark:text-gray-400 font-medium">
               No results found.
             </p>
           )}
@@ -177,8 +179,8 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
             if (!items || items.length === 0) return null;
 
             return (
-              <div key={sectionName} className="mb-2">
-                <p className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
+              <div key={sectionName} className="mb-1.5">
+                <p className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                   {sectionName}
                 </p>
                 {items.map((item) => {
@@ -192,16 +194,16 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
                       onClick={() => selectItem(item)}
                       onMouseEnter={() => setActiveIndex(flatIndex)}
                       className={cn(
-                        "flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm outline-none transition-colors",
+                        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm outline-none transition-all duration-100",
                         isActive
-                          ? "bg-accent text-accent-foreground"
-                          : "text-foreground hover:bg-accent/50",
+                          ? "bg-[#0B6B4A] text-white shadow-[0_4px_12px_rgba(11,107,74,0.3)]"
+                          : "text-[#0F172A] dark:text-[#E8EDE9] hover:bg-[#F8FAFC] dark:hover:bg-[#243029]",
                       )}
                     >
-                      <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      <span>{item.label}</span>
+                      <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-white/80" : "text-[#64748B] dark:text-gray-400")} />
+                      <span className="font-medium">{item.label}</span>
                       {item.params?.action && (
-                        <span className="ml-auto text-xs text-muted-foreground">
+                        <span className={cn("ml-auto text-xs font-medium", isActive ? "text-white/60" : "text-[#64748B] dark:text-gray-400")}>
                           {item.params.action}
                         </span>
                       )}
@@ -214,15 +216,15 @@ export function CommandPalette({ isOpen, onClose, onNavigate }: CommandPalettePr
         </div>
 
         {/* Footer hint */}
-        <div className="flex items-center justify-between border-t px-4 py-2">
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Command className="h-3 w-3" />
+        <div className="flex items-center justify-between border-t border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC]/50 dark:bg-[#18211D]/50 px-5 py-2.5">
+          <div className="flex items-center gap-1.5 text-xs text-[#64748B] dark:text-gray-400 font-medium">
+            <Command className="h-3.5 w-3.5" />
             <span>K to open</span>
           </div>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <kbd className="rounded border bg-muted px-1 py-0.5 text-[10px]">&#8593;&#8595;</kbd>
+          <div className="flex items-center gap-1.5 text-xs text-[#64748B] dark:text-gray-400 font-medium">
+            <kbd className="rounded-md border border-[#E2E8F0] dark:border-[#2C3A33] bg-white dark:bg-[#18211D] px-1.5 py-0.5 text-[10px] font-semibold shadow-sm">&#8593;&#8595;</kbd>
             <span>to navigate</span>
-            <kbd className="ml-1 rounded border bg-muted px-1 py-0.5 text-[10px]">&#9166;</kbd>
+            <kbd className="ml-1 rounded-md border border-[#E2E8F0] dark:border-[#2C3A33] bg-white dark:bg-[#18211D] px-1.5 py-0.5 text-[10px] font-semibold shadow-sm">&#9166;</kbd>
             <span>to select</span>
           </div>
         </div>

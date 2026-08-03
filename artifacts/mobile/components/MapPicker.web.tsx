@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useColors } from "@/hooks/useColors";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface MapPickerProps {
   latitude?: number;
@@ -15,6 +16,7 @@ export default function MapPicker({
   readOnly = false,
 }: MapPickerProps) {
   const colors = useColors();
+  const { t } = useLanguage();
 
   return (
     <View
@@ -33,8 +35,8 @@ export default function MapPicker({
         }}
       >
         {readOnly
-          ? "Map available on mobile."
-          : "Map is available on mobile devices.\nEnter your location manually below."}
+          ? t("mapPicker.availableOnMobile")
+          : t("mapPicker.requiresDevBuild")}
       </Text>
     </View>
   );

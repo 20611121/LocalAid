@@ -3,9 +3,9 @@ import { z } from "zod";
 import { Request as AidRequest, User } from "@workspace/mongodb";
 import { authenticate } from "../middlewares/auth.js";
 import { authorizeSuperAdmin } from "../middlewares/authorize.js";
-import { sendPushToUser } from "./notifications.js";
 import { notifyRequestUpdate, notifyNewActivity } from "../lib/notify.js";
-import { createNotification } from "../lib/notification-helper.js";
+import { notifyUser } from "../lib/notification-helper.js";
+import { success, created, error as apiError, paginated } from "../lib/response.js";
 
 const router: IRouter = Router();
 
@@ -114,13 +114,12 @@ router.get("/requests", authenticate, async (req, res) => {
       AidRequest.countDocuments(query),
     ]);
 
-    return res.json({
-      data: requests || [],
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
-    });
+    return res.json(
+      paginated(requests || [], { total, page, limit, totalPages: Math.ceil(total / limit) }),
+    );
   } catch (error) {
     console.error("[GET /requests] Error:", error);
-    return res.status(500).json({ error: "Failed to fetch requests" });
+    return res.status(500).json(apiError("Failed to fetch requests"));
   }
 });
 
@@ -128,26 +127,25 @@ router.get("/requests", authenticate, async (req, res) => {
 router.get("/requests/:id", authenticate, async (req, res) => {
   try {
     const request = await AidRequest.findOne({ id: req.params.id }).lean();
-    if (!request) return res.status(404).json({ error: "Request not found" });
-    return res.json(request);
+    if (!request) return res.status(404).json(apiError("Request not found"));
+    return res.json(success(request));
   } catch (error) {
     console.error("[GET /requests/:id] Error:", error);
-    return res.status(500).json({ error: "Failed to fetch request" });
+    return res.status(500).json(apiError("Failed to fetch request"));
   }
 });
 
 // POST /requests — citizens, ngo, admin & superadmin can create
 router.post("/requests", authenticate, async (req, res) => {
   if (!["citizen", "ngo", "admin", "superadmin"].includes(req.user?.role || "")) {
-    return res.status(403).json({ error: "Forbidden: cannot create requests" });
+    return res.status(403).json(apiError("Forbidden: cannot create requests"));
   }
 
   const parsed = createRequestSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({
-      error: parsed.error.issues.map((i) => i.message).join("; "),
-      details: parsed.error.format(),
-    });
+    return res.status(400).json(
+      apiError(parsed.error.issues.map((i) => i.message).join("; ")),
+    );
   }
 
   let requestId = "";
@@ -188,35 +186,27 @@ router.post("/requests", authenticate, async (req, res) => {
     notifyRequestUpdate(newRequest.toObject ? newRequest.toObject() : newRequest);
     notifyNewActivity({ type: "request_created", title: requestData.title, userId });
 
-    await createNotification({
+    await notifyUser({
       userId,
       type: "new_task",
       title: "Task Created",
       message: `Your task "${requestData.title}" has been submitted successfully.`,
+      push: true,
+      data: { taskId: requestId },
     });
-    sendPushToUser(
-      userId,
-      "Task Created",
-      `Your task "${requestData.title}" has been submitted successfully.`,
-      { type: "new_task", taskId: requestId },
-    ).catch(() => {});
 
     try {
       const volunteers = await User.find({ role: "volunteer" }).select("id").lean();
       const volunteerIds = (volunteers as any[]).filter((v: any) => v.id !== userId).map((v: any) => v.id);
       for (const vid of volunteerIds) {
-        await createNotification({
+        await notifyUser({
           userId: vid,
           type: "new_task",
           title: "New Task Available",
           message: `A new task "${requestData.title}" has been submitted and is available for acceptance.`,
+          push: true,
+          data: { taskId: requestId },
         });
-        sendPushToUser(
-          vid,
-          "New Task Available",
-          `A new task "${requestData.title}" is available for acceptance.`,
-          { type: "new_task", taskId: requestId },
-        ).catch(() => {});
       }
     } catch (err) {
       console.error("[Notification] Failed to notify volunteers:", err);
@@ -225,16 +215,18 @@ router.post("/requests", authenticate, async (req, res) => {
     return res
       .status(201)
       .json(
-        newRequest.toObject
-          ? { ...newRequest.toObject(), passwordHash: undefined }
-          : newRequest,
+        created(
+          newRequest.toObject
+            ? { ...newRequest.toObject(), passwordHash: undefined }
+            : newRequest,
+        ),
       );
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error);
     console.error("[POST /requests] Error:", errorMsg);
     return res
       .status(500)
-      .json({ error: "Failed to create request: " + errorMsg, requestId });
+      .json(apiError("Failed to create request: " + errorMsg));
   }
 });
 
@@ -245,14 +237,13 @@ router.put("/requests/:id", authenticate, async (req, res) => {
     const currentUser = req.user!;
     const existing = await AidRequest.findOne({ id });
 
-    if (!existing) return res.status(404).json({ error: "Request not found" });
+    if (!existing) return res.status(404).json(apiError("Request not found"));
 
     const parsed = updateRequestSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({
-        error: parsed.error.issues.map((i) => i.message).join("; "),
-        details: parsed.error.format(),
-      });
+      return res.status(400).json(
+        apiError(parsed.error.issues.map((i) => i.message).join("; ")),
+      );
     }
 
     const body = parsed.data;
@@ -263,7 +254,7 @@ router.put("/requests/:id", authenticate, async (req, res) => {
       currentUser.role === "citizen" &&
       existing.citizenId !== currentUser.id
     ) {
-      return res.status(403).json({ error: "Forbidden: not your request" });
+      return res.status(403).json(apiError("Forbidden: not your request"));
     }
     // Both admin and superadmin can edit any requests in the database
     if (currentUser.role === "volunteer") {
@@ -276,10 +267,11 @@ router.put("/requests/:id", authenticate, async (req, res) => {
         existing.assignedVolunteerId === currentUser.id && !!body.status;
 
       if (!isAccepting && !isUpdatingOwnTask) {
-        return res.status(403).json({
-          error:
+        return res.status(403).json(
+          apiError(
             "Forbidden: volunteers can only accept open tasks or update their own tasks",
-        });
+          ),
+        );
       }
     }
 
@@ -309,6 +301,11 @@ router.put("/requests/:id", authenticate, async (req, res) => {
         },
       ];
 
+      // Normalize "FINISHED" → "completed" so all portals see the same status
+      if (updatedData.status === "FINISHED") {
+        updatedData.status = "completed";
+      }
+
       const isCompletedStatus = ["completed", "resolved"].includes(
         updatedData.status,
       );
@@ -316,16 +313,8 @@ router.put("/requests/:id", authenticate, async (req, res) => {
         existing.status,
       );
 
-      const isFinishedStatus = updatedData.status === "FINISHED";
-      const wasAlreadyFinished = existing.status === "FINISHED";
-
       if (isCompletedStatus && !wasAlreadyCompleted) {
         updatedData.completedAt = now;
-      } else if (!isCompletedStatus && wasAlreadyCompleted) {
-        updatedData.completedAt = "";
-      }
-
-      if (isFinishedStatus && !wasAlreadyFinished) {
         updatedData.finishedAt = now;
         const volunteerId =
           updatedData.assignedVolunteerId || existing.assignedVolunteerId;
@@ -335,7 +324,8 @@ router.put("/requests/:id", authenticate, async (req, res) => {
             { $inc: { completedTaskCount: 1 } },
           );
         }
-      } else if (!isFinishedStatus && wasAlreadyFinished) {
+      } else if (!isCompletedStatus && wasAlreadyCompleted) {
+        updatedData.completedAt = "";
         updatedData.finishedAt = "";
         const volunteerId =
           updatedData.assignedVolunteerId || existing.assignedVolunteerId;
@@ -353,88 +343,43 @@ router.put("/requests/:id", authenticate, async (req, res) => {
       const taskTitle = updatedData.title || existing.title || "Task";
 
       if (updatedData.status === "accepted" && citizenId) {
-        await createNotification({
+        await notifyUser({
           userId: citizenId,
           type: "volunteer_matched",
           title: "Volunteer Matched",
           message: `A volunteer has accepted your task "${taskTitle}".`,
+          push: true,
+          data: { taskId: id },
         });
-        sendPushToUser(
-          citizenId,
-          "Volunteer Matched",
-          `A volunteer has accepted your task "${taskTitle}".`,
-          { type: "volunteer_matched", taskId: id },
-        ).catch(() => {});
       } else if (isCompletedStatus && !wasAlreadyCompleted && citizenId) {
-        await createNotification({
+        await notifyUser({
           userId: citizenId,
           type: "request_completed",
           title: "Task Completed",
           message: `Your task "${taskTitle}" has been completed.`,
+          push: true,
+          data: { taskId: id },
         });
-        sendPushToUser(
-          citizenId,
-          "Task Completed",
-          `Your task "${taskTitle}" has been completed.`,
-          { type: "request_completed", taskId: id },
-        ).catch(() => {});
-      } else if (isFinishedStatus && !wasAlreadyFinished) {
-        if (citizenId) {
-          await createNotification({
-            userId: citizenId,
-            type: "status_update",
-            title: "Task Finished",
-            message: `Your task "${taskTitle}" is now finished.`,
-          });
-          sendPushToUser(
-            citizenId,
-            "Task Finished",
-            `Your task "${taskTitle}" is now finished.`,
-            { type: "status_update", taskId: id },
-          ).catch(() => {});
-        }
-        if (volunteerId && volunteerId !== citizenId) {
-          await createNotification({
-            userId: volunteerId,
-            type: "status_update",
-            title: "Task Finished",
-            message: `Task "${taskTitle}" has been marked as finished.`,
-          });
-          sendPushToUser(
-            volunteerId,
-            "Task Finished",
-            `Task "${taskTitle}" has been marked as finished.`,
-            { type: "status_update", taskId: id },
-          ).catch(() => {});
-        }
       } else if (updatedData.status === "cancelled") {
         if (citizenId) {
-          await createNotification({
+          await notifyUser({
             userId: citizenId,
             type: "status_update",
             title: "Task Cancelled",
             message: `Your task "${taskTitle}" has been cancelled.`,
+            push: true,
+            data: { taskId: id },
           });
-          sendPushToUser(
-            citizenId,
-            "Task Cancelled",
-            `Your task "${taskTitle}" has been cancelled.`,
-            { type: "status_update", taskId: id },
-          ).catch(() => {});
         }
         if (volunteerId && volunteerId !== citizenId) {
-          await createNotification({
+          await notifyUser({
             userId: volunteerId,
             type: "status_update",
             title: "Task Cancelled",
             message: `Task "${taskTitle}" has been cancelled.`,
+            push: true,
+            data: { taskId: id },
           });
-          sendPushToUser(
-            volunteerId,
-            "Task Cancelled",
-            `Task "${taskTitle}" has been cancelled.`,
-            { type: "status_update", taskId: id },
-          ).catch(() => {});
         }
       }
     }
@@ -446,18 +391,17 @@ router.put("/requests/:id", authenticate, async (req, res) => {
     );
 
     if (!updatedRequest) {
-      return res.status(409).json({
-        error: "Request already assigned or not found",
-        code: "RACE_CONDITION_PREVENTED",
-      });
+      return res.status(409).json(
+        apiError("Request already assigned or not found", "RACE_CONDITION_PREVENTED"),
+      );
     }
 
     notifyRequestUpdate(updatedRequest);
 
-    return res.json(updatedRequest);
+    return res.json(success(updatedRequest));
   } catch (error) {
     console.error("[PUT /requests/:id] Error:", error);
-    return res.status(500).json({ error: "Failed to update request" });
+    return res.status(500).json(apiError("Failed to update request"));
   }
 });
 
@@ -471,12 +415,12 @@ router.delete(
       const id = req.params.id;
       const deletedRequest = await AidRequest.findOneAndDelete({ id });
       if (!deletedRequest)
-        return res.status(404).json({ error: "Request not found" });
+        return res.status(404).json(apiError("Request not found"));
       notifyRequestUpdate({ id, deleted: true });
-      return res.json({ message: "Request deleted successfully", id });
+      return res.json(success(null, "Request deleted successfully"));
     } catch (error) {
       console.error("[DELETE /requests/:id] Error:", error);
-      return res.status(500).json({ error: "Failed to delete request" });
+      return res.status(500).json(apiError("Failed to delete request"));
     }
   },
 );

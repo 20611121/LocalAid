@@ -26,17 +26,17 @@ const ToastContext = React.createContext<ToastContextValue | undefined>(
 );
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-center gap-3 overflow-hidden rounded-md border p-4 pr-8 shadow-lg transition-all data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-right-full",
+  "group pointer-events-auto relative flex w-full items-center gap-3 overflow-hidden rounded-xl border-0 bg-card p-4 pr-8 shadow-[0_8px_30px_rgba(0,0,0,0.1),0_2px_8px_rgba(0,0,0,0.06)] transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:fade-in-0",
   {
     variants: {
       type: {
         success:
-          "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+          "border-l-4 border-l-success",
         error:
-          "border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200",
+          "border-l-4 border-l-error",
         warning:
-          "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200",
-        info: "border-border bg-background text-foreground",
+          "border-l-4 border-l-warning",
+        info: "border-l-4 border-l-primary",
       },
     },
     defaultVariants: {
@@ -46,10 +46,10 @@ const toastVariants = cva(
 );
 
 const iconMap: Record<ToastType, React.ReactNode> = {
-  success: <CheckCircle className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />,
-  error: <XCircle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />,
-  warning: <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />,
-  info: <Info className="h-4 w-4 shrink-0 text-muted-foreground" />,
+  success: <CheckCircle className="h-4 w-4 shrink-0 text-success" />,
+  error: <XCircle className="h-4 w-4 shrink-0 text-error" />,
+  warning: <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />,
+  info: <Info className="h-4 w-4 shrink-0 text-primary" />,
 };
 
 interface ToastItemProps {
@@ -64,10 +64,10 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
       className={cn(toastVariants({ type: toast.type }))}
     >
       {iconMap[toast.type]}
-      <p className="text-sm font-medium">{toast.message}</p>
+      <p className="text-sm font-medium text-text">{toast.message}</p>
       <button
         onClick={() => onDismiss(toast.id)}
-        className="absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100"
+        className="absolute right-2 top-2 rounded-lg p-1 text-muted-foreground opacity-0 transition-all duration-200 hover:text-text hover:bg-muted focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary/30 group-hover:opacity-100"
       >
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
@@ -84,7 +84,7 @@ interface ToastViewportProps {
 function ToastViewport({ toasts, onDismiss }: ToastViewportProps) {
   return (
     <div className="fixed top-0 right-0 z-[100] flex max-h-screen w-full flex-col p-4 sm:max-w-[420px]">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {toasts.map((t) => (
           <ToastItem key={t.id} toast={t} onDismiss={onDismiss} />
         ))}

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useColors } from "@/hooks/useColors";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface MapPickerProps {
   latitude?: number;
@@ -42,6 +43,7 @@ function MapFallback({
   longitude?: number;
 }) {
   const colors = useColors();
+  const { t } = useLanguage();
   return (
     <View
       style={[
@@ -59,8 +61,8 @@ function MapFallback({
         }}
       >
         {readOnly
-          ? "Map available on mobile."
-          : "Map requires a development build.\nEnter your location manually below."}
+          ? t("mapPicker.availableOnMobile")
+          : t("mapPicker.requiresDevBuild")}
       </Text>
       {latitude != null && longitude != null && (
         <Text
@@ -87,6 +89,7 @@ export default function MapPicker({
   readOnly = false,
 }: MapPickerProps) {
   const colors = useColors();
+  const { t } = useLanguage();
   const [region] = useState(
     latitude && longitude
       ? { latitude, longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 }
@@ -121,7 +124,7 @@ export default function MapPicker({
             latitude: region.latitude,
             longitude: region.longitude,
           }}
-          title={readOnly ? "Location" : "Your location"}
+          title={t("mapPicker.yourLocation")}
           draggable={!readOnly}
           onDragEnd={
             onLocationChange

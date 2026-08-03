@@ -28,9 +28,9 @@ const SCREEN_TRANSLATION_KEYS: Record<string, any> = {
 
 const CITIZEN_TABS: TabConfig[] = [
   { name: "index", title: "Home", icon: "home" },
-  { name: "requests", title: "Requests", icon: "list" },
+  { name: "requests", title: "My Requests", icon: "list" },
   { name: "campaigns", title: "Campaigns", icon: "calendar" },
-  { name: "notifications", title: "Inbox", icon: "bell" },
+  { name: "notifications", title: "Notifications", icon: "bell" },
   { name: "profile", title: "Profile", icon: "user" },
 ];
 
@@ -38,7 +38,7 @@ const VOLUNTEER_TABS: TabConfig[] = [
   { name: "index", title: "Dashboard", icon: "home" },
   { name: "tasks", title: "Tasks", icon: "check-square" },
   { name: "campaigns", title: "Campaigns", icon: "calendar" },
-  { name: "notifications", title: "Inbox", icon: "bell" },
+  { name: "notifications", title: "Notifications", icon: "bell" },
   { name: "profile", title: "Profile", icon: "user" },
 ];
 

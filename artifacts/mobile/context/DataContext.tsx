@@ -3,11 +3,14 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import * as api from "@/lib/api";
+import { onRealtimeEvent } from "@/lib/realtime";
 import { Request, Campaign, Volunteer, Notification } from "@/lib/types";
 import { useAuth } from "./AuthContext";
+import { onWsUpdate } from "./NotificationContext";
 export type { Request, Campaign, Volunteer, Notification } from "@/lib/types";
 export type {
   RequestCategory,
@@ -29,16 +32,27 @@ interface DataContextType {
   joinCampaign: (id: string) => Promise<Campaign>;
   markNotificationRead: (id: string) => Promise<void>;
   markAllRead: () => Promise<void>;
+  deleteNotification: (id: string) => Promise<void>;
 }
 
 const DataContext = createContext<DataContextType | null>(null);
 
+function deduplicate<T extends { id: string }>(items: T[]): T[] {
+  const seen = new Map<string, T>();
+  for (const item of items) {
+    seen.set(item.id, item);
+  }
+  return Array.from(seen.values());
+}
+
 export function DataProvider({ children }: { children: React.ReactNode }) {
-  const { user, connectivity } = useAuth();
+  const { user } = useAuth();
   const [requests, setRequests] = useState<Request[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [volunteers, setVolunteers] = useState<Volunteer[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const lastRefreshRef = useRef(0);
+  const REFRESH_THROTTLE = 2000;
 
   const refreshData = useCallback(async () => {
     if (!user) {
@@ -49,55 +63,111 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Skip fetching if we know we're offline (reduces unnecessary errors)
-    if (connectivity === "offline") {
-      return;
-    }
+    const now = Date.now();
+    if (now - lastRefreshRef.current < REFRESH_THROTTLE) return;
+    lastRefreshRef.current = now;
 
     try {
-      // CRITICAL PATH: Only requests needed for immediate dashboard render
       const reqs = await api.getRequests();
-      setRequests(reqs);
+      setRequests((prev) => deduplicate([...reqs, ...prev]));
+    } catch {}
 
-      // BACKGROUND: Load everything else in parallel (don't block dashboard)
-      Promise.all([
+    try {
+      const [camps, vols, notifs] = await Promise.all([
         api.getCampaigns(),
         api.getVolunteers(),
         api.getNotifications(),
-      ])
-        .then(([camps, vols, notifs]) => {
-          setCampaigns(camps);
-          setVolunteers(vols);
-          setNotifications(notifs);
-        })
-        .catch(() => {}); // Silently handle background fetch failures
-    } catch {
-      // Silently handle - data will be empty, no error shown to user
-    }
-  }, [user, connectivity]);
+      ]);
+      setCampaigns((prev) => deduplicate([...camps, ...prev]));
+      setVolunteers((prev) => deduplicate([...vols, ...prev]));
+      setNotifications((prev) => deduplicate([...notifs, ...prev]));
+    } catch {}
+  }, [user]);
 
   useEffect(() => {
     refreshData();
   }, [refreshData]);
 
-  // Poll notifications every 30 seconds for near-real-time updates
+  // Real-time WebSocket entity-level updates
   useEffect(() => {
-    if (!user || connectivity === "offline") return;
+    if (!user) return;
+
+    const unsubRealtime = onRealtimeEvent((entity, action, data) => {
+      if (!data?.id) return;
+
+      if (entity === "request") {
+        if (action === "deleted") {
+          setRequests((prev) => prev.filter((r) => r.id !== data.id));
+        } else {
+          setRequests((prev) => {
+            const exists = prev.some((r) => r.id === data.id);
+            if (exists) {
+              return prev.map((r) => r.id === data.id ? { ...r, ...data } : r);
+            }
+            return [data, ...prev];
+          });
+        }
+        return;
+      }
+
+      if (entity === "campaign") {
+        if (action === "deleted") {
+          setCampaigns((prev) => prev.filter((c) => c.id !== data.id));
+        } else {
+          setCampaigns((prev) => {
+            const exists = prev.some((c) => c.id === data.id);
+            if (exists) {
+              return prev.map((c) => c.id === data.id ? { ...c, ...data } : c);
+            }
+            return [data, ...prev];
+          });
+        }
+        return;
+      }
+
+      if (entity === "user") {
+        refreshData();
+        return;
+      }
+
+      if (entity === "notification") {
+        setNotifications((prev) => {
+          const exists = prev.some((n) => n.id === data.id);
+          if (exists) {
+            return prev.map((n) => n.id === data.id ? { ...n, ...data } : n);
+          }
+          return [data, ...prev];
+        });
+        return;
+      }
+
+      refreshData();
+    });
+
+    return unsubRealtime;
+  }, [user, refreshData]);
+
+  // Listen for WS update events
+  useEffect(() => {
+    if (!user) return;
+    const unsub = onWsUpdate(() => refreshData());
+    return unsub;
+  }, [user, refreshData]);
+
+  // Poll notifications every 30 seconds
+  useEffect(() => {
+    if (!user) return;
     const interval = setInterval(async () => {
       try {
         const notifs = await api.getNotifications();
-        setNotifications(notifs);
-      } catch {
-        // silently ignore
-      }
+        setNotifications((prev) => deduplicate([...notifs, ...prev]));
+      } catch {}
     }, 30000);
     return () => clearInterval(interval);
-  }, [user, connectivity]);
+  }, [user]);
 
   const addRequest = useCallback(
-    async (
-      req: Omit<Request, "id" | "createdAt" | "updatedAt" | "timeline">,
-    ) => {
+    async (req: Omit<Request, "id" | "createdAt" | "updatedAt" | "timeline">) => {
       const now = new Date().toISOString();
       const tempId = `local_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       const newReq: any = {
@@ -142,12 +212,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setRequests((prev) =>
           prev.map((r) =>
             r.id === id
-              ? {
-                  ...r,
-                  ...(serverResponse.toObject
-                    ? serverResponse.toObject()
-                    : serverResponse),
-                }
+              ? { ...r, ...(serverResponse.toObject ? serverResponse.toObject() : serverResponse) }
               : r,
           ),
         );
@@ -191,21 +256,24 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     );
     try {
       await api.updateNotification(id, { read: true });
-    } catch {
-      // Silently handle - local state already updated
-    }
+    } catch {}
   }, []);
 
   const markAllRead = useCallback(async () => {
     const prevNotifications = notifications;
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     try {
-      const unread = prevNotifications.filter((n) => !n.read);
-      if (unread.length) {
-        await Promise.all(
-          unread.map((n) => api.updateNotification(n.id, { read: true })),
-        );
-      }
+      await api.markAllNotificationsRead();
+    } catch {
+      setNotifications(prevNotifications);
+    }
+  }, [notifications]);
+
+  const deleteNotification = useCallback(async (id: string) => {
+    const prevNotifications = notifications;
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    try {
+      await api.deleteNotification(id);
     } catch {
       setNotifications(prevNotifications);
     }
@@ -225,6 +293,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         joinCampaign,
         markNotificationRead,
         markAllRead,
+        deleteNotification,
       }}
     >
       {children}

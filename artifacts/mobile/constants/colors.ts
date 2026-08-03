@@ -1,77 +1,77 @@
 const colors = {
   light: {
-    text: "#0F1F17",
-    tint: "#1A6B4A",
+    text: "#0F172A",
+    tint: "#0B6B4A",
 
-    background: "#F4F7F5",
-    foreground: "#0F1F17",
+    background: "#F8FAFC",
+    foreground: "#0F172A",
 
     card: "#FFFFFF",
-    cardForeground: "#0F1F17",
+    cardForeground: "#0F172A",
 
-    primary: "#1A6B4A",
+    primary: "#0B6B4A",
     primaryForeground: "#FFFFFF",
 
-    secondary: "#E8F0EC",
-    secondaryForeground: "#0F1F17",
+    secondary: "#F58A2A",
+    secondaryForeground: "#FFFFFF",
 
-    muted: "#EDF1EE",
-    mutedForeground: "#6B7B72",
+    muted: "#F1F5F9",
+    mutedForeground: "#64748B",
 
-    accent: "#F07020",
-    accentForeground: "#FFFFFF",
-
-    destructive: "#DC2626",
-    destructiveForeground: "#FFFFFF",
-
-    border: "#DDE5DF",
-    input: "#DDE5DF",
-
-    success: "#16A34A",
-    warning: "#D97706",
-    info: "#10B981",
-
-    tabBar: "#FFFFFF",
-    tabBarBorder: "#DDE5DF",
-  },
-
-  dark: {
-    text: "#E8F0EC",
-    tint: "#4ABA7E",
-
-    background: "#0A1510",
-    foreground: "#E8F0EC",
-
-    card: "#121E18",
-    cardForeground: "#E8F0EC",
-
-    primary: "#4ABA7E",
-    primaryForeground: "#0A1510",
-
-    secondary: "#1A2E22",
-    secondaryForeground: "#E8F0EC",
-
-    muted: "#1A2E22",
-    mutedForeground: "#8BA892",
-
-    accent: "#F07020",
+    accent: "#0B6B4A",
     accentForeground: "#FFFFFF",
 
     destructive: "#EF4444",
     destructiveForeground: "#FFFFFF",
 
-    border: "#1E3028",
-    input: "#1E3028",
+    border: "#E2E8F0",
+    input: "#E2E8F0",
 
     success: "#22C55E",
     warning: "#F59E0B",
-    info: "#34D399",
+    info: "#0B6B4A",
 
-    tabBar: "#121E18",
-    tabBarBorder: "#1E3028",
+    tabBar: "#FFFFFF",
+    tabBarBorder: "#E2E8F0",
   },
 
-  radius: 14,
+  dark: {
+    text: "#F1F5F9",
+    tint: "#10B981",
+
+    background: "#0F172A",
+    foreground: "#F1F5F9",
+
+    card: "#1E293B",
+    cardForeground: "#F1F5F9",
+
+    primary: "#10B981",
+    primaryForeground: "#0F172A",
+
+    secondary: "#FB923C",
+    secondaryForeground: "#0F172A",
+
+    muted: "#1E293B",
+    mutedForeground: "#94A3B8",
+
+    accent: "#10B981",
+    accentForeground: "#0F172A",
+
+    destructive: "#F87171",
+    destructiveForeground: "#0F172A",
+
+    border: "#334155",
+    input: "#334155",
+
+    success: "#4ADE80",
+    warning: "#FBBF24",
+    info: "#10B981",
+
+    tabBar: "#1E293B",
+    tabBarBorder: "#334155",
+  },
+
+  radius: 16,
 };
 
 export default colors;

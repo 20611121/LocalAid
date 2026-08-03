@@ -7,7 +7,7 @@ type Language = "en" | "ne";
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => Promise<void>;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, string | number | undefined>) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | null>(null);
@@ -35,12 +35,17 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const t = (key: string): string => {
-    return (
+  const t = (key: string, params?: Record<string, string | number | undefined>): string => {
+    let value =
       (translations[language] as Record<string, string>)[key] ||
       (translations["en"] as Record<string, string>)[key] ||
-      String(key)
-    );
+      String(key);
+    if (params) {
+      Object.entries(params).forEach(([k, v]) => {
+        value = value.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
+      });
+    }
+    return value;
   };
 
   return (

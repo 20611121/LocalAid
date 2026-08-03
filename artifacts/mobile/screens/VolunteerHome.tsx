@@ -10,6 +10,7 @@ import TaskCard from "@/components/TaskCard";
 import { useAuth } from "@/context/AuthContext";
 import { useData } from "@/context/DataContext";
 import { useColors } from "@/hooks/useColors";
+import { useConnectivity } from "@/hooks/useConnectivity";
 import { useLanguage } from "@/context/LanguageContext";
 
 import { BADGES_CONFIG } from "@/lib/constants";
@@ -18,7 +19,8 @@ export default function VolunteerHome() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, connectivity } = useAuth();
+  const { user } = useAuth();
+  const connectivity = useConnectivity();
   const { requests, notifications, campaigns, refreshData } = useData();
   const { t } = useLanguage();
   const [refreshing, setRefreshing] = useState(false);

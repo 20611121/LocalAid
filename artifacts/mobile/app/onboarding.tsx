@@ -15,65 +15,61 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/UI";
 import { useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
+import { useLanguage } from "@/context/LanguageContext";
 
 const { width } = Dimensions.get("window");
-
-const CITIZEN_STEPS = [
-  {
-    icon: "help-circle" as const,
-    title: "Request help in minutes",
-    description:
-      "Describe what you need, and we'll match you with the right volunteers and NGOs. It's fast, free, and confidential.",
-    color: "#1A6B4A",
-  },
-  {
-    icon: "map-pin" as const,
-    title: "Localised support",
-    description:
-      "Your request is seen by NGOs and volunteers near you. Real humans who care about your community.",
-    color: "#F07020",
-  },
-  {
-    icon: "bell" as const,
-    title: "Stay updated in real-time",
-    description:
-      "Track your request status and get notifications when a volunteer is on their way to help.",
-    color: "#10B981",
-  },
-];
-
-const VOLUNTEER_STEPS = [
-  {
-    icon: "heart" as const,
-    title: "Make a real difference",
-    description:
-      "Browse help requests near you and choose tasks that match your skills and availability.",
-    color: "#1A6B4A",
-  },
-  {
-    icon: "clock" as const,
-    title: "Help on your schedule",
-    description:
-      "Set your availability and service radius. Only get tasks that fit your life.",
-    color: "#F07020",
-  },
-  {
-    icon: "award" as const,
-    title: "Earn recognition",
-    description:
-      "Track your impact, earn badges, and download certificates for your volunteer work.",
-    color: "#10B981",
-  },
-];
 
 export default function OnboardingScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(0);
   const flatRef = useRef<FlatList>(null);
   const progress = useSharedValue(0);
+
+  const CITIZEN_STEPS = [
+    {
+      icon: "help-circle" as const,
+      title: t("onboarding.requestHelp"),
+      description: t("onboarding.requestHelpDesc"),
+      color: "#1A6B4A",
+    },
+    {
+      icon: "map-pin" as const,
+      title: t("onboarding.localSupport"),
+      description: t("onboarding.localSupportDesc"),
+      color: "#F07020",
+    },
+    {
+      icon: "bell" as const,
+      title: t("onboarding.realTime"),
+      description: t("onboarding.realTimeDesc"),
+      color: "#10B981",
+    },
+  ];
+
+  const VOLUNTEER_STEPS = [
+    {
+      icon: "heart" as const,
+      title: t("onboarding.makeDifference"),
+      description: t("onboarding.makeDifferenceDesc"),
+      color: "#1A6B4A",
+    },
+    {
+      icon: "clock" as const,
+      title: t("onboarding.flexibleHelp"),
+      description: t("onboarding.flexibleHelpDesc"),
+      color: "#F07020",
+    },
+    {
+      icon: "award" as const,
+      title: t("onboarding.earnRecognition"),
+      description: t("onboarding.earnRecognitionDesc"),
+      color: "#10B981",
+    },
+  ];
 
   const steps = user?.role === "volunteer" ? VOLUNTEER_STEPS : CITIZEN_STEPS;
 
@@ -102,7 +98,7 @@ export default function OnboardingScreen() {
             fontFamily: "Inter_400Regular",
           }}
         >
-          {currentIndex + 1} of {steps.length}
+          {t("onboarding.step", { current: currentIndex + 1, total: steps.length })}
         </Text>
         <Pressable onPress={handleSkip}>
           <Text
@@ -112,7 +108,7 @@ export default function OnboardingScreen() {
               fontFamily: "Inter_500Medium",
             }}
           >
-            Skip
+            {t("onboarding.skip")}
           </Text>
         </Pressable>
       </View>
@@ -168,7 +164,7 @@ export default function OnboardingScreen() {
           ))}
         </View>
         <Button
-          title={isLast ? "Get Started" : "Next"}
+          title={isLast ? t("onboarding.getStarted") : t("onboarding.next")}
           onPress={handleNext}
           fullWidth
           size="lg"

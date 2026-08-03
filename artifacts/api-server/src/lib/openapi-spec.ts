@@ -7,7 +7,7 @@ export const openapiSpec = {
       "Community help and volunteer coordination platform for Nepal — connecting citizens in need with local volunteers and NGOs.",
     contact: { name: "Bhusan Lamichhane" },
   },
-  servers: [{ url: "http://localhost:4000/api", description: "Development" }],
+  servers: [{ url: process.env.API_URL || process.env.API_BASE_URL || "http://localhost:4000/api", description: "Development" }],
   components: {
     securitySchemes: {
       bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
@@ -98,7 +98,6 @@ export const openapiSpec = {
               "accepted",
               "in_progress",
               "completed",
-              "FINISHED",
               "cancelled",
             ],
           },

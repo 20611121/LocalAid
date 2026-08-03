@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Badge, Avatar } from "@/components/UI";
 import { useColors } from "@/hooks/useColors";
+import { useLanguage } from "@/context/LanguageContext";
 import * as api from "@/lib/api";
 
 interface CampaignParticipantsModalProps {
@@ -27,6 +28,7 @@ export default function CampaignParticipantsModal({
   onClose,
 }: CampaignParticipantsModalProps) {
   const colors = useColors();
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -66,7 +68,7 @@ export default function CampaignParticipantsModal({
   });
 
   const getStatusColor = (status: string) => {
-    if (status === "completed" || status === "FINISHED") return "success";
+    if (status === "completed" || status === "resolved") return "success";
     if (status === "cancelled") return "error";
     return "info";
   };
@@ -86,10 +88,10 @@ export default function CampaignParticipantsModal({
           ]}
         >
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>
-            Participants ({filtered.length})
+            {t("participants.title", { count: filtered.length })}
           </Text>
           <Pressable onPress={onClose} style={styles.closeBtn}>
-            <Feather name="x" size={24} color={colors.foreground} />
+            <Feather name="x" size={22} color={colors.foreground} />
           </Pressable>
         </View>
 
@@ -103,15 +105,15 @@ export default function CampaignParticipantsModal({
             style={[
               styles.searchBox,
               {
-                backgroundColor: colors.background,
-                borderColor: colors.border,
+                backgroundColor: colors.muted,
+                borderColor: "transparent",
               },
             ]}
           >
             <Feather name="search" size={16} color={colors.mutedForeground} />
             <TextInput
               style={[styles.searchInput, { color: colors.foreground }]}
-              placeholder="Search by name..."
+              placeholder={t("participants.search")}
               placeholderTextColor={colors.mutedForeground}
               value={search}
               onChangeText={setSearch}
@@ -123,7 +125,7 @@ export default function CampaignParticipantsModal({
             style={{ marginTop: 12 }}
           >
             <View style={{ flexDirection: "row", gap: 8 }}>
-              {["All", "Volunteer", "Coordinator"].map((role) => (
+              {[t("participants.all"), t("participants.volunteer"), t("participants.coordinator")].map((role) => (
                 <Pressable
                   key={role}
                   onPress={() => setRoleFilter(role)}
@@ -138,8 +140,11 @@ export default function CampaignParticipantsModal({
                   <Text
                     style={{
                       color:
-                        roleFilter === role ? "#fff" : colors.mutedForeground,
+                        roleFilter === role
+                          ? colors.primaryForeground
+                          : colors.mutedForeground,
                       fontSize: 12,
+                      fontFamily: "Inter_500Medium",
                     }}
                   >
                     {role}
@@ -159,7 +164,7 @@ export default function CampaignParticipantsModal({
         ) : (
           <ScrollView
             style={{ flex: 1 }}
-            contentContainerStyle={{ padding: 16, gap: 12 }}
+            contentContainerStyle={{ padding: 16, gap: 10 }}
           >
             {filtered.length === 0 ? (
               <Text
@@ -167,9 +172,10 @@ export default function CampaignParticipantsModal({
                   textAlign: "center",
                   color: colors.mutedForeground,
                   marginTop: 40,
+                  fontFamily: "Inter_400Regular",
                 }}
               >
-                No participants found.
+                {t("participants.none")}
               </Text>
             ) : (
               filtered.map((p, idx) => (
@@ -179,17 +185,16 @@ export default function CampaignParticipantsModal({
                     styles.card,
                     {
                       backgroundColor: colors.card,
-                      borderColor: colors.border,
                     },
                   ]}
                 >
                   <View style={styles.cardHeader}>
-                    <Avatar name={p.user?.name || "User"} size={40} />
+                    <Avatar name={p.user?.name || "User"} size={42} />
                     <View style={styles.cardInfo}>
                       <Text
                         style={[styles.cardName, { color: colors.foreground }]}
                       >
-                        {p.user?.name || "Unknown User"}
+                        {p.user?.name || t("participants.unknownUser")}
                       </Text>
                       <Text
                         style={[
@@ -197,8 +202,8 @@ export default function CampaignParticipantsModal({
                           { color: colors.mutedForeground },
                         ]}
                       >
-                        {p.role.charAt(0).toUpperCase() + p.role.slice(1)} •
-                        Joined {new Date(p.joinedAt).toLocaleDateString()}
+                        {p.role.charAt(0).toUpperCase() + p.role.slice(1)} ·
+                        {t("participants.joined")}{new Date(p.joinedAt).toLocaleDateString()}
                       </Text>
                     </View>
                     <Badge
@@ -223,9 +228,10 @@ export default function CampaignParticipantsModal({
                           color: colors.foreground,
                           fontSize: 13,
                           marginLeft: 6,
+                          fontFamily: "Inter_500Medium",
                         }}
                       >
-                        Tasks Completed: {p.tasksCompleted || 0}
+                        {t("participants.tasksCompleted")}{p.tasksCompleted || 0}
                       </Text>
                     </View>
                   </View>
@@ -250,15 +256,20 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     borderBottomWidth: 1,
   },
-  headerTitle: { fontSize: 18, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+    letterSpacing: -0.3,
+  },
   closeBtn: { padding: 4 },
   filtersContainer: { padding: 16, borderBottomWidth: 1 },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 12,
-    height: 40,
-    borderRadius: 8,
+    height: 42,
+    borderRadius: 12,
     borderWidth: 1,
   },
   searchInput: {
@@ -267,8 +278,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_400Regular",
   },
-  filterChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16 },
-  card: { padding: 16, borderRadius: 12, borderWidth: 1 },
+  filterChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 100,
+  },
+  card: {
+    padding: 16,
+    borderRadius: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
   cardHeader: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
   cardInfo: { flex: 1, marginLeft: 12 },
   cardName: {
@@ -276,6 +299,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontFamily: "Inter_600SemiBold",
     marginBottom: 2,
+    letterSpacing: 0.1,
   },
   cardRole: { fontSize: 12, fontFamily: "Inter_400Regular" },
   cardFooter: { flexDirection: "row", paddingTop: 12, borderTopWidth: 1 },

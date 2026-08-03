@@ -11,7 +11,7 @@ import {
   type TranslationKey,
 } from "./translations";
 
-type I18nContextType = {
+export type I18nContextType = {
   lang: Language;
   setLang: (lang: Language) => void;
   t: (
@@ -21,6 +21,7 @@ type I18nContextType = {
 };
 
 const I18nContext = createContext<I18nContextType | null>(null);
+export { I18nContext };
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Language>(() => {

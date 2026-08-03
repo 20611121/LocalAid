@@ -68,13 +68,13 @@ export default function TaskDetailScreen() {
         {
           status: "accepted",
           timestamp: new Date().toISOString(),
-          note: `Accepted by ${user?.name}`,
+          note: t("task.acceptedBy", { name: user?.name }),
         },
       ],
     });
     setSuccess({
-      title: "Task Accepted!",
-      message: "The citizen has been notified. Check-in when you arrive.",
+      title: t("task.acceptedTitle"),
+      message: t("task.acceptedDesc"),
       icon: "check-circle",
       iconColor: colors.success,
     });
@@ -88,13 +88,13 @@ export default function TaskDetailScreen() {
         {
           status: "in_progress",
           timestamp: new Date().toISOString(),
-          note: `Citizen arrived — ${user?.name}`,
+          note: t("task.checkedInBy", { name: user?.name }),
         },
       ],
     });
     setSuccess({
-      title: "Checked In!",
-      message: "Great! The citizen has been notified you've arrived.",
+      title: t("task.checkedInTitle"),
+      message: t("task.checkedInDesc"),
       icon: "map-pin",
       iconColor: colors.info,
     });
@@ -108,13 +108,13 @@ export default function TaskDetailScreen() {
         {
           status: "completed",
           timestamp: new Date().toISOString(),
-          note: "Task completed by volunteer",
+          note: t("task.completedByVolunteer"),
         },
       ],
     });
     setSuccess({
-      title: "Task Completed!",
-      message: "Thank you for your service! The citizen has been notified.",
+      title: t("task.completedTitle"),
+      message: t("task.completedDesc"),
       icon: "award",
       iconColor: colors.accent,
     });
@@ -122,19 +122,19 @@ export default function TaskDetailScreen() {
 
   const handleFinish = async () => {
     await updateRequest(task.id, {
-      status: "FINISHED",
+      status: "completed",
       timeline: [
         ...task.timeline,
         {
-          status: "FINISHED",
+          status: "completed",
           timestamp: new Date().toISOString(),
-          note: "Task finished by volunteer",
+          note: t("task.finishedByVolunteer"),
         },
       ],
     });
     setSuccess({
-      title: "Task Finished!",
-      message: "This task has been marked as finished.",
+      title: t("task.finishedTitle"),
+      message: t("task.finishedDesc"),
       icon: "award",
       iconColor: colors.success,
     });
@@ -202,7 +202,7 @@ export default function TaskDetailScreen() {
                 fontFamily: "Inter_400Regular",
               }}
             >
-              {task.location?.district ?? "Unknown"}
+              {task.location?.district ?? t("detail.unknown")}
             </Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
@@ -282,7 +282,7 @@ export default function TaskDetailScreen() {
               >
                 {task.location?.address ||
                   task.location?.district ||
-                  "Unknown location"}
+                  t("detail.unknownLocation")}
               </Text>
               <Text
                 style={{
@@ -291,7 +291,7 @@ export default function TaskDetailScreen() {
                   fontFamily: "Inter_400Regular",
                 }}
               >
-                {task.location?.district ?? "Unknown district"}
+                {task.location?.district ?? t("detail.unknownDistrict")}
               </Text>
             </View>
           </View>
@@ -405,6 +405,7 @@ export default function TaskDetailScreen() {
           bottom: 0,
           left: 0,
           right: 0,
+          zIndex: 10,
           padding: 20,
           backgroundColor: colors.card,
           borderTopWidth: 1,
@@ -449,7 +450,7 @@ export default function TaskDetailScreen() {
                 fontFamily: "Inter_600SemiBold",
               }}
             >
-              Chat with {task.citizenName.split(" ")[0]}
+              {t("detail.chatWith")}{task.citizenName.split(" ")[0]}
             </Text>
           </Pressable>
         )}
@@ -498,7 +499,7 @@ export default function TaskDetailScreen() {
                 fontFamily: "Inter_600SemiBold",
               }}
             >
-              Task completed
+              {t("taskCompletedStatus")}
             </Text>
           </View>
         )}

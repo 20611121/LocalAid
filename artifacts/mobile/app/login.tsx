@@ -3,7 +3,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
-  ActivityIndicator,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -26,7 +25,7 @@ export default function LoginScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { login, connectivity } = useAuth();
+  const { login } = useAuth();
   const { t, language, setLanguage } = useLanguage();
   const { theme, setTheme } = useTheme();
 
@@ -48,7 +47,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      showError(t("error"), "Please enter your email and password.");
+      showError(t("error"), t("loginError.enterCredentials"));
       return;
     }
     setLoading(true);
@@ -61,8 +60,8 @@ export default function LoginScreen() {
       // Handle offline mode - user-friendly message
       if (msg === "working_offline") {
         showError(
-          "Working Offline",
-          "Connecting to the server isn't possible right now. You can continue using the app with your cached data. Everything will sync automatically when the connection is restored.",
+          t("loginError.offline"),
+          t("loginError.offlineDesc"),
         );
         setLoading(false);
         return;
@@ -70,14 +69,13 @@ export default function LoginScreen() {
 
       // All other errors - user-friendly messages only
       if (msg.includes("Invalid email or password")) {
-        showError("Login Failed", "The email or password you entered is incorrect. Please try again.");
+        showError("Login Failed", t("loginError.invalid"));
       } else if (msg.includes("slow") || msg.includes("timed out")) {
-        showError("Slow Connection", "The server is taking longer than expected. Please check your connection and try again.");
+        showError("Slow Connection", t("loginError.slow"));
       } else if (msg.includes("Mobile app is for")) {
-        showError("Access Restricted", msg);
+        showError(t("loginError.restricted"), msg);
       } else {
-        // Generic fallback - never show technical details
-        showError("Connection Issue", "We're having trouble reaching the server. Please check your internet connection and try again.");
+        showError(t("loginError.connection"), t("loginError.connectionDesc"));
       }
     } finally {
       setLoading(false);
@@ -86,8 +84,8 @@ export default function LoginScreen() {
 
   const DEMO_ACCOUNTS = __DEV__
     ? [
-        { label: "Citizen", email: "citizen@localaid.com", color: colors.primary },
-        { label: "Volunteer", email: "volunteer@localaid.com", color: colors.info },
+        { label: t("citizen"), email: "citizen@localaid.com", color: colors.primary },
+        { label: t("volunteer"), email: "volunteer@localaid.com", color: colors.info },
       ]
     : [];
 
@@ -109,40 +107,6 @@ export default function LoginScreen() {
             marginBottom: 10,
           }}
         >
-          {/* Connectivity Status Badge */}
-          {connectivity !== "online" && (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 6,
-                marginRight: "auto",
-                backgroundColor: connectivity === "offline" ? "#F59E0B22" : "#3B82F622",
-                paddingHorizontal: 10,
-                paddingVertical: 4,
-                borderRadius: 12,
-                borderWidth: 1,
-                borderColor: connectivity === "offline" ? "#F59E0B55" : "#3B82F655",
-              }}
-            >
-              {connectivity === "connecting" ? (
-                <ActivityIndicator size={10} color="#3B82F6" />
-              ) : (
-                <Feather name="wifi-off" size={10} color="#F59E0B" />
-              )}
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontWeight: "600",
-                  fontFamily: "Inter_600SemiBold",
-                  color: connectivity === "offline" ? "#F59E0B" : "#3B82F6",
-                }}
-              >
-                {connectivity === "offline" ? "Offline" : "Connecting..."}
-              </Text>
-            </View>
-          )}
-
           <Pressable
             onPress={() => setTheme(theme === "dark" ? "light" : "dark")}
             style={{
@@ -190,7 +154,7 @@ export default function LoginScreen() {
         <Text
           style={[styles.tagline, { color: colors.primaryForeground + "AA" }]}
         >
-          Community-Centric Social Support System
+          {t("login.tagline")}
         </Text>
         <Text
           style={[styles.tagline, { color: colors.primaryForeground + "CC", marginTop: 4 }]}
@@ -242,7 +206,7 @@ export default function LoginScreen() {
                 <TextInput
                   value={email}
                   onChangeText={setEmail}
-                  placeholder="your@email.com"
+                  placeholder={t("login.emailPlaceholder")}
                   placeholderTextColor={colors.mutedForeground}
                   keyboardType="email-address"
                   autoCapitalize="none"

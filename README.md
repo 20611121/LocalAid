@@ -34,7 +34,7 @@
 8. [Database](#9-database)
 9. [Database Connection](#10-database-connection)
 10. [Authentication & Authorization](#11-authentication--authorization)
-11. [API Documentation](#12-api-documentation)
+11. [API Documentation](#12-api-documentation) — includes OpenAPI spec
 12. [Request Flow](#13-request-flow)
 13. [Data Flow Diagrams](#14-data-flow-diagrams)
 14. [Flowcharts](#15-flowcharts)
@@ -48,13 +48,14 @@
 22. [Security](#29-security)
 23. [Performance](#30-performance)
 24. [Offline-First Fallback Storage](#31-offline-first-fallback-storage)
-25. [Testing](#32-testing)
+25. [Testing](#32-testing) — includes Black Box, Monkey, Integration
 26. [Future Improvements](#33-future-improvements)
-27. [Viva Questions](#34-viva-questions)
-28. [Interview Questions](#35-interview-questions)
-29. [Learning Section](#36-learning-section)
-30. [File Importance Ranking](#37-file-importance-ranking)
-31. [Summary for Viva](#38-summary)
+27. [Backlog](#33a-backlog)
+28. [Viva Questions](#34-viva-questions)
+29. [Interview Questions](#35-interview-questions)
+30. [Learning Section](#36-learning-section)
+31. [File Importance Ranking](#37-file-importance-ranking)
+32. [Summary for Viva](#38-summary)
 
 ---
 
@@ -929,6 +930,16 @@ if (user.role === "citizen") {
 ---
 
 ## 12. API Documentation
+
+### OpenAPI Specification
+
+The API is fully documented using **OpenAPI 3.1.0**:
+
+- **Interactive docs:** Available at `http://localhost:4000/api/docs` (Swagger UI) — served by `artifacts/api-server/src/routes/docs.ts`
+- **TypeScript source:** `artifacts/api-server/src/lib/openapi-spec.ts`
+- **YAML export:** [`docs/openapi.yaml`](docs/openapi.yaml)
+
+The spec covers all 50+ endpoints across 9 tag groups: Health, Authentication, Users, Requests, Campaigns, Notifications, Dashboard, Analytics, and Admin.
 
 ### Health
 
@@ -1908,6 +1919,37 @@ The fallback system uses a deterministic merge policy:
 
 ## 32. Testing
 
+> Full testing plan: [`docs/testing/testing-plan.md`](docs/testing/testing-plan.md)
+
+### Testing Strategy Overview
+
+| Layer | Scope | Framework | Count | Status |
+|-------|-------|-----------|-------|--------|
+| **Unit Tests (Backend)** | Route handlers, middleware, validation | Vitest | 4 files | Implemented |
+| **Unit Tests (Frontend)** | Components, API client, translations | Jest + React Testing Library | 4 files | Implemented |
+| **API Smoke Tests** | Critical auth + request flows | Node.js (raw HTTP) | 9 scenarios | Implemented |
+| **Integration Tests** | Multi-step workflows | Node.js (raw HTTP) | 24 scenarios | Implemented |
+| **Black Box Tests** | API endpoints with EP + BVA | Manual/API | 20 test cases | Specified |
+| **UI/DB Verification** | All screens by role, DB-verified | Node.js scripts + manual | 79 test cases | Implemented |
+| **Monkey Testing** | Random input stress testing | Manual | 12 sessions (3×4 categories) | Specified |
+| **Maestro Flows** | Mobile UI automation | Maestro YAML | 8 flows | Created (blocked — no emulator) |
+
+### Running Tests
+
+```bash
+# Backend unit tests (Vitest)
+cd artifacts/api-server && npx vitest run
+
+# Frontend unit tests (Jest)
+cd artifacts/mobile && npx jest
+
+# API smoke tests
+cd artifacts/api-server && node tests/auth-smoke.mjs
+
+# Integration tests
+cd artifacts/api-server && node tests/integration.mjs
+```
+
 ### Smoke Tests (`artifacts/api-server/tests/auth-smoke.mjs`)
 
 A standalone smoke test suite that tests 9 scenarios:
@@ -1924,6 +1966,56 @@ node tests/auth-smoke.mjs
 #   ...
 # ALL TESTS PASSED
 ```
+
+### Integration Tests (`artifacts/api-server/tests/integration.mjs`)
+
+24 multi-step scenarios covering full workflows: registration → login → create request → accept → complete, campaign creation → join → participant listing, and role-based access control verification.
+
+### Black Box Testing
+
+> Full specification: [`docs/testing/black-box-tests.md`](docs/testing/black-box-tests.md)
+
+20 test cases using **Equivalence Partitioning (EP)** and **Boundary Value Analysis (BVA)**:
+
+| # | Test ID | Endpoint | Technique | Description |
+|---|---------|----------|-----------|-------------|
+| 1 | TC-REG-01 | POST /auth/register | EP | Valid registration (all fields present) |
+| 2 | TC-REG-02 | POST /auth/register | EP | Duplicate email rejection |
+| 3 | TC-REG-03 | POST /auth/register | EP | Missing required field (name) |
+| 4 | TC-REG-04 | POST /auth/register | BVA | Password too short (< 6 chars) |
+| 5 | TC-LOG-01 | POST /auth/login | EP | Valid login with email |
+| 6 | TC-LOG-02 | POST /auth/login | EP | Valid login with username |
+| 7 | TC-LOG-03 | POST /auth/login | EP | Wrong password |
+| 8 | TC-LOG-04 | POST /auth/login | EP | Non-existent email |
+| 9 | TC-LOG-05 | POST /auth/login | BVA | Empty password (length=0) |
+| 10 | TC-REQ-01 | POST /requests | EP | Valid request creation |
+| 11 | TC-REQ-02 | POST /requests | BVA | Urgency = 1 (min boundary) |
+| 12 | TC-REQ-03 | POST /requests | BVA | Urgency = 5 (max boundary) |
+| 13 | TC-REQ-04 | POST /requests | BVA | Urgency = 0 (below min) |
+| 14 | TC-REQ-05 | POST /requests | BVA | Urgency = 6 (above max) |
+| 15 | TC-REQ-06 | POST /requests | EP | Missing required field (title) |
+| 16 | TC-REQ-07 | POST /requests | EP | Unauthenticated request creation |
+| 17 | TC-CAM-01 | POST /campaigns/:id/join | EP | Valid campaign join |
+| 18 | TC-CAM-02 | POST /campaigns/:id/join | EP | Already-joined campaign |
+| 19 | TC-CAM-03 | POST /campaigns/:id/join | EP | Non-existent campaign |
+| 20 | TC-CAM-04 | POST /campaigns/:id/join | EP | Wrong role (NGO trying to join) |
+
+**Boundaries tested:** Password length (0, 5, 6 chars), Urgency values (0, 1, 5, 6)
+
+### Monkey Testing
+
+> Full plan: [`docs/testing/monkey-testing-plan.md`](docs/testing/monkey-testing-plan.md)
+
+12 sessions across 4 screen categories (3 sessions each):
+
+| Category | Screens | Focus Areas |
+|----------|---------|-------------|
+| **Authentication** | Login, Register, Onboarding | Rapid input fuzzing, navigation stress, edge case inputs |
+| **Citizen** | Home, NewRequest, RequestDetail, Campaigns | Request creation stress, list interaction, multi-screen nav |
+| **Volunteer** | Home, Tasks, TaskDetail, Leaderboard, Impact | Task management stress, campaign interaction |
+| **Admin Portal** | Dashboard, Tasks, Analytics, Users | Dashboard stress, CRUD operations, session handling |
+
+**Focus areas:** Crashes, white screens, unhandled errors, race conditions, input validation gaps
 
 ---
 
@@ -1960,6 +2052,42 @@ The following are known gaps and planned enhancements, cross-referenced with the
 | No AI-based request prioritization | Not started | AI prioritization (above) |
 | No payment or donation system | Not started | Payment / donation (above) |
 | SMS/offline notifications not implemented | Not started | Push + SMS notifications (above) |
+
+---
+
+## 33a. Backlog
+
+> Full backlog: [`docs/backlog.md`](docs/backlog.md)
+
+### Critical / High Priority (Defects)
+
+| ID | Task | Status |
+|----|------|--------|
+| BL-001 | Fix `GET /requests/:id` returning 500 (DEF-01) | Open |
+| BL-002 | Fix race condition in volunteer assignment (DEF-02) | Open |
+| BL-003 | Fix `GET /admin/users/:id/profile` returning 500 (DEF-03) | Open |
+| BL-004 | Fix `POST /users/change-password` returning 500 (DEF-04) | Open |
+| BL-005 | Add `authenticate` middleware to push token registration (DEF-06) | Open |
+
+### High Priority (Features)
+
+| ID | Task | Effort |
+|----|------|--------|
+| BL-006 | Persist chat messages to MongoDB | M |
+| BL-007 | Add real-time messaging (WebSocket) | L |
+| BL-008 | Integrate Expo Push API for push notifications | M |
+| BL-009 | Set up CI/CD pipeline (GitHub Actions) | M |
+| BL-010 | Add API contract tests | M |
+
+### Medium Priority
+
+| ID | Task | Effort |
+|----|------|--------|
+| BL-011 | Build NGO-specific mobile screens | L |
+| BL-012 | Add photo upload for help requests | M |
+| BL-013 | Add volunteer rating UI | M |
+| BL-014 | Configure EAS Build for production | M |
+| BL-015 | Add load/performance testing | M |
 
 ---
 

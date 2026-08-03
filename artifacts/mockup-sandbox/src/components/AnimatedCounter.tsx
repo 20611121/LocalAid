@@ -46,7 +46,7 @@ export function AnimatedCounter({
   }, [value, duration]);
 
   return (
-    <span>
+    <span className="tabular-nums font-bold tracking-tight text-foreground">
       {prefix}
       {display.toLocaleString()}
       {suffix}

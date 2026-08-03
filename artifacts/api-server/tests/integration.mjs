@@ -1,4 +1,4 @@
-const BASE = process.env.API_URL || "http://localhost:4000/api";
+const BASE = process.env.API_BASE_URL || process.env.API_URL || "http://localhost:4000/api";
 
 let failures = 0;
 let passes = 0;

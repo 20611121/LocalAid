@@ -21,9 +21,8 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useTranslation } from "@/lib/i18n/context";
-import { Users, ClipboardList, Activity, Trophy, ShieldAlert, Award, ChevronRight, UserCheck, Building2, UserCog, FileDown, Loader2, Download } from "lucide-react";
+import { Users, ClipboardList, Activity, Trophy, ShieldAlert, Award, ChevronRight, UserCheck, Building2, UserCog, FileDown, Loader2, Download, BarChart3, Megaphone } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import * as api from "@/lib/api";
 import { ApiConnectionError } from "@/components/ApiConnectionError";
@@ -35,31 +34,25 @@ interface Props {
   onNavigate?: (section: string, params?: Record<string, string>) => void;
 }
 
-const C = [
-  "hsl(var(--chart-1))",
-  "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-4))",
-  "hsl(var(--chart-5))",
-];
+const C = ["#0B6B4A", "#F58A2A", "#0B6B4A", "#22C55E", "#F59E0B"];
 
 function CustomTip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-border bg-background/95 backdrop-blur-sm px-3 py-2 text-xs shadow-lg">
-      <p className="font-medium text-foreground mb-0.5">{label}</p>
+    <div className="rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] bg-white dark:bg-[#18211D]/95 backdrop-blur-sm px-4 py-3 text-xs shadow-xl">
+      <p className="font-semibold text-[#0F172A] dark:text-[#E8EDE9] mb-1.5">{label}</p>
       {payload.map((p: any, i: number) => (
         <div
           key={i}
-          className="flex items-center gap-1.5 text-muted-foreground"
+          className="flex items-center gap-2 text-[#64748B] dark:text-gray-400 py-0.5"
         >
           <span
-            className="inline-block w-2.5 h-2.5 rounded-sm"
+            className="inline-block w-2.5 h-2.5 rounded-full"
             style={{ backgroundColor: p.color }}
           />
           <span>
             {p.name || p.dataKey}:{" "}
-            <span className="font-semibold text-foreground">{p.value}</span>
+            <span className="font-semibold text-[#0F172A] dark:text-[#E8EDE9]">{p.value}</span>
           </span>
         </div>
       ))}
@@ -89,7 +82,7 @@ export default function AdminAnalytics({
 
   const handleGenerateReport = async () => {
     if (!reportDateRange.start || !reportDateRange.end) {
-      toast.error("Please select start and end dates");
+      toast.error(t("analytics.dateValidation"));
       return;
     }
     setReportLoading(true);
@@ -99,9 +92,9 @@ export default function AdminAnalytics({
         endDate: reportDateRange.end,
       });
       setImpactReport(report);
-      toast.success("Impact report generated");
+      toast.success(t("analytics.reportGenerated"));
     } catch (err) {
-      toast.error("Failed to generate report");
+      toast.error(t("analytics.reportError"));
     } finally {
       setReportLoading(false);
     }
@@ -120,7 +113,7 @@ export default function AdminAnalytics({
     ]).then((results) => {
       const failures = results.filter((r) => r.status === "rejected");
       if (failures.length === results.length) {
-        setAnalyticsError("Failed to load analytics data");
+        setAnalyticsError(t("analytics.loadError"));
       }
     }).finally(() => setAnalyticsLoading(false));
   }, []);
@@ -149,8 +142,8 @@ export default function AdminAnalytics({
       )
     : [];
 
-  const gridStroke = "hsl(var(--border))";
-  const tickStyle = { fontSize: 11, fill: "hsl(var(--muted-foreground))" };
+  const gridStroke = "#E2E8F0";
+  const tickStyle = { fontSize: 11, fill: "#64748B" };
 
   const exportCSV = (data: Record<string, any>[], filename: string) => {
     if (data.length === 0) return;
@@ -256,81 +249,85 @@ export default function AdminAnalytics({
           ]).then((results) => {
             const failures = results.filter((r) => r.status === "rejected");
             if (failures.length === results.length) {
-              setAnalyticsError("Failed to load analytics data");
+              setAnalyticsError(t("analytics.loadError"));
             }
           }).finally(() => setAnalyticsLoading(false));
         }} />
       )}
-      {/* Tab Select Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Analytics Dashboard</h2>
-          <p className="text-sm text-muted-foreground">Comprehensive system-wide performance, demographics, and response coverage metrics.</p>
+
+      {analyticsLoading && !analyticsError ? (
+        <div className="flex flex-col items-center justify-center py-24 gap-4">
+          <Loader2 className="h-8 w-8 text-[#0B6B4A] animate-spin" />
+          <p className="text-sm text-[#64748B] dark:text-gray-400 font-medium">{t("analytics.loading")}</p>
         </div>
-        <div className="flex bg-muted p-1 rounded-lg shrink-0">
-          <button
-            onClick={() => setActiveTab("overview")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
-              activeTab === "overview" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Overview & Users
-          </button>
-          <button
-            onClick={() => setActiveTab("requests")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
-              activeTab === "requests" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Requests & Tasks
-          </button>
-          <button
-            onClick={() => setActiveTab("campaigns")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
-              activeTab === "campaigns" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Campaigns & NGO Impact
-          </button>
-          <button
-            onClick={() => setActiveTab("impact")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
-              activeTab === "impact" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Impact Report
-          </button>
+      ) : (
+        <>
+
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#0B6B4A]/10">
+            <BarChart3 className="h-5 w-5 text-[#0B6B4A]" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.dashboard")}</h2>
+            <p className="text-sm text-[#64748B] dark:text-gray-400">{t("analytics.subtitle")}</p>
+          </div>
         </div>
+      </div>
+
+      {/* Tab Bar */}
+      <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm p-1.5 flex flex-wrap gap-1">
+        {[
+          { key: "overview", label: t("analytics.overviewUsers") },
+          { key: "requests", label: t("analytics.requestsTasks") },
+          { key: "campaigns", label: t("analytics.campaignsImpact") },
+          { key: "impact", label: t("analytics.impactReport") },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key as any)}
+            className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
+              activeTab === tab.key
+                ? "bg-[#0B6B4A] text-white shadow-sm"
+                : "text-[#64748B] dark:text-gray-400 hover:text-[#0F172A] dark:text-[#E8EDE9] hover:bg-slate-50"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
         {activeTab !== "impact" && (
-          <div className="flex items-center gap-2 shrink-0">
-            <button onClick={handleTabExportCSV} className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-muted transition-colors flex items-center gap-1.5">
-              <Download className="h-3.5 w-3.5" /> CSV
+          <div className="flex items-center gap-1.5 ml-auto">
+            <button onClick={handleTabExportCSV} className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E2E8F0] dark:border-[#2C3A33] hover:bg-slate-50 transition-colors flex items-center gap-1.5 text-[#64748B] dark:text-gray-400">
+              <Download className="h-3.5 w-3.5" /> {t("analytics.csv")}
             </button>
-            <button onClick={handleTabExportPDF} className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-muted transition-colors flex items-center gap-1.5">
-              <FileDown className="h-3.5 w-3.5" /> PDF
+            <button onClick={handleTabExportPDF} className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E2E8F0] dark:border-[#2C3A33] hover:bg-slate-50 transition-colors flex items-center gap-1.5 text-[#64748B] dark:text-gray-400">
+              <FileDown className="h-3.5 w-3.5" /> {t("analytics.pdf")}
             </button>
           </div>
         )}
       </div>
 
-      {/* KPI card statistics */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           {
             title: t("analytics.completionRate"),
             value: `${metrics?.completionRate ?? 0}%`,
-            desc: "Overall request resolution rate",
+            desc: t("analytics.overallResolutionRate"),
             icon: Trophy,
             color: "text-emerald-600",
+            bg: "bg-emerald-50",
             navSection: "tasks",
             navParams: { status: "completed" },
           },
           {
             title: t("analytics.avgTime"),
             value: `${metrics?.averageCompletionTimeHours ?? 0}h`,
-            desc: "Average volunteer response window",
+            desc: t("analytics.avgResponseTime"),
             icon: Activity,
-            color: "text-blue-600",
+            color: "text-[#0B6B4A]",
+            bg: "bg-green-50",
             navSection: "tasks",
             navParams: { status: "in_progress" },
           },
@@ -339,41 +336,41 @@ export default function AdminAnalytics({
             value: isNgoAdmin
               ? dashboardData?.totalNgoRequests || 0
               : taskStats?.total || dashboardData?.totalRequests || 0,
-            desc: "Cumulative requests created",
+            desc: t("analytics.cumulativeRequests"),
             icon: ClipboardList,
-            color: "text-purple-600",
+            color: "text-[#F58A2A]",
+            bg: "bg-orange-50",
             navSection: "tasks",
             navParams: { status: "all" },
           },
           {
             title: t("analytics.overdue"),
             value: taskStats?.overdue || 0,
-            desc: "Tasks pending beyond deadline",
+            desc: t("analytics.overdueTasks"),
             icon: ShieldAlert,
-            color: "text-rose-600",
+            color: "text-red-500",
+            bg: "bg-red-50",
             navSection: "tasks",
             navParams: { status: "submitted" },
           },
         ].map((s, i) => (
-          <Card
+          <div
             key={i}
-            className="border shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+            className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm p-4 flex items-center justify-between cursor-pointer hover:shadow-md transition-all"
             onClick={() => onNavigate?.(s.navSection, s.navParams)}
           >
-            <CardContent className="p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground truncate">{s.title}</p>
-                <h4 className="text-2xl font-bold tracking-tight mt-1">{s.value}</h4>
-                <p className="text-[10px] text-muted-foreground mt-0.5">{s.desc}</p>
+            <div>
+              <p className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider truncate">{s.title}</p>
+              <h4 className="text-2xl font-bold tracking-tight mt-1 text-[#0F172A] dark:text-[#E8EDE9]">{s.value}</h4>
+              <p className="text-[10px] text-[#64748B] dark:text-gray-400 mt-0.5">{s.desc}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className={`p-3 rounded-xl ${s.bg} ${s.color}`}>
+                <s.icon className="h-5 w-5" />
               </div>
-              <div className="flex items-center gap-2">
-                <div className={`p-3 rounded-lg bg-muted/40 ${s.color}`}>
-                  <s.icon className="h-5 w-5" />
-                </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </div>
-            </CardContent>
-          </Card>
+              <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-gray-400" />
+            </div>
+          </div>
         ))}
       </div>
 
@@ -383,124 +380,142 @@ export default function AdminAnalytics({
           {/* User Summary Tiles */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: "Total Citizens", value: totalCitizens, color: "text-blue-600", bg: "bg-blue-100", Icon: Users, nav: "users", params: { role: "citizen" } },
-              { label: "Total Volunteers", value: totalVolunteers, color: "text-emerald-600", bg: "bg-emerald-100", Icon: UserCheck, nav: "users", params: { role: "volunteer" } },
-              { label: "NGO Admins", value: totalNgoAdmins, color: "text-purple-600", bg: "bg-purple-100", Icon: Building2, nav: "users", params: { role: "admin" } },
-              { label: "Super Admins", value: totalSuperAdmins, color: "text-rose-600", bg: "bg-rose-100", Icon: UserCog, nav: "users", params: { role: "superadmin" } },
+              { label: t("analytics.totalCitizens"), value: totalCitizens, color: "text-[#0B6B4A]", bg: "bg-green-50", Icon: Users, nav: "users", params: { role: "citizen" } },
+              { label: t("analytics.totalVolunteers"), value: totalVolunteers, color: "text-emerald-600", bg: "bg-emerald-50", Icon: UserCheck, nav: "users", params: { role: "volunteer" } },
+              { label: t("analytics.ngoAdmins"), value: totalNgoAdmins, color: "text-[#F58A2A]", bg: "bg-orange-50", Icon: Building2, nav: "users", params: { role: "admin" } },
+              { label: t("analytics.superAdmins"), value: totalSuperAdmins, color: "text-rose-500", bg: "bg-rose-50", Icon: UserCog, nav: "users", params: { role: "superadmin" } },
             ].map((tile, i) => (
-              <Card
+              <div
                 key={i}
-                className="shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+                className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm p-4 flex items-center justify-between cursor-pointer hover:shadow-md transition-all"
                 onClick={() => onNavigate?.(tile.nav, tile.params)}
               >
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground">{tile.label}</p>
-                    <h4 className={`text-2xl font-bold tracking-tight mt-1 ${tile.color}`}>{tile.value}</h4>
+                <div>
+                  <p className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{tile.label}</p>
+                  <h4 className={`text-2xl font-bold tracking-tight mt-1 ${tile.color}`}>{tile.value}</h4>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className={`p-3 rounded-xl ${tile.bg} ${tile.color}`}>
+                    <tile.Icon className="h-5 w-5" />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className={`p-3 rounded-lg ${tile.bg} ${tile.color}`}>
-                      <tile.Icon className="h-5 w-5" />
-                    </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                </CardContent>
-              </Card>
+                  <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-gray-400" />
+                </div>
+              </div>
             ))}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <Card className="lg:col-span-2 shadow-sm">
-              <CardHeader className="flex flex-row items-center justify-between">
+            <div className="lg:col-span-2 bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33] flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base font-semibold">User Demographics & Platform Growth</CardTitle>
-                  <CardDescription>Monthly registration volume breakdown for volunteers and citizens.</CardDescription>
+                  <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.userDemographics")}</h3>
+                  <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.userDemographicsDesc")}</p>
                 </div>
                 <button
-                  className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+                  className="text-xs text-[#0B6B4A] hover:text-[#0B6B4A]/80 flex items-center gap-1 font-medium"
                   onClick={() => onNavigate?.("users", { role: "all" })}
                 >
-                  View all <ChevronRight className="h-3 w-3" />
+                  {t("analytics.viewAll")} <ChevronRight className="h-3 w-3" />
                 </button>
-              </CardHeader>
-              <CardContent>
-                <div className="h-72 cursor-pointer" onClick={() => onNavigate?.("users", { role: "all" })}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={registrationTrend} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="colorCitizens" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.2}/>
-                          <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0}/>
-                        </linearGradient>
-                        <linearGradient id="colorVolunteers" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="hsl(var(--chart-2))" stopOpacity={0.2}/>
-                          <stop offset="95%" stopColor="hsl(var(--chart-2))" stopOpacity={0}/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                      <XAxis dataKey="month" tick={tickStyle} axisLine={false} tickLine={false} />
-                      <YAxis tick={tickStyle} axisLine={false} tickLine={false} />
-                      <Tooltip content={<CustomTip />} />
-                      <Legend verticalAlign="top" height={36} iconType="circle" />
-                      <Area name="Citizens" type="monotone" dataKey="citizens" stroke="hsl(var(--chart-1))" fillOpacity={1} fill="url(#colorCitizens)" />
-                      <Area name="Volunteers" type="monotone" dataKey="volunteers" stroke="hsl(var(--chart-2))" fillOpacity={1} fill="url(#colorVolunteers)" />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="p-5">
+                    {registrationTrend.length === 0 ? (
+                      <div className="h-72 flex flex-col items-center justify-center text-center gap-3">
+                        <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#1E2A26] flex items-center justify-center">
+                          <BarChart3 className="h-6 w-6 text-[#64748B] dark:text-gray-400" />
+                        </div>
+                        <p className="text-sm font-medium text-[#64748B] dark:text-gray-400">{t("analytics.noData")}</p>
+                        <p className="text-xs text-[#64748B]/60 dark:text-gray-500 max-w-[200px]">{t("analytics.noDataDesc")}</p>
+                      </div>
+                    ) : (
+                      <div className="h-72 cursor-pointer" onClick={() => onNavigate?.("users", { role: "all" })}>
+                        <ResponsiveContainer width="100%" height="100%">
+                          <AreaChart data={registrationTrend} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                            <defs>
+                              <linearGradient id="colorCitizens" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="#0B6B4A" stopOpacity={0.15}/>
+                                <stop offset="95%" stopColor="#0B6B4A" stopOpacity={0}/>
+                              </linearGradient>
+                              <linearGradient id="colorVolunteers" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="#F58A2A" stopOpacity={0.15}/>
+                                <stop offset="95%" stopColor="#F58A2A" stopOpacity={0}/>
+                              </linearGradient>
+                            </defs>
+                            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                            <XAxis dataKey="month" tick={tickStyle} axisLine={false} tickLine={false} />
+                            <YAxis tick={tickStyle} axisLine={false} tickLine={false} />
+                            <Tooltip content={<CustomTip />} />
+                            <Legend verticalAlign="top" height={36} iconType="circle" />
+                            <Area name={t("analytics.citizens")} type="monotone" dataKey="citizens" stroke="#0B6B4A" fillOpacity={1} fill="url(#colorCitizens)" strokeWidth={2} />
+                            <Area name={t("analytics.volunteers")} type="monotone" dataKey="volunteers" stroke="#F58A2A" fillOpacity={1} fill="url(#colorVolunteers)" strokeWidth={2} />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </div>
+                    )}
+              </div>
+            </div>
 
-            <Card className="shadow-sm">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle className="text-base font-semibold">Platform Users Share</CardTitle>
-                  <CardDescription>Breakdown of role distributions.</CardDescription>
-                </div>
-              </CardHeader>
-              <CardContent className="flex flex-col items-center justify-center">
-                <div className="h-60 w-full flex items-center justify-center">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={superData}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60}
-                        outerRadius={90}
-                        paddingAngle={5}
-                        dataKey="v"
-                        nameKey="n"
-                        strokeWidth={2}
-                        stroke="hsl(var(--background))"
-                      >
-                        {superData.map((_, i) => (
-                          <Cell key={i} fill={C[i % C.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip content={<CustomTip />} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-                <div className="grid grid-cols-2 gap-3 text-xs w-full mt-2">
-                  {[
-                    { label: superData[0]?.n, count: superData[0]?.v, role: "citizen" },
-                    { label: superData[1]?.n, count: superData[1]?.v, role: "volunteer" },
-                    { label: superData[2]?.n, count: superData[2]?.v, role: "admin" },
-                    { label: superData[3]?.n, count: superData[3]?.v, role: "superadmin" },
-                  ].map((d, i) => (
-                    <button
-                      key={i}
-                      className="flex items-center gap-2 hover:bg-muted/50 rounded px-1 py-0.5 transition-colors text-left"
-                      onClick={() => onNavigate?.("users", { role: d.role })}
-                    >
-                      <span className="w-3 h-3 rounded-sm shrink-0" style={{ backgroundColor: C[i % C.length] }} />
-                      <span className="text-muted-foreground truncate">{d.label} ({d.count})</span>
-                      <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
-                    </button>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33]">
+                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.usersShare")}</h3>
+                <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.usersShareDesc")}</p>
+              </div>
+              <div className="p-5 flex flex-col items-center justify-center">
+                {superData.every(d => d.v === 0) ? (
+                      <div className="h-60 flex flex-col items-center justify-center text-center gap-3 w-full">
+                        <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#1E2A26] flex items-center justify-center">
+                          <Users className="h-6 w-6 text-[#64748B] dark:text-gray-400" />
+                        </div>
+                        <p className="text-sm font-medium text-[#64748B] dark:text-gray-400">{t("analytics.noData")}</p>
+                        <p className="text-xs text-[#64748B]/60 dark:text-gray-500 max-w-[200px]">{t("analytics.noDataDesc")}</p>
+                      </div>
+                    ) : (
+                      <>
+                    <div className="h-60 w-full flex items-center justify-center">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={superData}
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={60}
+                            outerRadius={90}
+                            paddingAngle={5}
+                            dataKey="v"
+                            nameKey="n"
+                            strokeWidth={2}
+                            stroke="#FFFFFF"
+                          >
+                            {superData.map((_, i) => (
+                              <Cell key={i} fill={C[i % C.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip content={<CustomTip />} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-xs w-full mt-2">
+                      {[
+                        { label: superData[0]?.n, count: superData[0]?.v, role: "citizen" },
+                        { label: superData[1]?.n, count: superData[1]?.v, role: "volunteer" },
+                        { label: superData[2]?.n, count: superData[2]?.v, role: "admin" },
+                        { label: superData[3]?.n, count: superData[3]?.v, role: "superadmin" },
+                      ].map((d, i) => (
+                        <button
+                          key={i}
+                          className="flex items-center gap-2 hover:bg-slate-50 rounded-lg px-2 py-1.5 transition-colors text-left"
+                          onClick={() => onNavigate?.("users", { role: d.role })}
+                        >
+                          <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: C[i % C.length] }} />
+                          <span className="text-[#64748B] dark:text-gray-400 truncate">{d.label} ({d.count})</span>
+                          <ChevronRight className="h-3 w-3 text-[#64748B] dark:text-gray-400 shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                    </>
+                    )}
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -508,105 +523,132 @@ export default function AdminAnalytics({
       {/* Requests & Tasks Tab */}
       {activeTab === "requests" && (
         <div className="space-y-4">
-          {/* Request Summary Tiles */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: "Pending Requests", value: dashboardData?.pendingRequests || 0, color: "text-amber-600", bg: "bg-amber-100", nav: "tasks", params: { status: "submitted" } },
-              { label: "In Progress", value: dashboardData?.requestStatusCounts?.in_progress || 0, color: "text-blue-600", bg: "bg-blue-100", nav: "tasks", params: { status: "in_progress" } },
-              { label: "Completed Tasks", value: dashboardData?.requestStatusCounts?.completed || 0, color: "text-green-600", bg: "bg-green-100", nav: "tasks", params: { status: "completed" } },
-              { label: "Total Requests", value: taskStats?.total || dashboardData?.totalRequests || 0, color: "text-purple-600", bg: "bg-purple-100", nav: "tasks", params: { status: "all" } },
+              { label: t("analytics.pendingRequests"), value: dashboardData?.pendingRequests || 0, color: "text-amber-600", bg: "bg-amber-50", nav: "tasks", params: { status: "submitted" } },
+              { label: t("analytics.inProgress"), value: dashboardData?.requestStatusCounts?.in_progress || 0, color: "text-[#0B6B4A]", bg: "bg-green-50", nav: "tasks", params: { status: "in_progress" } },
+              { label: t("analytics.completedTasks"), value: dashboardData?.requestStatusCounts?.completed || 0, color: "text-emerald-600", bg: "bg-emerald-50", nav: "tasks", params: { status: "completed" } },
+              { label: t("analytics.totalRequests"), value: taskStats?.total || dashboardData?.totalRequests || 0, color: "text-[#F58A2A]", bg: "bg-orange-50", nav: "tasks", params: { status: "all" } },
             ].map((tile, i) => (
-              <Card
+              <div
                 key={i}
-                className="shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+                className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm p-4 flex items-center justify-between cursor-pointer hover:shadow-md transition-all"
                 onClick={() => onNavigate?.(tile.nav, tile.params)}
               >
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground">{tile.label}</p>
-                    <h4 className={`text-2xl font-bold tracking-tight mt-1 ${tile.color}`}>{tile.value}</h4>
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                </CardContent>
-              </Card>
+                <div>
+                  <p className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{tile.label}</p>
+                  <h4 className={`text-2xl font-bold tracking-tight mt-1 ${tile.color}`}>{tile.value}</h4>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-gray-400" />
+              </div>
             ))}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <Card className="shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={() => onNavigate?.("tasks", { status: "all" })}>
-              <CardHeader className="flex flex-row items-center justify-between">
+            <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-all" onClick={() => onNavigate?.("tasks", { status: "all" })}>
+              <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33] flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base font-semibold">Weekly Requests Resolution vs Submissions</CardTitle>
-                  <CardDescription>Daily comparison of submitted aid requests versus resolved events.</CardDescription>
+                  <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.weeklyResolution")}</h3>
+                  <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.weeklyResolutionDesc")}</p>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="h-72">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={resolutionTimeline}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                      <XAxis dataKey="day" tick={tickStyle} axisLine={false} tickLine={false} />
-                      <YAxis tick={tickStyle} axisLine={false} tickLine={false} />
-                      <Tooltip content={<CustomTip />} />
-                      <Legend verticalAlign="top" height={36} iconType="circle" />
-                      <Line name="Submitted Requests" type="monotone" dataKey="submitted" stroke="hsl(var(--chart-4))" strokeWidth={2} activeDot={{ r: 8 }} />
-                      <Line name="Resolved Requests" type="monotone" dataKey="resolved" stroke="hsl(var(--chart-2))" strokeWidth={2} />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </CardContent>
-            </Card>
+                <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-gray-400" />
+              </div>
+              <div className="p-5">
+                {resolutionTimeline.length === 0 ? (
+                      <div className="h-72 flex flex-col items-center justify-center text-center gap-3">
+                        <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#1E2A26] flex items-center justify-center">
+                          <ClipboardList className="h-6 w-6 text-[#64748B] dark:text-gray-400" />
+                        </div>
+                        <p className="text-sm font-medium text-[#64748B] dark:text-gray-400">{t("analytics.noData")}</p>
+                        <p className="text-xs text-[#64748B]/60 dark:text-gray-500 max-w-[200px]">{t("analytics.noDataDesc")}</p>
+                      </div>
+                    ) : (
+                      <div className="h-72">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={resolutionTimeline}>
+                          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                          <XAxis dataKey="day" tick={tickStyle} axisLine={false} tickLine={false} />
+                          <YAxis tick={tickStyle} axisLine={false} tickLine={false} />
+                          <Tooltip content={<CustomTip />} />
+                          <Legend verticalAlign="top" height={36} iconType="circle" />
+                          <Line name={t("analytics.submittedRequests")} type="monotone" dataKey="submitted" stroke="#22C55E" strokeWidth={2} activeDot={{ r: 6 }} dot={{ r: 3 }} />
+                          <Line name={t("analytics.resolvedRequests")} type="monotone" dataKey="resolved" stroke="#0B6B4A" strokeWidth={2} dot={{ r: 3 }} />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                    )}
+              </div>
+            </div>
 
-            <Card className="shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={() => onNavigate?.("tasks", { status: "all" })}>
-              <CardHeader className="flex flex-row items-center justify-between">
+            <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-all" onClick={() => onNavigate?.("tasks", { status: "all" })}>
+              <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33] flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base font-semibold">Emergency Requests Category Allocation</CardTitle>
-                  <CardDescription>Volume of requests categorized by critical priority and fulfillment status.</CardDescription>
+                  <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.categoryAllocation")}</h3>
+                  <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.categoryAllocationDesc")}</p>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="h-72">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={catD} barCategoryGap="25%">
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                      <XAxis dataKey="n" tick={tickStyle} axisLine={false} tickLine={false} />
-                      <YAxis tick={tickStyle} axisLine={false} tickLine={false} />
-                      <Tooltip content={<CustomTip />} />
-                      <Legend verticalAlign="top" height={36} iconType="circle" />
-                      <Bar dataKey="total" name="Total Requests" fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} maxBarSize={35} />
-                      <Bar dataKey="done" name="Resolved Tasks" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} maxBarSize={35} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </CardContent>
-            </Card>
+                <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-gray-400" />
+              </div>
+              <div className="p-5">
+                {catD.length === 0 ? (
+                      <div className="h-72 flex flex-col items-center justify-center text-center gap-3">
+                        <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#1E2A26] flex items-center justify-center">
+                          <BarChart3 className="h-6 w-6 text-[#64748B] dark:text-gray-400" />
+                        </div>
+                        <p className="text-sm font-medium text-[#64748B] dark:text-gray-400">{t("analytics.noData")}</p>
+                        <p className="text-xs text-[#64748B]/60 dark:text-gray-500 max-w-[200px]">{t("analytics.noDataDesc")}</p>
+                      </div>
+                    ) : (
+                      <div className="h-72">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={catD} barCategoryGap="25%">
+                          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                          <XAxis dataKey="n" tick={tickStyle} axisLine={false} tickLine={false} />
+                          <YAxis tick={tickStyle} axisLine={false} tickLine={false} />
+                          <Tooltip content={<CustomTip />} />
+                          <Legend verticalAlign="top" height={36} iconType="circle" />
+                          <Bar dataKey="total" name={t("analytics.totalRequests")} fill="#0B6B4A" radius={[6, 6, 0, 0]} maxBarSize={35} />
+                          <Bar dataKey="done" name={t("analytics.resolvedTasks")} fill="#F58A2A" radius={[6, 6, 0, 0]} maxBarSize={35} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    )}
+              </div>
+            </div>
 
-            <Card className="shadow-sm lg:col-span-2 cursor-pointer hover:shadow-md transition-shadow" onClick={() => onNavigate?.("tasks", { status: "all" })}>
-              <CardHeader className="flex flex-row items-center justify-between">
+            <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-all lg:col-span-2" onClick={() => onNavigate?.("tasks", { status: "all" })}>
+              <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33] flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base font-semibold">Priority & Urgency Matrix Fulfillment</CardTitle>
-                  <CardDescription>Breakdown of completion ratios across different urgency levels.</CardDescription>
+                  <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.priorityMatrix")}</h3>
+                  <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.priorityMatrixDesc")}</p>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="h-72">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={priorityData} barCategoryGap="30%">
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                      <XAxis dataKey="name" tick={tickStyle} axisLine={false} tickLine={false} />
-                      <YAxis tick={tickStyle} axisLine={false} tickLine={false} />
-                      <Tooltip content={<CustomTip />} />
-                      <Legend verticalAlign="top" height={36} iconType="circle" />
-                      <Bar dataKey="count" name="Reported Incidents" fill="hsl(var(--chart-4))" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="completed" name="Completed Response" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </CardContent>
-            </Card>
+                <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-gray-400" />
+              </div>
+              <div className="p-5">
+                {priorityData.length === 0 ? (
+                      <div className="h-72 flex flex-col items-center justify-center text-center gap-3">
+                        <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#1E2A26] flex items-center justify-center">
+                          <BarChart3 className="h-6 w-6 text-[#64748B] dark:text-gray-400" />
+                        </div>
+                        <p className="text-sm font-medium text-[#64748B] dark:text-gray-400">{t("analytics.noData")}</p>
+                        <p className="text-xs text-[#64748B]/60 dark:text-gray-500 max-w-[200px]">{t("analytics.noDataDesc")}</p>
+                      </div>
+                    ) : (
+                      <div className="h-72">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={priorityData} barCategoryGap="30%">
+                          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                          <XAxis dataKey="name" tick={tickStyle} axisLine={false} tickLine={false} />
+                          <YAxis tick={tickStyle} axisLine={false} tickLine={false} />
+                          <Tooltip content={<CustomTip />} />
+                          <Legend verticalAlign="top" height={36} iconType="circle" />
+                          <Bar dataKey="count" name={t("analytics.reportedIncidents")} fill="#22C55E" radius={[6, 6, 0, 0]} />
+                          <Bar dataKey="completed" name={t("analytics.completedResponse")} fill="#0B6B4A" radius={[6, 6, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    )}
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -614,64 +656,79 @@ export default function AdminAnalytics({
       {/* Campaigns & NGO Impact Tab */}
       {activeTab === "campaigns" && (
         <div className="space-y-4">
-          {/* Campaign Summary Tiles */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: "Total Campaigns", value: dashboardData?.totalCampaigns || 0, color: "text-gray-600", bg: "bg-gray-100", nav: "campaigns", params: { status: "all" } },
-              { label: "Active Campaigns", value: dashboardData?.activeCampaigns || 0, color: "text-green-600", bg: "bg-green-100", nav: "campaigns", params: { status: "active" } },
-              { label: "Upcoming", value: dashboardData?.upcomingCampaigns || 0, color: "text-blue-600", bg: "bg-blue-100", nav: "campaigns", params: { status: "draft" } },
-              { label: "Completed", value: dashboardData?.completedCampaigns || 0, color: "text-emerald-600", bg: "bg-emerald-100", nav: "campaigns", params: { status: "completed" } },
+              { label: t("analytics.totalCampaigns"), value: dashboardData?.totalCampaigns || 0, color: "text-slate-600", bg: "bg-slate-100", nav: "campaigns", params: { status: "all" } },
+              { label: t("analytics.activeCampaigns"), value: dashboardData?.activeCampaigns || 0, color: "text-emerald-600", bg: "bg-emerald-50", nav: "campaigns", params: { status: "active" } },
+              { label: t("dashboard.upcoming"), value: dashboardData?.upcomingCampaigns || 0, color: "text-[#0B6B4A]", bg: "bg-green-50", nav: "campaigns", params: { status: "draft" } },
+              { label: t("status.completed"), value: dashboardData?.completedCampaigns || 0, color: "text-[#0B6B4A]", bg: "bg-green-50", nav: "campaigns", params: { status: "completed" } },
             ].map((tile, i) => (
-              <Card
+              <div
                 key={i}
-                className="shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+                className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm p-4 flex items-center justify-between cursor-pointer hover:shadow-md transition-all"
                 onClick={() => onNavigate?.(tile.nav, tile.params)}
               >
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground">{tile.label}</p>
-                    <h4 className={`text-2xl font-bold tracking-tight mt-1 ${tile.color}`}>{tile.value}</h4>
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                </CardContent>
-              </Card>
+                <div>
+                  <p className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{tile.label}</p>
+                  <h4 className={`text-2xl font-bold tracking-tight mt-1 ${tile.color}`}>{tile.value}</h4>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-gray-400" />
+              </div>
             ))}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <Card className="lg:col-span-2 shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={() => onNavigate?.("campaigns", { status: "all" })}>
-              <CardHeader className="flex flex-row items-center justify-between">
+            <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-all lg:col-span-2" onClick={() => onNavigate?.("campaigns", { status: "all" })}>
+              <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33] flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base font-semibold">Nepal Districts Outreach Coverage</CardTitle>
-                  <CardDescription>Active campaigns and local volunteer densities by region.</CardDescription>
+                  <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.districtCoverage")}</h3>
+                  <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.districtOutreachDesc")}</p>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <RadarChart cx="50%" cy="50%" outerRadius="80%" data={coverageData}>
-                      <PolarGrid stroke={gridStroke} />
-                      <PolarAngleAxis dataKey="district" tick={tickStyle} />
-                      <PolarRadiusAxis tick={tickStyle} axisLine={false} />
-                      <Radar name="Active Campaigns" dataKey="campaigns" stroke="hsl(var(--chart-4))" fill="hsl(var(--chart-4))" fillOpacity={0.25} />
-                      <Radar name="Local Volunteers" dataKey="volunteers" stroke="hsl(var(--chart-1))" fill="hsl(var(--chart-1))" fillOpacity={0.15} />
-                      <Tooltip content={<CustomTip />} />
-                      <Legend verticalAlign="bottom" height={36} iconType="circle" />
-                    </RadarChart>
-                  </ResponsiveContainer>
-                </div>
-              </CardContent>
-            </Card>
+                <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-gray-400" />
+              </div>
+              <div className="p-5">
+                {coverageData.length === 0 ? (
+                      <div className="h-80 flex flex-col items-center justify-center text-center gap-3">
+                        <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#1E2A26] flex items-center justify-center">
+                          <Megaphone className="h-6 w-6 text-[#64748B] dark:text-gray-400" />
+                        </div>
+                        <p className="text-sm font-medium text-[#64748B] dark:text-gray-400">{t("analytics.noData")}</p>
+                        <p className="text-xs text-[#64748B]/60 dark:text-gray-500 max-w-[200px]">{t("analytics.noDataDesc")}</p>
+                      </div>
+                    ) : (
+                      <div className="h-80">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <RadarChart cx="50%" cy="50%" outerRadius="80%" data={coverageData}>
+                          <PolarGrid stroke={gridStroke} />
+                          <PolarAngleAxis dataKey="district" tick={tickStyle} />
+                          <PolarRadiusAxis tick={tickStyle} axisLine={false} />
+                          <Radar name={t("analytics.activeCampaigns")} dataKey="campaigns" stroke="#22C55E" fill="#22C55E" fillOpacity={0.2} />
+                          <Radar name={t("analytics.localVolunteers")} dataKey="volunteers" stroke="#0B6B4A" fill="#0B6B4A" fillOpacity={0.1} />
+                          <Tooltip content={<CustomTip />} />
+                          <Legend verticalAlign="bottom" height={36} iconType="circle" />
+                        </RadarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    )}
+              </div>
+            </div>
 
-            <Card className="shadow-sm">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle className="text-base font-semibold">Regional Campaign Allocations</CardTitle>
-                  <CardDescription>Coverage density share map.</CardDescription>
-                </div>
-              </CardHeader>
-              <CardContent className="flex flex-col items-center justify-center">
+            <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33]">
+                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.regionalAllocations")}</h3>
+                <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.coverageShareDesc")}</p>
+              </div>
+              <div className="p-5 flex flex-col items-center justify-center">
+                {coverageData.length === 0 ? (
+                  <div className="h-60 flex flex-col items-center justify-center text-center gap-3 w-full">
+                    <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#1E2A26] flex items-center justify-center">
+                      <Megaphone className="h-6 w-6 text-[#64748B] dark:text-gray-400" />
+                    </div>
+                    <p className="text-sm font-medium text-[#64748B] dark:text-gray-400">{t("analytics.noData")}</p>
+                    <p className="text-xs text-[#64748B]/60 dark:text-gray-500 max-w-[200px]">{t("analytics.noDataDesc")}</p>
+                  </div>
+                ) : (
+                  <>
                 <div className="h-60 w-full flex items-center justify-center cursor-pointer" onClick={() => onNavigate?.("campaigns", { status: "all" })}>
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -684,7 +741,7 @@ export default function AdminAnalytics({
                         dataKey="campaigns"
                         nameKey="district"
                         strokeWidth={2}
-                        stroke="hsl(var(--background))"
+                        stroke="#FFFFFF"
                       >
                         {coverageData.map((_, i) => (
                           <Cell key={i} fill={C[i % C.length]} />
@@ -698,16 +755,18 @@ export default function AdminAnalytics({
                   {coverageData.map((d, i) => (
                     <button
                       key={i}
-                      className="flex items-center gap-1.5 hover:bg-muted/50 rounded px-1 py-0.5 transition-colors text-left"
+                      className="flex items-center gap-1.5 hover:bg-slate-50 rounded-lg px-2 py-1 transition-colors text-left"
                       onClick={() => onNavigate?.("campaigns", { status: "active" })}
                     >
-                      <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: C[i % C.length] }} />
-                      <span className="text-muted-foreground truncate">{d.district} ({d.campaigns})</span>
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: C[i % C.length] }} />
+                      <span className="text-[#64748B] dark:text-gray-400 truncate">{d.district} ({d.campaigns})</span>
                     </button>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+                </>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -716,42 +775,42 @@ export default function AdminAnalytics({
       {activeTab === "impact" && (
         <div className="space-y-6">
           {/* Date Range Picker */}
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-base font-semibold">Generate Impact Report</CardTitle>
-              <CardDescription>Select a date range to generate a comprehensive impact analysis report.</CardDescription>
-            </CardHeader>
-            <CardContent>
+          <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
+            <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33]">
+              <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.generateReport")}</h3>
+              <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.generateReportDesc")}</p>
+            </div>
+            <div className="p-5">
               <div className="flex flex-col sm:flex-row items-end gap-4">
                 <div className="flex-1 w-full">
-                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Start Date</label>
+                  <label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider mb-1.5 block">{t("analytics.startDate")}</label>
                   <input
                     type="date"
                     value={reportDateRange.start}
                     onChange={(e) => setReportDateRange((p) => ({ ...p, start: e.target.value }))}
-                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B6B4A]/30 focus:border-[#0B6B4A]"
                   />
                 </div>
                 <div className="flex-1 w-full">
-                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">End Date</label>
+                  <label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider mb-1.5 block">{t("analytics.endDate")}</label>
                   <input
                     type="date"
                     value={reportDateRange.end}
                     onChange={(e) => setReportDateRange((p) => ({ ...p, end: e.target.value }))}
-                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B6B4A]/30 focus:border-[#0B6B4A]"
                   />
                 </div>
                 <button
                   onClick={handleGenerateReport}
                   disabled={reportLoading}
-                  className="px-5 py-2 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shrink-0"
+                  className="px-6 py-2 rounded-xl bg-[#0B6B4A] text-white text-sm font-semibold hover:bg-[#0B6B4A]/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shrink-0 shadow-sm"
                 >
                   {reportLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Activity className="h-4 w-4" />}
-                  Generate Report
+                  {t("analytics.generateBtn")}
                 </button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Report Display */}
           {impactReport && (
@@ -759,8 +818,8 @@ export default function AdminAnalytics({
               {/* Report Header */}
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                 <div>
-                  <h3 className="text-lg font-bold tracking-tight">Impact Report</h3>
-                  <p className="text-sm text-muted-foreground">
+                  <h3 className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.impactReport")}</h3>
+                  <p className="text-sm text-[#64748B] dark:text-gray-400">
                     {impactReport.period.start} to {impactReport.period.end}
                   </p>
                 </div>
@@ -775,17 +834,17 @@ export default function AdminAnalytics({
                       ];
                       exportCSV(rows, "localaid_impact_report.csv");
                     }}
-                    className="px-4 py-2 rounded-md border border-border bg-background text-sm font-medium hover:bg-muted transition-colors flex items-center gap-2"
+                    className="px-4 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] bg-white dark:bg-[#18211D] text-sm font-medium hover:bg-slate-50 transition-colors flex items-center gap-2"
                   >
                     <Download className="h-4 w-4" />
-                    Export CSV
+                    {t("analytics.exportCsv")}
                   </button>
                   <button
                     onClick={() => window.print()}
-                    className="px-4 py-2 rounded-md border border-border bg-background text-sm font-medium hover:bg-muted transition-colors flex items-center gap-2"
+                    className="px-4 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] bg-white dark:bg-[#18211D] text-sm font-medium hover:bg-slate-50 transition-colors flex items-center gap-2"
                   >
                     <FileDown className="h-4 w-4" />
-                    Export PDF
+                    {t("analytics.exportPdf")}
                   </button>
                 </div>
               </div>
@@ -793,110 +852,108 @@ export default function AdminAnalytics({
               {/* Summary Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: "Total Requests", value: impactReport.summary.totalRequests, color: "text-purple-600", bg: "bg-purple-100", Icon: ClipboardList },
-                  { label: "Resolution Rate", value: `${impactReport.summary.resolutionRate}%`, color: "text-emerald-600", bg: "bg-emerald-100", Icon: Trophy },
-                  { label: "Active Volunteers", value: impactReport.summary.activeVolunteers, color: "text-blue-600", bg: "bg-blue-100", Icon: UserCheck },
-                  { label: "Completed Campaigns", value: impactReport.summary.completedCampaigns, color: "text-amber-600", bg: "bg-amber-100", Icon: Award },
+                  { label: t("analytics.totalRequests"), value: impactReport.summary.totalRequests, color: "text-[#F58A2A]", bg: "bg-orange-50", Icon: ClipboardList },
+                  { label: t("analytics.resolutionRate"), value: `${impactReport.summary.resolutionRate}%`, color: "text-emerald-600", bg: "bg-emerald-50", Icon: Trophy },
+                  { label: t("analytics.activeVolunteers"), value: impactReport.summary.activeVolunteers, color: "text-[#0B6B4A]", bg: "bg-green-50", Icon: UserCheck },
+                  { label: t("analytics.completedCampaigns"), value: impactReport.summary.completedCampaigns, color: "text-amber-600", bg: "bg-amber-50", Icon: Award },
                 ].map((card, i) => (
-                  <Card key={i} className="shadow-sm">
-                    <CardContent className="p-4 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
-                        <h4 className={`text-2xl font-bold tracking-tight mt-1 ${card.color}`}>{card.value}</h4>
-                      </div>
-                      <div className={`p-3 rounded-lg ${card.bg} ${card.color}`}>
-                        <card.Icon className="h-5 w-5" />
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <div key={i} className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm p-4 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{card.label}</p>
+                      <h4 className={`text-2xl font-bold tracking-tight mt-1 ${card.color}`}>{card.value}</h4>
+                    </div>
+                    <div className={`p-3 rounded-xl ${card.bg} ${card.color}`}>
+                      <card.Icon className="h-5 w-5" />
+                    </div>
+                  </div>
                 ))}
               </div>
 
               {/* Additional Summary Details */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: "Resolved Requests", value: impactReport.summary.resolvedRequests },
-                  { label: "Total Volunteers", value: impactReport.summary.totalVolunteers },
-                  { label: "Total Campaigns", value: impactReport.summary.totalCampaigns },
-                  { label: "Avg Resolution Time", value: impactReport.summary.averageResolutionTime },
+                  { label: t("analytics.resolvedRequests"), value: impactReport.summary.resolvedRequests },
+                  { label: t("analytics.totalVolunteers"), value: impactReport.summary.totalVolunteers },
+                  { label: t("analytics.totalCampaigns"), value: impactReport.summary.totalCampaigns },
+                  { label: t("analytics.avgResolutionTime"), value: impactReport.summary.averageResolutionTime },
                 ].map((item, i) => (
-                  <div key={i} className="rounded-lg border border-border p-3 bg-muted/20">
-                    <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{item.label}</p>
-                    <p className="text-lg font-bold mt-0.5">{item.value}</p>
+                  <div key={i} className="rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] p-4 bg-[#F8FAFC]/50">
+                    <p className="text-[10px] font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{item.label}</p>
+                    <p className="text-lg font-bold mt-0.5 text-[#0F172A] dark:text-[#E8EDE9]">{item.value}</p>
                   </div>
                 ))}
               </div>
 
               {/* Top Categories Table */}
-              <Card className="shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-base font-semibold">Top Request Categories</CardTitle>
-                  <CardDescription>Most frequently requested aid categories during this period.</CardDescription>
-                </CardHeader>
-                <CardContent className="p-0">
+              <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
+                <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33]">
+                  <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.topCategories")}</h3>
+                  <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.topCategoriesDesc")}</p>
+                </div>
+                <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-t border-border bg-muted/20">
-                        <th className="text-left px-4 py-2 font-medium text-muted-foreground">#</th>
-                        <th className="text-left px-4 py-2 font-medium text-muted-foreground">Category</th>
-                        <th className="text-left px-4 py-2 font-medium text-muted-foreground">Requests</th>
-                        <th className="text-left px-4 py-2 font-medium text-muted-foreground">Percentage</th>
+                      <tr className="border-b border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC]/80">
+                        <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tableHash")}</th>
+                        <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tableCategory")}</th>
+                        <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tableRequests")}</th>
+                        <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tablePercentage")}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {impactReport.topCategories.map((cat, i) => (
-                        <tr key={i} className="border-t border-border hover:bg-muted/30 transition-colors">
-                          <td className="px-4 py-2.5 text-muted-foreground">{i + 1}</td>
-                          <td className="px-4 py-2.5 font-medium text-foreground">{cat.category}</td>
-                          <td className="px-4 py-2.5 text-muted-foreground">{cat.count}</td>
-                          <td className="px-4 py-2.5">
+                        <tr key={i} className="border-b border-[#E2E8F0] dark:border-[#2C3A33]/60 last:border-0 hover:bg-green-50/30 transition-colors">
+                          <td className="px-5 py-3 text-[#64748B] dark:text-gray-400">{i + 1}</td>
+                          <td className="px-5 py-3 font-medium text-[#0F172A] dark:text-[#E8EDE9]">{cat.category}</td>
+                          <td className="px-5 py-3 text-[#64748B] dark:text-gray-400">{cat.count}</td>
+                          <td className="px-5 py-3">
                             <div className="flex items-center gap-2">
-                              <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden max-w-[120px]">
+                              <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden max-w-[120px]">
                                 <div
-                                  className="h-full rounded-full bg-primary"
+                                  className="h-full rounded-full bg-[#0B6B4A]"
                                   style={{ width: `${cat.percentage}%` }}
                                 />
                               </div>
-                              <span className="text-muted-foreground">{cat.percentage}%</span>
+                              <span className="text-[#64748B] dark:text-gray-400">{cat.percentage}%</span>
                             </div>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {/* District Breakdown & Volunteer Performance side by side */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <Card className="shadow-sm">
-                  <CardHeader>
-                    <CardTitle className="text-base font-semibold">District Breakdown</CardTitle>
-                    <CardDescription>Request volume and resolution by district.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-0">
+                <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
+                  <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33]">
+                    <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.districtBreakdown")}</h3>
+                    <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.districtBreakdownDesc")}</p>
+                  </div>
+                  <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="border-t border-border bg-muted/20">
-                          <th className="text-left px-4 py-2 font-medium text-muted-foreground">District</th>
-                          <th className="text-left px-4 py-2 font-medium text-muted-foreground">Requests</th>
-                          <th className="text-left px-4 py-2 font-medium text-muted-foreground">Resolved</th>
-                          <th className="text-left px-4 py-2 font-medium text-muted-foreground">Rate</th>
+                        <tr className="border-b border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC]/80">
+                          <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tableDistrict")}</th>
+                          <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tableRequests")}</th>
+                          <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tableResolved")}</th>
+                          <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tableRate")}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {impactReport.districtBreakdown.map((d, i) => (
-                          <tr key={i} className="border-t border-border hover:bg-muted/30 transition-colors">
-                            <td className="px-4 py-2.5 font-medium text-foreground">{d.district}</td>
-                            <td className="px-4 py-2.5 text-muted-foreground">{d.requests}</td>
-                            <td className="px-4 py-2.5 text-muted-foreground">{d.resolved}</td>
-                            <td className="px-4 py-2.5">
+                          <tr key={i} className="border-b border-[#E2E8F0] dark:border-[#2C3A33]/60 last:border-0 hover:bg-green-50/30 transition-colors">
+                            <td className="px-5 py-3 font-medium text-[#0F172A] dark:text-[#E8EDE9]">{d.district}</td>
+                            <td className="px-5 py-3 text-[#64748B] dark:text-gray-400">{d.requests}</td>
+                            <td className="px-5 py-3 text-[#64748B] dark:text-gray-400">{d.resolved}</td>
+                            <td className="px-5 py-3">
                               <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                                 d.requests > 0 && (d.resolved / d.requests) >= 0.8
-                                  ? "bg-green-100 text-green-700"
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                   : d.requests > 0 && (d.resolved / d.requests) >= 0.5
-                                    ? "bg-amber-100 text-amber-700"
-                                    : "bg-rose-100 text-rose-700"
+                                    ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                    : "bg-red-50 text-red-700 border border-red-200"
                               }`}>
                                 {d.requests > 0 ? Math.round((d.resolved / d.requests) * 100) : 0}%
                               </span>
@@ -905,57 +962,57 @@ export default function AdminAnalytics({
                         ))}
                       </tbody>
                     </table>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
 
-                <Card className="shadow-sm">
-                  <CardHeader>
-                    <CardTitle className="text-base font-semibold">Volunteer Performance</CardTitle>
-                    <CardDescription>Top performing volunteers by task completion.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-0">
+                <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
+                  <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33]">
+                    <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.volunteerPerformance")}</h3>
+                    <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.volunteerPerformanceDesc")}</p>
+                  </div>
+                  <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="border-t border-border bg-muted/20">
-                          <th className="text-left px-4 py-2 font-medium text-muted-foreground">Volunteer</th>
-                          <th className="text-left px-4 py-2 font-medium text-muted-foreground">Tasks Completed</th>
-                          <th className="text-left px-4 py-2 font-medium text-muted-foreground">Rating</th>
+                        <tr className="border-b border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC]/80">
+                          <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tableVolunteer")}</th>
+                          <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tableTasksCompleted")}</th>
+                          <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">{t("analytics.tableRating")}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {impactReport.volunteerPerformance.map((v, i) => (
-                          <tr key={i} className="border-t border-border hover:bg-muted/30 transition-colors">
-                            <td className="px-4 py-2.5 font-medium text-foreground">{v.name}</td>
-                            <td className="px-4 py-2.5 text-muted-foreground">{v.tasksCompleted}</td>
-                            <td className="px-4 py-2.5">
+                          <tr key={i} className="border-b border-[#E2E8F0] dark:border-[#2C3A33]/60 last:border-0 hover:bg-green-50/30 transition-colors">
+                            <td className="px-5 py-3 font-medium text-[#0F172A] dark:text-[#E8EDE9]">{v.name}</td>
+                            <td className="px-5 py-3 text-[#64748B] dark:text-gray-400">{v.tasksCompleted}</td>
+                            <td className="px-5 py-3">
                               <div className="flex items-center gap-1">
                                 <Trophy className="h-3 w-3 text-amber-500" />
-                                <span className="font-semibold">{v.rating}</span>
+                                <span className="font-semibold text-[#0F172A] dark:text-[#E8EDE9]">{v.rating}</span>
                               </div>
                             </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               </div>
             </div>
           )}
 
           {/* Empty State */}
           {!impactReport && !reportLoading && (
-            <Card className="shadow-sm">
-              <CardContent className="py-16 flex flex-col items-center justify-center text-center">
-                <div className="p-4 rounded-full bg-muted/50 mb-4">
-                  <ClipboardList className="h-8 w-8 text-muted-foreground" />
+            <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm">
+              <div className="py-16 flex flex-col items-center justify-center text-center">
+                <div className="p-4 rounded-2xl bg-[#F8FAFC] mb-4">
+                  <ClipboardList className="h-8 w-8 text-[#64748B] dark:text-gray-400" />
                 </div>
-                <h4 className="text-sm font-semibold mb-1">No Report Generated</h4>
-                <p className="text-xs text-muted-foreground max-w-sm">
-                  Select a start and end date above, then click "Generate Report" to view a comprehensive impact analysis.
+                <h4 className="text-sm font-bold text-[#0F172A] dark:text-[#E8EDE9] mb-1">{t("analytics.noReport")}</h4>
+                <p className="text-xs text-[#64748B] dark:text-gray-400 max-w-sm">
+                  {t("analytics.noReportDesc")}
                 </p>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -963,30 +1020,30 @@ export default function AdminAnalytics({
       {/* Tables & Recent Actions List */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {dashboardData?.recentRequests?.length > 0 && (
-          <Card className="border shadow-sm">
-            <CardHeader className="pb-2 flex flex-row items-center justify-between">
+          <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
+            <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33] flex items-center justify-between">
               <div>
-                <CardTitle className="text-sm font-semibold">Platform Incident Triage</CardTitle>
-                <CardDescription>Recent aid requests logged on the system.</CardDescription>
+                <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.incidentTriage")}</h3>
+                <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.incidentTriageDesc")}</p>
               </div>
               <button
-                className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+                className="text-xs text-[#0B6B4A] hover:text-[#0B6B4A]/80 flex items-center gap-1 font-medium"
                 onClick={() => onNavigate?.("tasks", { status: "all" })}
               >
-                View all <ChevronRight className="h-3 w-3" />
+                {t("analytics.viewAll")} <ChevronRight className="h-3 w-3" />
               </button>
-            </CardHeader>
-            <CardContent className="p-0">
+            </div>
+            <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-t border-border bg-muted/20">
-                    <th className="text-left px-4 py-2 font-medium text-muted-foreground">
+                  <tr className="border-b border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC]/80">
+                    <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                       {t("analytics.tableTitle")}
                     </th>
-                    <th className="text-left px-4 py-2 font-medium text-muted-foreground">
+                    <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                       {t("analytics.tableRequester")}
                     </th>
-                    <th className="text-left px-4 py-2 font-medium text-muted-foreground">
+                    <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                       {t("analytics.tableStatus")}
                     </th>
                   </tr>
@@ -995,23 +1052,23 @@ export default function AdminAnalytics({
                   {dashboardData.recentRequests.slice(0, 5).map((r: any) => (
                     <tr
                       key={r.id}
-                      className="border-t border-border hover:bg-muted/30 transition-colors cursor-pointer"
+                      className="border-b border-[#E2E8F0] dark:border-[#2C3A33]/60 last:border-0 hover:bg-green-50/30 transition-colors cursor-pointer"
                       onClick={() => onNavigate?.("tasks", { status: r.status || "all" })}
                     >
-                      <td className="px-4 py-2.5 font-medium text-foreground truncate max-w-[160px]">
+                      <td className="px-5 py-3 font-medium text-[#0F172A] dark:text-[#E8EDE9] truncate max-w-[160px]">
                         {r.title}
                       </td>
-                      <td className="px-4 py-2.5 text-muted-foreground">
+                      <td className="px-5 py-3 text-[#64748B] dark:text-gray-400">
                         {r.citizenName}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-5 py-3">
                         <span
                           className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                             r.status === "completed" || r.status === "resolved"
-                              ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                               : r.status === "in_progress" || r.status === "accepted"
-                                ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
-                                : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
+                                ? "bg-green-50 text-blue-700 border border-blue-200"
+                                : "bg-amber-50 text-amber-700 border border-amber-200"
                           }`}
                         >
                           {t("status." + r.status) || r.status}
@@ -1021,35 +1078,35 @@ export default function AdminAnalytics({
                   ))}
                 </tbody>
               </table>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         )}
 
         {dashboardData?.ngoCampaigns?.length > 0 && (
-          <Card className="border shadow-sm">
-            <CardHeader className="pb-2 flex flex-row items-center justify-between">
+          <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
+            <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33] flex items-center justify-between">
               <div>
-                <CardTitle className="text-sm font-semibold">Active NGO Campaigns</CardTitle>
-                <CardDescription>Recently published and ongoing community campaigns.</CardDescription>
+                <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("analytics.activeNgoCampaigns")}</h3>
+                <p className="text-xs text-[#64748B] dark:text-gray-400 mt-0.5">{t("analytics.activeNgoCampaignsDesc")}</p>
               </div>
               <button
-                className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+                className="text-xs text-[#0B6B4A] hover:text-[#0B6B4A]/80 flex items-center gap-1 font-medium"
                 onClick={() => onNavigate?.("campaigns", { status: "all" })}
               >
-                View all <ChevronRight className="h-3 w-3" />
+                {t("analytics.viewAll")} <ChevronRight className="h-3 w-3" />
               </button>
-            </CardHeader>
-            <CardContent className="p-0">
+            </div>
+            <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-t border-border bg-muted/20">
-                    <th className="text-left px-4 py-2 font-medium text-muted-foreground">
+                  <tr className="border-b border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC]/80">
+                    <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                       {t("campaigns.tableTitle")}
                     </th>
-                    <th className="text-left px-4 py-2 font-medium text-muted-foreground">
+                    <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                       {t("campaigns.tableStatus")}
                     </th>
-                    <th className="text-left px-4 py-2 font-medium text-muted-foreground">
+                    <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                       {t("campaigns.tableDate")}
                     </th>
                   </tr>
@@ -1058,24 +1115,24 @@ export default function AdminAnalytics({
                   {dashboardData.ngoCampaigns.slice(0, 5).map((c: any) => (
                     <tr
                       key={c.id}
-                      className="border-t border-border hover:bg-muted/30 transition-colors cursor-pointer"
+                      className="border-b border-[#E2E8F0] dark:border-[#2C3A33]/60 last:border-0 hover:bg-green-50/30 transition-colors cursor-pointer"
                       onClick={() => onNavigate?.("campaigns", { status: c.status || "all" })}
                     >
-                      <td className="px-4 py-2.5 font-medium text-foreground truncate max-w-[160px]">
+                      <td className="px-5 py-3 font-medium text-[#0F172A] dark:text-[#E8EDE9] truncate max-w-[160px]">
                         {c.title || c.name}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-5 py-3">
                         <span
                           className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                             c.status === "active" || c.status === "published"
-                              ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                              : "bg-muted text-muted-foreground"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-slate-50 text-slate-600 border border-slate-200"
                           }`}
                         >
                           {t("status." + (c.status || "draft")) || c.status || "draft"}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 text-muted-foreground">
+                      <td className="px-5 py-3 text-[#64748B] dark:text-gray-400">
                         {c.eventDate
                           ? new Date(c.eventDate).toLocaleDateString("en-US", {
                               month: "short",
@@ -1087,10 +1144,12 @@ export default function AdminAnalytics({
                   ))}
                 </tbody>
               </table>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

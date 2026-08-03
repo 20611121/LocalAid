@@ -2,8 +2,9 @@ import { Router, type IRouter } from "express";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { User, getFallbackStorage } from "@workspace/mongodb";
+import { User } from "@workspace/mongodb";
 import { createUserDisplayId, withDisplayId } from "../lib/display-id.js";
+import { success, created, error as apiError } from "../lib/response.js";
 
 const router: IRouter = Router();
 
@@ -37,53 +38,23 @@ const loginSchema = z
     message: "Email or username is required",
   });
 
-function getFallbackUserStore() {
-  return getFallbackStorage().data.users as Record<string, any>;
-}
-
 async function findUserByQuery(query: { email?: string; username?: string }) {
-  const user = await User.findOne(query);
-  if (user) return user;
-
-  const store = getFallbackUserStore();
-  const users = Object.values(store);
-  return (
-    users.find((user: any) => {
-      if (query.email && user.email === query.email) return true;
-      if (query.username && user.username === query.username) return true;
-      return false;
-    }) || null
-  );
+  return User.findOne(query);
 }
 
 async function findUserByPhone(phone: string) {
-  const user = await User.findOne({ phone });
-  if (user) return user;
-
-  const store = getFallbackUserStore();
-  const users = Object.values(store);
-  return users.find((user: any) => user.phone === phone) || null;
-}
-
-async function createFallbackUser(user: any) {
-  const store = getFallbackUserStore();
-  store[user.email] = {
-    ...user,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-  return store[user.email];
+  return User.findOne({ phone });
 }
 
 router.post("/auth/register", async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({
-      error:
+    return res.status(400).json(
+      apiError(
         parsed.error.issues.map((i) => i.message).join("; ") ||
-        "Invalid payload",
-      details: parsed.error.format(),
-    });
+          "Invalid payload",
+      ),
+    );
   }
 
   const { name, password, role, username, phone, district } = parsed.data;
@@ -92,20 +63,20 @@ router.post("/auth/register", async (req, res) => {
   try {
     const existingUser = await findUserByQuery({ email });
     if (existingUser) {
-      return res.status(409).json({ error: "An account with this email already exists" });
+      return res.status(409).json(apiError("An account with this email already exists"));
     }
 
     if (username) {
       const existingUsername = await findUserByQuery({ username });
       if (existingUsername) {
-        return res.status(409).json({ error: "Username already taken" });
+        return res.status(409).json(apiError("Username already taken"));
       }
     }
 
     const trimmedPhone = phone.trim();
     const existingPhone = await findUserByPhone(trimmedPhone);
     if (existingPhone) {
-      return res.status(409).json({ error: "This phone number is already registered" });
+      return res.status(409).json(apiError("This phone number is already registered"));
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -113,35 +84,19 @@ router.post("/auth/register", async (req, res) => {
 
     const id = `usr-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-    let createdUser: any;
-    try {
-      const newUser = new User({
-        id,
-        name,
-        email,
-        username,
-        phone: trimmedPhone,
-        location: { district: district.trim() },
-        displayId: await createUserDisplayId(role),
-        role,
-        passwordHash: hashedPassword,
-      });
-      await newUser.save();
-      createdUser = newUser.toObject ? newUser.toObject() : newUser;
-    } catch (dbError) {
-      const fallbackUser = createFallbackUser({
-        id,
-        name,
-        email,
-        username,
-        phone: trimmedPhone,
-        location: { district: district.trim() },
-        displayId: await createUserDisplayId(role),
-        role,
-        passwordHash: hashedPassword,
-      });
-      createdUser = fallbackUser;
-    }
+    const newUser = new User({
+      id,
+      name,
+      email,
+      username,
+      phone: trimmedPhone,
+      location: { district: district.trim() },
+      displayId: await createUserDisplayId(role),
+      role,
+      passwordHash: hashedPassword,
+    });
+    await newUser.save();
+    const createdUser = newUser.toObject ? newUser.toObject() : newUser;
 
     const token = jwt.sign({ id: createdUser.id, role: createdUser.role }, JWT_SECRET, {
       expiresIn: "7d",
@@ -150,22 +105,22 @@ router.post("/auth/register", async (req, res) => {
     const userObj = { ...createdUser };
     delete userObj.passwordHash;
 
-    return res.status(201).json({ token, user: withDisplayId(userObj) });
+    return res.status(201).json(created({ token, user: withDisplayId(userObj) }));
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Registration failed" });
+    return res.status(500).json(apiError("Registration failed"));
   }
 });
 
 router.post("/auth/login", async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({
-      error:
+    return res.status(400).json(
+      apiError(
         parsed.error.issues.map((i) => i.message).join("; ") ||
-        "Invalid payload",
-      details: parsed.error.format(),
-    });
+          "Invalid payload",
+      ),
+    );
   }
 
   const { email, username, password } = parsed.data;
@@ -174,29 +129,33 @@ router.post("/auth/login", async (req, res) => {
     const query = email ? { email: email.toLowerCase() } : { username };
     const user = await findUserByQuery(query);
     if (!user) {
-      return res.status(401).json({ error: "Invalid credentials" });
+      return res.status(401).json(apiError("Invalid credentials"));
     }
 
     if (!user.passwordHash) {
-      return res.status(401).json({ error: "Invalid credentials" });
+      return res.status(401).json(apiError("Invalid credentials"));
     }
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
-      return res.status(401).json({ error: "Invalid credentials" });
+      return res.status(401).json(apiError("Invalid credentials"));
     }
 
     if ((user as any).accountStatus === "suspended") {
-      return res.status(403).json({
-        error: "Your account has been suspended. Please contact the system administrator.",
-        code: "ACCOUNT_SUSPENDED",
-      });
+      return res.status(403).json(
+        apiError(
+          "Your account has been suspended. Please contact the system administrator.",
+          "ACCOUNT_SUSPENDED",
+        ),
+      );
     }
     if ((user as any).accountStatus === "inactive") {
-      return res.status(403).json({
-        error: "Your account is inactive. Please contact the system administrator.",
-        code: "ACCOUNT_INACTIVE",
-      });
+      return res.status(403).json(
+        apiError(
+          "Your account is inactive. Please contact the system administrator.",
+          "ACCOUNT_INACTIVE",
+        ),
+      );
     }
 
     const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, {
@@ -206,15 +165,15 @@ router.post("/auth/login", async (req, res) => {
     const userObj = user.toObject ? user.toObject() : { ...user };
     delete userObj.passwordHash;
 
-    return res.json({ token, user: withDisplayId(userObj) });
+    return res.json(success({ token, user: withDisplayId(userObj) }));
   } catch (error) {
     console.error("[Auth] Login error:", error);
-    return res.status(500).json({ error: "Login failed" });
+    return res.status(500).json(apiError("Login failed"));
   }
 });
 
 router.post("/auth/logout", (_req, res) => {
-  return res.json({ message: "Logged out successfully" });
+  return res.json(success(null, "Logged out successfully"));
 });
 
 export default router;

@@ -1,21 +1,21 @@
-import { wsManager } from "./websocket.js";
+import { realtimeManager } from "./realtime.js";
 
 export function notifyTaskUpdate(task: any) {
-  wsManager.broadcastAll("task_updated", { task });
+  realtimeManager.broadcast("task", task.deleted ? "deleted" : "updated", task);
 }
 
 export function notifyRequestUpdate(request: any) {
-  wsManager.broadcastAll("request_updated", { request });
+  realtimeManager.broadcast("request", request.deleted ? "deleted" : "updated", request);
 }
 
 export function notifyCampaignUpdate(campaign: any) {
-  wsManager.broadcastAll("campaign_updated", { campaign });
+  realtimeManager.broadcast("campaign", campaign.deleted ? "deleted" : "updated", campaign);
 }
 
 export function notifyUserUpdate(user: any) {
-  wsManager.broadcastAll("user_updated", { user });
+  realtimeManager.broadcast("user", user.deleted ? "deleted" : "updated", user);
 }
 
 export function notifyNewActivity(activity: any) {
-  wsManager.broadcast("dashboard", "new_activity", { activity });
+  realtimeManager.broadcast("activity", "new", activity);
 }

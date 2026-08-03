@@ -1,4 +1,7 @@
 function resolveApiBase() {
+  // Vite env var (configured in .env or CI). The Vite dev server proxies
+  // /api to the backend, so in development this falls through to
+  // window.location.origin or localhost.
   const configuredBase = import.meta.env.VITE_API_BASE_URL?.trim();
   if (configuredBase) {
     return configuredBase.replace(/\/$/, "");
@@ -88,7 +91,15 @@ export async function request<T>(
       throw new Error(body.error || `Request failed: ${res.status}`);
     }
 
-    return res.json();
+    const body = await res.json();
+    // Unwrap { success, data } from backend response helpers
+    if (body && typeof body === "object" && body.success === true && "data" in body) {
+      if ("meta" in body) {
+        return { data: body.data, meta: body.meta } as T;
+      }
+      return body.data as T;
+    }
+    return body as T;
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
       throw new Error(
@@ -644,8 +655,8 @@ export interface ChatThread {
 }
 
 export async function getChatMessages(taskId: string): Promise<ChatMessage[]> {
-  const result = await request<{ data: ChatMessage[] }>(`/chat/${taskId}/messages`);
-  return result.data;
+  const result = await request<ChatMessage[]>(`/chat/${taskId}/messages`);
+  return result || [];
 }
 
 export async function sendChatMessage(
@@ -659,6 +670,6 @@ export async function sendChatMessage(
 }
 
 export async function getChatThreads(userId: string): Promise<ChatThread[]> {
-  const result = await request<{ data: ChatThread[] }>(`/chat/threads?userId=${encodeURIComponent(userId)}`);
-  return result.data;
+  const result = await request<ChatThread[]>(`/chat/threads?userId=${encodeURIComponent(userId)}`);
+  return result || [];
 }

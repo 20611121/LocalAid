@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Plus,
@@ -8,10 +8,11 @@ import {
   ChevronLeft,
   ChevronRight,
   RefreshCw,
-  History,
   Download,
   CheckCircle,
   XCircle,
+  HelpCircle,
+  Inbox,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,17 +39,18 @@ import { useTranslation } from "@/lib/i18n/context";
 import { toast } from "@/components/ui/toast";
 import * as api from "@/lib/api";
 import { ApiConnectionError } from "@/components/ApiConnectionError";
+import { useWebSocket } from "@/hooks/useWebSocket";
 
 const statusBadge = (status: string) => {
   const map: Record<string, string> = {
-    resolved: "bg-green-100 text-green-700 hover:bg-green-100",
-    in_progress: "bg-blue-100 text-blue-700 hover:bg-blue-100",
-    submitted: "bg-amber-100 text-amber-700 hover:bg-amber-100",
-    assigned: "bg-purple-100 text-purple-700 hover:bg-purple-100",
-    cancelled: "bg-red-100 text-red-700 hover:bg-red-100",
+    resolved: "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800",
+    in_progress: "bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800",
+    submitted: "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800",
+    assigned: "bg-orange-50 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800",
+    cancelled: "bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800",
   };
   return (
-    map[status.toLowerCase()] || "bg-gray-100 text-gray-700 hover:bg-gray-100"
+    map[status.toLowerCase()] || "bg-slate-50 dark:bg-slate-950/30 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800"
   );
 };
 
@@ -64,6 +66,16 @@ const displayStatusGen = (t: (k: string) => string) => (status: string) => {
 };
 
 const categories = ["Food", "Medical", "Clothing", "Shelter", "Water", "Other"];
+
+const categoryBadge = (category: string) =>
+  ({
+    Food: "bg-orange-50 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800",
+    Medical: "bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800",
+    Clothing: "bg-orange-50 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800",
+    Shelter: "bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800",
+    Water: "bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800",
+    Other: "bg-slate-50 dark:bg-slate-950/30 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800",
+  })[category] || "bg-slate-50 dark:bg-slate-950/30 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800";
 
 interface FormState {
   title: string;
@@ -136,6 +148,21 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
   useEffect(() => {
     fetchRequests();
   }, [fetchRequests]);
+
+  const fetchRequestsRef = useRef(fetchRequests);
+  useEffect(() => {
+    fetchRequestsRef.current = fetchRequests;
+  }, [fetchRequests]);
+
+  const wsHandlers = useMemo(
+    () => [
+      { entity: "request", action: "created", handler: () => fetchRequestsRef.current() },
+      { entity: "request", action: "updated", handler: () => fetchRequestsRef.current() },
+      { entity: "request", action: "deleted", handler: () => fetchRequestsRef.current() },
+    ],
+    [],
+  );
+  useWebSocket(wsHandlers);
 
   const handleQuickStatus = async (id: string, status: string) => {
     try {
@@ -326,119 +353,140 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {fetchError && !loading && (
         <ApiConnectionError message={fetchError} onRetry={fetchRequests} />
       )}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-        <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">
-          <div className="relative w-full sm:w-60">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder={t("requests.search")}
-              className="pl-10 h-9"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+
+      {/* Header Section */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#0B6B4A]/10">
+            <HelpCircle className="h-5 w-5 text-[#0B6B4A]" />
           </div>
-          <Select
-            value={statusFilter}
-            onValueChange={(v) => {
-              setPage(1);
-              setStatusFilter(v);
-              setSearchParams({ section: "requests", status: v });
-            }}
-          >
-            <SelectTrigger className="w-full sm:w-40 h-9">
-              <SelectValue placeholder="All Statuses" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="submitted">Pending</SelectItem>
-              <SelectItem value="assigned">Assigned</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="resolved">Resolved</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
-            </SelectContent>
-          </Select>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#E8EDE9]">{t("requests.title")}</h2>
+            <p className="text-sm text-[#64748B] dark:text-gray-400">{t("requests.subtitle")}</p>
+          </div>
         </div>
-        <div className="flex gap-2 shrink-0">
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={handleExportCSV}
-            className="h-9 gap-1.5 text-xs"
+            className="h-9 gap-1.5 text-xs border-[#E2E8F0] dark:border-[#2C3A33] hover:bg-slate-50 dark:hover:bg-[#243029]"
           >
-            <Download className="h-3.5 w-3.5" /> CSV
+            <Download className="h-3.5 w-3.5" /> {t("requests.csv")}
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={handleExportPDF}
-            className="h-9 gap-1.5 text-xs"
+            className="h-9 gap-1.5 text-xs border-[#E2E8F0] dark:border-[#2C3A33] hover:bg-slate-50 dark:hover:bg-[#243029]"
           >
-            <Download className="h-3.5 w-3.5" /> PDF
+            <Download className="h-3.5 w-3.5" /> {t("requests.pdf")}
           </Button>
           <Button
             variant="outline"
             size="icon"
             onClick={fetchRequests}
             disabled={loading}
-            className="h-9 w-9"
+            className="h-9 w-9 border-[#E2E8F0] dark:border-[#2C3A33] hover:bg-slate-50 dark:hover:bg-[#243029]"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
-          <Button onClick={openCreate} className="h-9 gap-2 text-xs">
+          <Button
+            onClick={openCreate}
+            className="h-9 gap-2 text-xs bg-[#0B6B4A] hover:bg-[#0B6B4A]/90 text-white shadow-sm"
+          >
             <Plus className="h-4 w-4" /> {t("requests.newRequest")}
           </Button>
         </div>
       </div>
 
-      <div className="rounded-lg border bg-card">
+      {/* Search & Filters Bar */}
+      <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm p-4">
+        <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+          <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-gray-400" />
+              <Input
+                placeholder={t("requests.search")}
+                className="pl-10 h-9 bg-[#F8FAFC] dark:bg-[#18211D] border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#0B6B4A] focus:ring-[#0B6B4A]/20"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <Select
+              value={statusFilter}
+              onValueChange={(v) => {
+                setPage(1);
+                setStatusFilter(v);
+                setSearchParams({ section: "requests", status: v });
+              }}
+            >
+              <SelectTrigger className="w-full sm:w-40 h-9 bg-[#F8FAFC] dark:bg-[#18211D] border-[#E2E8F0] dark:border-[#2C3A33]">
+                <SelectValue placeholder={t("requests.allStatuses")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("requests.allStatuses")}</SelectItem>
+                <SelectItem value="submitted">{t("requests.statusPending")}</SelectItem>
+                <SelectItem value="assigned">{t("requests.statusAssigned")}</SelectItem>
+                <SelectItem value="in_progress">{t("requests.statusInProgress")}</SelectItem>
+                <SelectItem value="resolved">{t("requests.statusResolved")}</SelectItem>
+                <SelectItem value="cancelled">{t("requests.statusCancelled")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Badge variant="secondary" className="bg-[#0B6B4A]/10 text-[#0B6B4A] border-0 font-medium px-3 py-1">
+            {t("requests.count", { count: sorted.length })}
+          </Badge>
+        </div>
+      </div>
+
+      {/* Data Table */}
+      <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border bg-muted/30">
+              <tr className="border-b border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC] dark:bg-[#18211D]/80">
                 <th
-                  className="text-left px-4 py-3 font-medium text-muted-foreground cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("id")}
                 >
                   {t("requests.tableId")} {renderSortIndicator("id")}
                 </th>
                 <th
-                  className="text-left px-4 py-3 font-medium text-muted-foreground cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("title")}
                 >
                   {t("requests.tableTitle")} {renderSortIndicator("title")}
                 </th>
                 <th
-                  className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 hidden md:table-cell cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("category")}
                 >
                   {t("requests.tableCategory")} {renderSortIndicator("category")}
                 </th>
                 <th
-                  className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 hidden sm:table-cell cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("citizen")}
                 >
                   {t("requests.tableCitizen")} {renderSortIndicator("citizen")}
                 </th>
                 <th
-                  className="text-left px-4 py-3 font-medium text-muted-foreground hidden lg:table-cell cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 hidden lg:table-cell cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("volunteer")}
                 >
                   {t("requests.tableVolunteer")} {renderSortIndicator("volunteer")}
                 </th>
                 <th
-                  className="text-left px-4 py-3 font-medium text-muted-foreground cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("status")}
                 >
                   {t("requests.tableStatus")} {renderSortIndicator("status")}
                 </th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden xl:table-cell">
-                  {t("requests.tableEngagement")}
-                </th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">
+                <th className="text-right px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                   Quick Actions & Actions
                 </th>
               </tr>
@@ -446,60 +494,70 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
             <tbody>
               {loading ? (
                 <tr>
-                  <td
-                    colSpan={8}
-                    className="text-center py-8 text-muted-foreground"
-                  >
-                    {t("requests.loading")}
+                  <td colSpan={8} className="text-center py-16">
+                    <div className="flex flex-col items-center gap-3">
+                      <RefreshCw className="h-6 w-6 text-[#0B6B4A] animate-spin" />
+                      <span className="text-sm text-[#64748B] dark:text-gray-400">{t("requests.loading")}</span>
+                    </div>
                   </td>
                 </tr>
               ) : sorted.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={8}
-                    className="text-center py-8 text-muted-foreground"
-                  >
-                    {t("requests.noRequests")}
+                  <td colSpan={8} className="text-center py-16">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-[#1E2A26] flex items-center justify-center">
+                        <Inbox className="h-8 w-8 text-[#64748B] dark:text-gray-400" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-[#0F172A] dark:text-[#E8EDE9]">{t("requests.noRequests")}</p>
+                        <p className="text-xs text-[#64748B] dark:text-gray-400 mt-1">Try adjusting your filters or create a new request</p>
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ) : (
                 sorted.map((req) => (
                   <tr
                     key={req.id}
-                    className="border-b border-border last:border-0 hover:bg-muted/50 transition-colors"
+                    className="border-b border-[#E2E8F0] dark:border-[#2C3A33]/60 last:border-0 hover:bg-green-50/30 dark:hover:bg-[#18211D]/50 transition-colors"
                   >
-                    <td className="px-4 py-3 font-mono text-xs font-medium">
+                    <td className="px-5 py-4 font-mono text-xs font-medium text-[#64748B] dark:text-gray-400">
                       {req.id}
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="font-medium">{req.title}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {t("requests.priority", { n: req.priority || "-" })}
+                    <td className="px-5 py-4">
+                      <div className="font-semibold text-[#0F172A] dark:text-[#E8EDE9]">{req.title}</div>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Badge variant="secondary" className={`text-[10px] font-medium ${categoryBadge(req.category)}`}>
+                          {req.category}
+                        </Badge>
+                        <span className="text-xs text-[#64748B] dark:text-gray-400">
+                          {t("requests.priority", { n: req.priority || "-" })}
+                        </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">
+                    <td className="px-5 py-4 text-[#64748B] dark:text-gray-400 hidden md:table-cell">
                       {req.category}
                     </td>
-                    <td className="px-4 py-3 hidden sm:table-cell">
+                    <td className="px-5 py-4 hidden sm:table-cell">
                       {req.citizen ? (
                         <button
                           className="text-left hover:underline"
                           onClick={() => setProfileUserId(req.citizen!.id)}
                         >
-                          <span className="block font-medium text-foreground">
+                          <span className="block font-medium text-[#0F172A] dark:text-[#E8EDE9]">
                             {req.citizen.name}
                           </span>
-                          <span className="block font-mono text-xs text-muted-foreground">
+                          <span className="block font-mono text-xs text-[#64748B] dark:text-gray-400">
                             {api.displayUserId(req.citizen)}
                           </span>
                         </button>
                       ) : (
-                        <span className="text-muted-foreground">
+                        <span className="text-[#64748B] dark:text-gray-400">
                           {t("requests.unknownCitizen")}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 hidden lg:table-cell">
+                    <td className="px-5 py-4 hidden lg:table-cell">
                       {req.assignedVolunteer ? (
                         <button
                           className="text-left hover:underline"
@@ -507,59 +565,35 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
                             setProfileUserId(req.assignedVolunteer!.id)
                           }
                         >
-                          <span className="block font-medium text-foreground">
+                          <span className="block font-medium text-[#0F172A] dark:text-[#E8EDE9]">
                             {req.assignedVolunteer.name}
                           </span>
-                          <span className="block font-mono text-xs text-muted-foreground">
+                          <span className="block font-mono text-xs text-[#64748B] dark:text-gray-400">
                             {api.displayUserId(req.assignedVolunteer)}
                           </span>
                         </button>
                       ) : (
-                        <span className="text-muted-foreground">
+                        <span className="text-[#64748B] dark:text-gray-400">
                           {t("requests.unassigned")}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <Badge
                         variant="secondary"
-                        className={`text-xs ${statusBadge(req.status)}`}
+                        className={`text-xs font-medium ${statusBadge(req.status)}`}
                       >
                         {displayStatus(req.status)}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 hidden xl:table-cell">
-                      <div className="text-xs text-muted-foreground space-y-1">
-                        <div>
-                          {t("requests.accepted", {
-                            date: req.acceptedAt
-                              ? new Date(req.acceptedAt).toLocaleDateString()
-                              : "-",
-                          })}
-                        </div>
-                        <div>
-                          {t("requests.completed", {
-                            date: req.completedAt
-                              ? new Date(req.completedAt).toLocaleDateString()
-                              : "-",
-                          })}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <History className="h-3 w-3" />{" "}
-                          {t("requests.events", {
-                            n: req.volunteerHistory?.length || 0,
-                          })}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="px-5 py-4 text-right">
+                      <div className="flex items-center justify-end gap-1">
                         {req.status === "submitted" && (
                           <>
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-7 px-2 text-xs text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 gap-0.5"
+                              className="h-8 px-2.5 text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 gap-1 rounded-lg"
                               onClick={() => handleQuickStatus(req.id, "accepted")}
                             >
                               <CheckCircle className="h-3.5 w-3.5" /> Approve
@@ -567,7 +601,7 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-7 px-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50 gap-0.5"
+                              className="h-8 px-2.5 text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 gap-1 rounded-lg"
                               onClick={() => handleQuickStatus(req.id, "cancelled")}
                             >
                               <XCircle className="h-3.5 w-3.5" /> Reject
@@ -578,7 +612,7 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50 gap-0.5"
+                            className="h-8 px-2.5 text-xs text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 hover:bg-green-50 dark:hover:bg-green-950/30 gap-1 rounded-lg"
                             onClick={() => handleQuickStatus(req.id, "resolved")}
                           >
                             <CheckCircle className="h-3.5 w-3.5" /> Resolve
@@ -587,18 +621,18 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8"
+                          className="h-8 w-8 rounded-lg hover:bg-slate-100 dark:bg-[#1E2A26] dark:hover:bg-[#243029]"
                           onClick={() => openEdit(req)}
                         >
-                          <Edit3 className="h-3.5 w-3.5 text-muted-foreground" />
+                          <Edit3 className="h-3.5 w-3.5 text-[#64748B] dark:text-gray-400" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8"
+                          className="h-8 w-8 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30"
                           onClick={() => setDeleteId(req.id)}
                         >
-                          <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                          <Trash2 className="h-3.5 w-3.5 text-red-500 dark:text-red-400" />
                         </Button>
                       </div>
                     </td>
@@ -609,15 +643,15 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
           </table>
         </div>
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-border">
-            <span className="text-sm text-muted-foreground">
+          <div className="flex items-center justify-between px-5 py-3.5 border-t border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC] dark:bg-[#18211D]/50">
+            <span className="text-sm text-[#64748B] dark:text-gray-400">
               {t("requests.page", { page, totalPages })}
             </span>
-            <div className="flex gap-1">
+            <div className="flex gap-1.5">
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-8 w-8 rounded-lg border-[#E2E8F0] dark:border-[#2C3A33]"
                 disabled={page <= 1}
                 onClick={() => setPage(page - 1)}
               >
@@ -626,7 +660,7 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-8 w-8 rounded-lg border-[#E2E8F0] dark:border-[#2C3A33]"
                 disabled={page >= totalPages}
                 onClick={() => setPage(page + 1)}
               >
@@ -637,6 +671,7 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
         )}
       </div>
 
+      {/* Create/Edit Dialog */}
       <Dialog
         open={dialogOpen}
         onOpenChange={(open) => {
@@ -644,12 +679,12 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
           setDialogOpen(open);
         }}
       >
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg rounded-2xl border-[#E2E8F0] dark:border-[#2C3A33] shadow-xl">
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="text-lg font-bold text-[#0F172A] dark:text-[#E8EDE9]">
               {editingId ? t("requests.dialogEdit") : t("requests.dialogNew")}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-sm text-[#64748B] dark:text-gray-400">
               {editingId
                 ? t("requests.dialogEditDesc")
                 : t("requests.dialogNewDesc")}
@@ -657,16 +692,17 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
           </DialogHeader>
           <div className="grid grid-cols-2 gap-4 py-4">
             <div className="space-y-2 col-span-2">
-              <Label htmlFor="title">{t("requests.formTitle")}</Label>
+              <Label htmlFor="title" className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("requests.formTitle")}</Label>
               <Input
                 id="title"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder={t("requests.placeholderTitle")}
+                className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#0B6B4A] focus:ring-[#0B6B4A]/20"
               />
             </div>
             <div className="space-y-2 col-span-2">
-              <Label htmlFor="description">
+              <Label htmlFor="description" className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">
                 {t("requests.formDescription")}
               </Label>
               <Input
@@ -676,15 +712,16 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
                   setForm({ ...form, description: e.target.value })
                 }
                 placeholder={t("requests.placeholderDescription")}
+                className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#0B6B4A] focus:ring-[#0B6B4A]/20"
               />
             </div>
             <div className="space-y-2 col-span-2 sm:col-span-1">
-              <Label htmlFor="category">{t("requests.formCategory")}</Label>
+              <Label htmlFor="category" className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("requests.formCategory")}</Label>
               <Select
                 value={form.category}
                 onValueChange={(v) => setForm({ ...form, category: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -697,12 +734,12 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
               </Select>
             </div>
             <div className="space-y-2 col-span-2 sm:col-span-1">
-              <Label htmlFor="urgency">{t("requests.formUrgency")}</Label>
+              <Label htmlFor="urgency" className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("requests.formUrgency")}</Label>
               <Select
                 value={String(form.urgency)}
                 onValueChange={(v) => setForm({ ...form, urgency: Number(v) })}
               >
-                <SelectTrigger>
+                <SelectTrigger className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -715,12 +752,12 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
               </Select>
             </div>
             <div className="space-y-2 col-span-2 sm:col-span-1">
-              <Label htmlFor="status">{t("requests.formStatus")}</Label>
+              <Label htmlFor="status" className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("requests.formStatus")}</Label>
               <Select
                 value={form.status}
                 onValueChange={(v) => setForm({ ...form, status: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -743,7 +780,7 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
               </Select>
             </div>
             <div className="space-y-2 col-span-2 sm:col-span-1">
-              <Label htmlFor="citizenName">{t("requests.formRequester")}</Label>
+              <Label htmlFor="citizenName" className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("requests.formRequester")}</Label>
               <Input
                 id="citizenName"
                 value={form.citizenName}
@@ -751,34 +788,38 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
                   setForm({ ...form, citizenName: e.target.value })
                 }
                 placeholder={t("requests.placeholderRequester")}
+                className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#0B6B4A] focus:ring-[#0B6B4A]/20"
               />
             </div>
             <div className="space-y-2 col-span-2 sm:col-span-1">
-              <Label htmlFor="address">{t("requests.formAddress")}</Label>
+              <Label htmlFor="address" className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("requests.formAddress")}</Label>
               <Input
                 id="address"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
                 placeholder={t("requests.placeholderAddress")}
+                className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#0B6B4A] focus:ring-[#0B6B4A]/20"
               />
             </div>
             <div className="space-y-2 col-span-2 sm:col-span-1">
-              <Label htmlFor="district">{t("requests.formDistrict")}</Label>
+              <Label htmlFor="district" className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("requests.formDistrict")}</Label>
               <Input
                 id="district"
                 value={form.district}
                 onChange={(e) => setForm({ ...form, district: e.target.value })}
                 placeholder={t("requests.placeholderDistrict")}
+                className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#0B6B4A] focus:ring-[#0B6B4A]/20"
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <DialogClose asChild>
-              <Button variant="outline">{t("requests.cancel")}</Button>
+              <Button variant="outline" className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33]">{t("requests.cancel")}</Button>
             </DialogClose>
             <Button
               onClick={handleSave}
               disabled={!form.title || !form.citizenName}
+              className="rounded-xl bg-[#0B6B4A] hover:bg-[#0B6B4A]/90 text-white"
             >
               {editingId ? t("requests.update") : t("requests.create")}
             </Button>
@@ -786,22 +827,23 @@ export default function AdminRequests({ onAction }: { onAction?: () => void }) {
         </DialogContent>
       </Dialog>
 
+      {/* Delete Confirmation */}
       <Dialog
         open={!!deleteId}
         onOpenChange={(open) => {
           if (!open) setDeleteId(null);
         }}
       >
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="sm:max-w-sm rounded-2xl border-[#E2E8F0] dark:border-[#2C3A33] shadow-xl">
           <DialogHeader>
-            <DialogTitle>{t("requests.deleteTitle")}</DialogTitle>
-            <DialogDescription>{t("requests.deleteConfirm")}</DialogDescription>
+            <DialogTitle className="text-lg font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("requests.deleteTitle")}</DialogTitle>
+            <DialogDescription className="text-sm text-[#64748B] dark:text-gray-400">{t("requests.deleteConfirm")}</DialogDescription>
           </DialogHeader>
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <DialogClose asChild>
-              <Button variant="outline">{t("requests.cancel")}</Button>
+              <Button variant="outline" className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33]">{t("requests.cancel")}</Button>
             </DialogClose>
-            <Button variant="destructive" onClick={handleDelete}>
+            <Button variant="destructive" onClick={handleDelete} className="rounded-xl">
               {t("requests.delete")}
             </Button>
           </DialogFooter>

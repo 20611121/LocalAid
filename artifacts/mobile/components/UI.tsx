@@ -24,7 +24,12 @@ interface ButtonProps {
   title: string;
   onPress: () => void;
   variant?:
-    "primary" | "secondary" | "outline" | "ghost" | "destructive" | "accent";
+    | "primary"
+    | "secondary"
+    | "outline"
+    | "ghost"
+    | "destructive"
+    | "accent";
   size?: "sm" | "md" | "lg";
   loading?: boolean;
   disabled?: boolean;
@@ -99,11 +104,11 @@ export function Button({
   const getPadding = () => {
     switch (size) {
       case "sm":
-        return { paddingHorizontal: 12, paddingVertical: 7 };
+        return { paddingHorizontal: 14, paddingVertical: 8 };
       case "md":
-        return { paddingHorizontal: 20, paddingVertical: 12 };
+        return { paddingHorizontal: 22, paddingVertical: 13 };
       case "lg":
-        return { paddingHorizontal: 28, paddingVertical: 16 };
+        return { paddingHorizontal: 30, paddingVertical: 17 };
     }
   };
 
@@ -131,7 +136,7 @@ export function Button({
         animStyle,
         {
           backgroundColor: getBg(),
-          borderRadius: colors.radius,
+          borderRadius: 16,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",
@@ -141,15 +146,19 @@ export function Button({
           opacity: disabled ? 0.5 : 1,
           alignSelf: fullWidth ? "stretch" : "flex-start",
           shadowColor:
-            variant === "primary" || variant === "accent" ? "#000" : undefined,
+            variant === "primary" || variant === "accent"
+              ? colors.primary
+              : undefined,
           shadowOffset:
             variant === "primary" || variant === "accent"
               ? { width: 0, height: 4 }
               : undefined,
           shadowOpacity:
-            variant === "primary" || variant === "accent" ? 0.12 : 0,
-          shadowRadius: variant === "primary" || variant === "accent" ? 10 : 0,
-          elevation: variant === "primary" || variant === "accent" ? 3 : 0,
+            variant === "primary" || variant === "accent" ? 0.2 : 0,
+          shadowRadius:
+            variant === "primary" || variant === "accent" ? 12 : 0,
+          elevation:
+            variant === "primary" || variant === "accent" ? 4 : 0,
         },
         getPadding(),
         style,
@@ -166,6 +175,7 @@ export function Button({
               fontSize: getFontSize(),
               fontWeight: "600",
               fontFamily: "Inter_600SemiBold",
+              letterSpacing: 0.2,
             }}
           >
             {title}
@@ -204,12 +214,12 @@ export function Card({ children, style, onPress, padding = 16 }: CardProps) {
           animStyle,
           {
             backgroundColor: colors.card,
-            borderRadius: colors.radius,
+            borderRadius: 16,
             padding,
             shadowColor: "#000",
             shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.06,
-            shadowRadius: 8,
+            shadowOpacity: 0.04,
+            shadowRadius: 12,
             elevation: 3,
           },
           style,
@@ -225,15 +235,8 @@ export function Card({ children, style, onPress, padding = 16 }: CardProps) {
       style={[
         {
           backgroundColor: colors.card,
-          borderRadius: colors.radius,
+          borderRadius: 16,
           padding,
-          borderWidth: 1,
-          borderColor: colors.border,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.06,
-          shadowRadius: 8,
-          elevation: 3,
         },
         style,
       ]}
@@ -265,15 +268,15 @@ export function Badge({ label, variant = "default", size = "sm" }: BadgeProps) {
   const getBadgeColors = (): { bg: string; text: string } => {
     switch (variant) {
       case "success":
-        return { bg: colors.success + "20", text: colors.success };
+        return { bg: "#DCFCE7", text: colors.success };
       case "warning":
-        return { bg: colors.warning + "20", text: colors.warning };
+        return { bg: "#FEF3C7", text: colors.warning };
       case "error":
-        return { bg: colors.destructive + "20", text: colors.destructive };
+        return { bg: "#FEE2E2", text: colors.destructive };
       case "info":
-        return { bg: colors.info + "20", text: colors.info };
+        return { bg: "#D1FAE5", text: colors.info };
       case "accent":
-        return { bg: colors.accent + "20", text: colors.accent };
+        return { bg: "#D1FAE5", text: colors.accent };
       case "overlay":
         return {
           bg: colors.primaryForeground + "20",
@@ -288,8 +291,8 @@ export function Badge({ label, variant = "default", size = "sm" }: BadgeProps) {
 
   const { bg, text } = getBadgeColors();
   const fontSize = size === "sm" ? 11 : 13;
-  const px = size === "sm" ? 8 : 12;
-  const py = size === "sm" ? 3 : 5;
+  const px = size === "sm" ? 10 : 14;
+  const py = size === "sm" ? 4 : 6;
 
   return (
     <View
@@ -308,6 +311,7 @@ export function Badge({ label, variant = "default", size = "sm" }: BadgeProps) {
           fontSize,
           fontWeight: "600",
           fontFamily: "Inter_600SemiBold",
+          letterSpacing: 0.3,
         }}
       >
         {label}
@@ -335,37 +339,45 @@ export function Avatar({ name, size = 40, uri, role }: AvatarProps) {
     }
   };
 
+  const safeName = name || "?";
+  const initials = safeName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase() || "?";
+
   return (
     <View
       style={{
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: getRoleColor() + "25",
+        backgroundColor: getRoleColor(),
         alignItems: "center",
         justifyContent: "center",
-        borderWidth: 2,
-        borderColor: getRoleColor() + "40",
         overflow: "hidden",
       }}
     >
       {uri ? (
-        <Image source={{ uri }} style={{ width: size, height: size }} />
+        <Image
+          source={{ uri }}
+          style={{ width: size, height: size, borderRadius: size / 2 }}
+        />
       ) : (
         <Text
           style={{
-            color: getRoleColor(),
-            fontSize: size * 0.38,
-            fontWeight: "700",
-            fontFamily: "Inter_700Bold",
+            color: "#FFFFFF",
+            fontSize: Math.max(size * 0.38, 12),
+            fontWeight: "800",
+            fontFamily: "Inter_800ExtraBold",
+            letterSpacing: 0.5,
+            includeFontPadding: false,
+            textAlignVertical: "center",
           }}
         >
-          {name
-            .split(" ")
-            .slice(0, 2)
-            .map((w) => w[0])
-            .join("")
-            .toUpperCase()}
+          {initials}
         </Text>
       )}
     </View>
@@ -397,21 +409,26 @@ export function StatCard({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          marginBottom: 8,
+          marginBottom: 12,
         }}
       >
         <Text
           style={{
-            fontSize: 12,
+            fontSize: 13,
             color: colors.mutedForeground,
             fontFamily: "Inter_500Medium",
+            letterSpacing: 0.2,
           }}
         >
           {label}
         </Text>
         {icon && (
           <View
-            style={{ backgroundColor: c + "15", borderRadius: 8, padding: 6 }}
+            style={{
+              backgroundColor: c + "12",
+              borderRadius: 10,
+              padding: 8,
+            }}
           >
             {icon}
           </View>
@@ -419,10 +436,11 @@ export function StatCard({
       </View>
       <Text
         style={{
-          fontSize: 26,
+          fontSize: 30,
           fontWeight: "700",
           color: colors.foreground,
           fontFamily: "Inter_700Bold",
+          letterSpacing: -0.5,
         }}
       >
         {value}
@@ -430,9 +448,9 @@ export function StatCard({
       {subtitle && (
         <Text
           style={{
-            fontSize: 11,
+            fontSize: 12,
             color: colors.mutedForeground,
-            marginTop: 2,
+            marginTop: 4,
             fontFamily: "Inter_400Regular",
           }}
         >
@@ -463,44 +481,46 @@ export function EmptyState({
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        padding: 40,
-        gap: 12,
+        padding: 48,
+        gap: 16,
       }}
     >
       <View
         style={{
-          backgroundColor: colors.muted,
-          borderRadius: 50,
-          padding: 16,
-          marginBottom: 4,
+          backgroundColor: colors.primary + "10",
+          borderRadius: 28,
+          padding: 24,
+          marginBottom: 8,
         }}
       >
         {icon || (
           <Image
             source={require("../assets/images/icon.png")}
-            style={{ width: 32, height: 32, borderRadius: 16 }}
+            style={{ width: 40, height: 40, borderRadius: 20 }}
             resizeMode="contain"
           />
         )}
       </View>
       <Text
         style={{
-          fontSize: 18,
+          fontSize: 20,
           fontWeight: "700",
           color: colors.foreground,
           textAlign: "center",
           fontFamily: "Inter_700Bold",
+          letterSpacing: -0.3,
         }}
       >
         {title}
       </Text>
       <Text
         style={{
-          fontSize: 14,
+          fontSize: 15,
           color: colors.mutedForeground,
           textAlign: "center",
-          lineHeight: 20,
+          lineHeight: 22,
           fontFamily: "Inter_400Regular",
+          maxWidth: 280,
         }}
       >
         {description}
@@ -529,15 +549,16 @@ export function SectionHeader({ title, action }: SectionHeaderProps) {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        marginBottom: 12,
+        marginBottom: 14,
       }}
     >
       <Text
         style={{
-          fontSize: 17,
+          fontSize: 19,
           fontWeight: "700",
           color: colors.foreground,
           fontFamily: "Inter_700Bold",
+          letterSpacing: -0.3,
         }}
       >
         {title}
@@ -546,7 +567,7 @@ export function SectionHeader({ title, action }: SectionHeaderProps) {
         <Pressable onPress={action.onPress}>
           <Text
             style={{
-              fontSize: 13,
+              fontSize: 14,
               color: colors.primary,
               fontFamily: "Inter_600SemiBold",
             }}
@@ -583,20 +604,33 @@ export function LoadingScreen() {
         padding: 24,
       }}
     >
-      <Card
-        style={{ alignItems: "center", padding: 24, minWidth: 260, gap: 12 }}
+      <View
+        style={{
+          backgroundColor: colors.card,
+          borderRadius: 20,
+          alignItems: "center",
+          padding: 32,
+          minWidth: 280,
+          gap: 16,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.06,
+          shadowRadius: 16,
+          elevation: 4,
+        }}
       >
         <Image
           source={require("../assets/images/icon.png")}
-          style={{ width: 56, height: 56, borderRadius: 28 }}
+          style={{ width: 64, height: 64, borderRadius: 16 }}
           resizeMode="contain"
         />
         <Text
           style={{
-            fontSize: 20,
+            fontSize: 22,
             fontWeight: "700",
             color: colors.foreground,
             fontFamily: "Inter_700Bold",
+            letterSpacing: -0.3,
           }}
         >
           LocalAid
@@ -608,11 +642,12 @@ export function LoadingScreen() {
             color: colors.mutedForeground,
             textAlign: "center",
             fontFamily: "Inter_400Regular",
+            lineHeight: 18,
           }}
         >
           Bringing your requests, campaigns, and updates together.
         </Text>
-      </Card>
+      </View>
     </View>
   );
 }
@@ -674,8 +709,8 @@ export function TagChip({ label, selected = false, onPress }: TagChipProps) {
     <Pressable
       onPress={onPress}
       style={{
-        paddingHorizontal: 12,
-        paddingVertical: 6,
+        paddingHorizontal: 14,
+        paddingVertical: 7,
         borderRadius: 100,
         backgroundColor: selected ? colors.primary : colors.muted,
         borderWidth: 1,
@@ -687,6 +722,7 @@ export function TagChip({ label, selected = false, onPress }: TagChipProps) {
           fontSize: 13,
           color: selected ? colors.primaryForeground : colors.mutedForeground,
           fontFamily: "Inter_500Medium",
+          letterSpacing: 0.2,
         }}
       >
         {label}
@@ -699,7 +735,7 @@ export function UrgencyBar({ urgency }: { urgency: number }) {
   const colors = useColors();
   const getColor = () => {
     if (urgency >= 5) return colors.destructive;
-    if (urgency >= 4) return colors.accent;
+    if (urgency >= 4) return colors.warning;
     if (urgency >= 3) return colors.warning;
     if (urgency >= 2) return colors.info;
     return colors.success;
@@ -727,7 +763,14 @@ export function UrgencyBar({ urgency }: { urgency: number }) {
           />
         ))}
       </View>
-      <Text style={{ fontSize: 11, color: c, fontFamily: "Inter_600SemiBold" }}>
+      <Text
+        style={{
+          fontSize: 11,
+          color: c,
+          fontFamily: "Inter_600SemiBold",
+          letterSpacing: 0.2,
+        }}
+      >
         {getLabel()}
       </Text>
     </View>

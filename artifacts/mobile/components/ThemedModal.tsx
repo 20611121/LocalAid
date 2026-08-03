@@ -38,18 +38,27 @@ export default function ThemedModal({
   actions,
 }: ThemedModalProps) {
   const colors = useColors();
-  const scale = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(60)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (visible) {
-      Animated.spring(scale, {
-        toValue: 1,
-        friction: 6,
-        tension: 80,
-        useNativeDriver: true,
-      }).start();
+      Animated.parallel([
+        Animated.spring(translateY, {
+          toValue: 0,
+          friction: 8,
+          tension: 60,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
     } else {
-      scale.setValue(0);
+      translateY.setValue(60);
+      opacity.setValue(0);
     }
   }, [visible, type]);
 
@@ -58,7 +67,7 @@ export default function ThemedModal({
       case "success":
         return {
           icon: "check-circle" as const,
-          color: colors.success || "#10B981",
+          color: colors.success || "#22C55E",
         };
       case "error":
         return {
@@ -74,14 +83,12 @@ export default function ThemedModal({
       default:
         return {
           icon: "info" as const,
-          color: colors.info || "#3B82F6",
+          color: colors.info || "#0B6B4A",
         };
     }
   };
 
   const { icon, color } = getTypeDetails();
-  const startColor = color;
-  const endColor = color + "CC";
 
   return (
     <Modal
@@ -96,30 +103,29 @@ export default function ThemedModal({
             styles.modal,
             {
               backgroundColor: colors.card,
-              transform: [{ scale }],
-              overflow: "hidden",
-              padding: 0,
+              opacity,
+              transform: [{ translateY }],
             },
           ]}
         >
-          <LinearGradient
-            colors={[startColor, endColor]}
-            style={{ width: "100%", paddingVertical: 28, alignItems: "center" }}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
+          <View
+            style={{
+              width: "100%",
+              paddingVertical: 32,
+              alignItems: "center",
+            }}
           >
             <View
               style={[
                 styles.iconWrap,
                 {
-                  backgroundColor: colors.primaryForeground + "33",
-                  marginBottom: 0,
+                  backgroundColor: color + "15",
                 },
               ]}
             >
-              <Feather name={icon} size={36} color={colors.primaryForeground} />
+              <Feather name={icon} size={36} color={color} />
             </View>
-          </LinearGradient>
+          </View>
           <View style={{ width: "100%", padding: 24, alignItems: "center" }}>
             <Text style={[styles.title, { color: colors.foreground }]}>
               {title}
@@ -159,17 +165,22 @@ export default function ThemedModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: "rgba(0,0,0,0.4)",
     alignItems: "center",
     justifyContent: "center",
     padding: 32,
   },
   modal: {
     width: "100%",
-    maxWidth: 320,
+    maxWidth: 340,
     borderRadius: 20,
-    padding: 28,
+    padding: 0,
     alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    elevation: 8,
   },
   iconWrap: {
     width: 72,
@@ -177,7 +188,6 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 18,
   },
   title: {
     fontSize: 20,
@@ -185,6 +195,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     marginBottom: 8,
     textAlign: "center",
+    letterSpacing: -0.3,
   },
   message: {
     fontSize: 14,

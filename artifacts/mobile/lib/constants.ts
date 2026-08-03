@@ -27,14 +27,14 @@ export const BADGES_CONFIG: Record<
     label: "10 Tasks",
     labelKey: "tenTasks",
     icon: "award",
-    color: "#8B5CF6",
+    color: "#F58A2A",
     desc: "Completed 10 tasks",
   },
   fifty_hours: {
     label: "50 Hours",
     labelKey: "fiftyHours",
     icon: "clock",
-    color: "#06B6D4",
+    color: "#0B6B4A",
     desc: "50 volunteer hours contributed",
   },
   hundred_hours: {

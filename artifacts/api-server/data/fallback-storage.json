@@ -1,501 +1,5 @@
 {
   "users": {
-    "usr-1781841215922-fslu": {
-      "_id": "6a34bd3fb8e8bf90d99eeb01",
-      "id": "usr-1781841215922-fslu",
-      "name": "Sita Poudel",
-      "email": "sita@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "citizen",
-      "isVerified": true,
-      "locationDistrict": "Pokhara",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 0,
-      "totalHoursContributed": 0,
-      "rating": 0,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:35.986Z",
-      "updatedAt": "2026-07-09T09:28:42.658Z",
-      "__v": 0,
-      "locationLat": 28.2096,
-      "locationLng": 83.9856,
-      "phone": "9851122334",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "displayId": "CIT-0002",
-      "location": {
-        "lat": 28.2096,
-        "lng": 83.9856,
-        "address": "Pokhara",
-        "district": "Pokhara"
-      }
-    },
-    "usr-1781841216152-nse5": {
-      "_id": "6a34bd40b8e8bf90d99eeb05",
-      "id": "usr-1781841216152-nse5",
-      "name": "Ram Thapa",
-      "email": "ram@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "citizen",
-      "isVerified": true,
-      "locationDistrict": "Lalitpur",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 0,
-      "totalHoursContributed": 0,
-      "rating": 0,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:36.217Z",
-      "updatedAt": "2026-07-09T09:28:42.719Z",
-      "__v": 0,
-      "locationLat": 27.6588,
-      "locationLng": 85.3247,
-      "phone": "9865566778",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "displayId": "CIT-0003",
-      "location": {
-        "lat": 27.6588,
-        "lng": 85.3247,
-        "address": "Lalitpur",
-        "district": "Lalitpur"
-      }
-    },
-    "usr-1781841216303-frfn": {
-      "_id": "6a34bd40b8e8bf90d99eeb08",
-      "id": "usr-1781841216303-frfn",
-      "name": "Gita Gurung",
-      "email": "gita@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "citizen",
-      "isVerified": true,
-      "locationDistrict": "Bharatpur",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 0,
-      "totalHoursContributed": 0,
-      "rating": 0,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:36.369Z",
-      "updatedAt": "2026-07-09T09:28:42.779Z",
-      "__v": 0,
-      "locationLat": 27.6833,
-      "locationLng": 84.4333,
-      "phone": "9845566778",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "displayId": "CIT-0004",
-      "location": {
-        "lat": 27.6833,
-        "lng": 84.4333,
-        "address": "Bharatpur",
-        "district": "Bharatpur"
-      }
-    },
-    "usr-1781841216453-gqhj": {
-      "_id": "6a34bd40b8e8bf90d99eeb0b",
-      "id": "usr-1781841216453-gqhj",
-      "name": "Krishna Adhikari",
-      "email": "krishna@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "citizen",
-      "isVerified": true,
-      "locationDistrict": "Birgunj",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 0,
-      "totalHoursContributed": 0,
-      "rating": 0,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:36.520Z",
-      "updatedAt": "2026-07-09T09:28:42.839Z",
-      "__v": 0,
-      "locationLat": 27.0167,
-      "locationLng": 84.8667,
-      "phone": "9859988776",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "displayId": "CIT-0005",
-      "location": {
-        "lat": 27.0167,
-        "lng": 84.8667,
-        "address": "Birgunj",
-        "district": "Birgunj"
-      }
-    },
-    "usr-1781841216601-dr6h": {
-      "_id": "6a34bd40b8e8bf90d99eeb0e",
-      "id": "usr-1781841216601-dr6h",
-      "name": "Bimala Shahi",
-      "email": "bimala@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "citizen",
-      "isVerified": true,
-      "locationDistrict": "Kathmandu",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 0,
-      "totalHoursContributed": 0,
-      "rating": 0,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:36.665Z",
-      "updatedAt": "2026-07-09T09:28:42.899Z",
-      "__v": 0,
-      "locationLat": 27.7172,
-      "locationLng": 85.324,
-      "phone": "9861122334",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "displayId": "CIT-0006",
-      "location": {
-        "lat": 27.7172,
-        "lng": 85.324,
-        "address": "Kathmandu",
-        "district": "Kathmandu"
-      }
-    },
-    "usr-1781841216852-nxcx": {
-      "_id": "6a34bd40b8e8bf90d99eeb11",
-      "id": "usr-1781841216852-nxcx",
-      "name": "Bishnu Rai",
-      "email": "bishnu.volunteer@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "volunteer",
-      "isVerified": true,
-      "locationDistrict": "Kathmandu",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [
-        "Medical",
-        "Education"
-      ],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 0,
-      "totalHoursContributed": 78,
-      "rating": 4.628494523629307,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:36.916Z",
-      "updatedAt": "2026-07-09T09:28:42.959Z",
-      "__v": 0,
-      "locationLat": 27.7172,
-      "locationLng": 85.324,
-      "phone": "9841238901",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "avatar": "http://10.1.1.170:4000/uploads/avatar-1781852575768.jpeg",
-      "displayId": "VOL-0001",
-      "location": {
-        "lat": 27.7172,
-        "lng": 85.324,
-        "address": "Kathmandu",
-        "district": "Kathmandu"
-      }
-    },
-    "usr-1781841217020-8d8w": {
-      "_id": "6a34bd41b8e8bf90d99eeb14",
-      "id": "usr-1781841217020-8d8w",
-      "name": "Pooja Karki",
-      "email": "pooja.volunteer@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "volunteer",
-      "isVerified": true,
-      "locationDistrict": "Pokhara",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [
-        "Food",
-        "Social Services"
-      ],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 17,
-      "totalHoursContributed": 23,
-      "rating": 3.5202285409580565,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:37.087Z",
-      "updatedAt": "2026-07-09T09:28:43.020Z",
-      "__v": 0,
-      "locationLat": 28.2096,
-      "locationLng": 83.9856,
-      "phone": "9851122901",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "displayId": "VOL-0002",
-      "location": {
-        "lat": 28.2096,
-        "lng": 83.9856,
-        "address": "Pokhara",
-        "district": "Pokhara"
-      }
-    },
-    "usr-1781841217169-qc5u": {
-      "_id": "6a34bd41b8e8bf90d99eeb17",
-      "id": "usr-1781841217169-qc5u",
-      "name": "Sagar Tamang",
-      "email": "sagar.volunteer@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "volunteer",
-      "isVerified": true,
-      "locationDistrict": "Lalitpur",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [
-        "Construction",
-        "Logistics"
-      ],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 3,
-      "totalHoursContributed": 27,
-      "rating": 4.911168934175349,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:37.233Z",
-      "updatedAt": "2026-07-09T09:28:43.079Z",
-      "__v": 0,
-      "locationLat": 27.6588,
-      "locationLng": 85.3247,
-      "phone": "9865566101",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "displayId": "VOL-0003",
-      "location": {
-        "lat": 27.6588,
-        "lng": 85.3247,
-        "address": "Lalitpur",
-        "district": "Lalitpur"
-      }
-    },
-    "usr-1781841217309-pa1f": {
-      "_id": "6a34bd41b8e8bf90d99eeb1a",
-      "id": "usr-1781841217309-pa1f",
-      "name": "Anju Neupane",
-      "email": "anju.volunteer@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "volunteer",
-      "isVerified": true,
-      "locationDistrict": "Bharatpur",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [
-        "Medical",
-        "Social Services"
-      ],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 13,
-      "totalHoursContributed": 42,
-      "rating": 3.4931380723895122,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:37.373Z",
-      "updatedAt": "2026-07-09T09:28:43.140Z",
-      "__v": 0,
-      "locationLat": 27.6833,
-      "locationLng": 84.4333,
-      "phone": "9845566102",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "displayId": "VOL-0004",
-      "location": {
-        "lat": 27.6833,
-        "lng": 84.4333,
-        "address": "Bharatpur",
-        "district": "Bharatpur"
-      }
-    },
-    "usr-1781841217456-3ip3": {
-      "_id": "6a34bd41b8e8bf90d99eeb1d",
-      "id": "usr-1781841217456-3ip3",
-      "name": "Deepak Acharya",
-      "email": "deepak.volunteer@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "volunteer",
-      "isVerified": true,
-      "locationDistrict": "Birgunj",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [
-        "Education",
-        "Food"
-      ],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 12,
-      "totalHoursContributed": 38,
-      "rating": 4.649900455533006,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:37.520Z",
-      "updatedAt": "2026-07-09T09:28:43.201Z",
-      "__v": 0,
-      "locationLat": 27.0167,
-      "locationLng": 84.8667,
-      "phone": "9859988101",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "displayId": "VOL-0005",
-      "location": {
-        "lat": 27.0167,
-        "lng": 84.8667,
-        "address": "Birgunj",
-        "district": "Birgunj"
-      }
-    },
     "usr-1781841217596-hb1p": {
       "_id": "6a34bd41b8e8bf90d99eeb20",
       "id": "usr-1781841217596-hb1p",
@@ -523,7 +27,7 @@
       "rating": 3.077395031354112,
       "badges": [],
       "createdAt": "2026-06-19T03:53:37.661Z",
-      "updatedAt": "2026-07-09T09:28:43.260Z",
+      "updatedAt": "2026-07-23T02:37:22.432Z",
       "__v": 0,
       "locationLat": 27.7172,
       "locationLng": 85.324,
@@ -545,57 +49,6 @@
         "lng": 85.324,
         "address": "Kathmandu",
         "district": "Kathmandu"
-      }
-    },
-    "usr-1781841217744-773w": {
-      "_id": "6a34bd41b8e8bf90d99eeb23",
-      "id": "usr-1781841217744-773w",
-      "name": "Rajesh Subedi",
-      "email": "rajesh.volunteer@example.com",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "volunteer",
-      "isVerified": true,
-      "locationDistrict": "Pokhara",
-      "notificationStatusUpdates": true,
-      "notificationNewAssignments": false,
-      "notificationCampaigns": true,
-      "notificationDigest": false,
-      "privacyShowActivity": true,
-      "privacyDataSharing": false,
-      "privacyLocationVisible": true,
-      "skills": [
-        "Logistics",
-        "Construction"
-      ],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 1,
-      "totalHoursContributed": 90,
-      "rating": 3.2536754161219856,
-      "badges": [],
-      "createdAt": "2026-06-19T03:53:37.808Z",
-      "updatedAt": "2026-07-09T09:28:43.321Z",
-      "__v": 0,
-      "locationLat": 28.2096,
-      "locationLng": 83.9856,
-      "phone": "9841231101",
-      "notificationPrefs": {
-        "campaigns": true,
-        "digest": false,
-        "newAssignments": false,
-        "statusUpdates": true
-      },
-      "privacy": {
-        "dataSharing": false,
-        "locationVisible": true,
-        "showActivity": true
-      },
-      "displayId": "VOL-0007",
-      "location": {
-        "lat": 28.2096,
-        "lng": 83.9856,
-        "address": "Pokhara",
-        "district": "Pokhara"
       }
     },
     "usr-1781841217883-0y3l": {
@@ -648,44 +101,6 @@
         "address": "Lalitpur",
         "district": "Lalitpur"
       }
-    },
-    "usr-1782112634070-d888": {
-      "_id": "6a38e17ad0d1554b192019d9",
-      "id": "usr-1782112634070-d888",
-      "displayId": "CIT-0007",
-      "name": "John Citizen",
-      "email": "citizen@localaid.np",
-      "passwordHash": "$2b$10$NTaBi9QB3I1GDAPtkyY9X.BdUrxAiAAq9ATgzPV1G24MPdeDAJFQu",
-      "role": "citizen",
-      "phone": "9841234560",
-      "isVerified": true,
-      "location": {
-        "lat": 27.7172,
-        "lng": 85.324,
-        "address": "Kathmandu",
-        "district": "Kathmandu"
-      },
-      "notificationPrefs": {
-        "statusUpdates": true,
-        "newAssignments": false,
-        "campaigns": true,
-        "digest": false
-      },
-      "privacy": {
-        "showActivity": true,
-        "dataSharing": false,
-        "locationVisible": true
-      },
-      "skills": [],
-      "serviceRadiusKm": 5,
-      "isVerifiedByNgo": false,
-      "completedTaskCount": 0,
-      "totalHoursContributed": 0,
-      "rating": 0,
-      "badges": [],
-      "createdAt": "2026-06-22T07:17:14.172Z",
-      "updatedAt": "2026-07-09T09:28:43.439Z",
-      "__v": 0
     },
     "usr-1782112634783-gdjv": {
       "_id": "6a38e17ad0d1554b192019ea",
@@ -814,11 +229,11 @@
         "locationVisible": true
       },
       "skills": [],
-      "completedTaskCount": 2,
+      "completedTaskCount": 3,
       "totalHoursContributed": 0,
       "rating": 0,
       "createdAt": "2026-06-30T12:15:09.194Z",
-      "updatedAt": "2026-07-17T02:38:18.339Z",
+      "updatedAt": "2026-07-23T02:17:29.881Z",
       "__v": 0
     },
     "usr-1782821709419-62kc": {
@@ -2893,6 +2308,85 @@
       "createdAt": "2026-07-17T02:38:30.303Z",
       "updatedAt": "2026-07-17T02:38:30.303Z",
       "__v": 0
+    },
+    "req-1784772293240_4mm6h9jeg": {
+      "_id": "6a6176c618c4e2e00f3bd2b0",
+      "id": "req-1784772293240_4mm6h9jeg",
+      "citizenId": "usr-1782821709419-62kc",
+      "citizenName": "UpdatedProfile",
+      "title": ",,,,,,,,",
+      "description": "You",
+      "category": "emergency",
+      "urgency": 5,
+      "status": "submitted",
+      "location": {
+        "address": "27.7183, 85.3246",
+        "district": "Kathmandu",
+        "lat": 27.718250798708024,
+        "lng": 85.3246458247304
+      },
+      "photos": [],
+      "allowReassign": true,
+      "timeline": [
+        {
+          "status": "submitted",
+          "timestamp": "2026-07-23T02:04:54.898Z",
+          "note": "Request submitted",
+          "_id": "6a6179d518c4e2e00f3bd9a7"
+        },
+        {
+          "status": "accepted",
+          "timestamp": "2026-07-23T02:17:26.927Z",
+          "note": "Status changed to accepted",
+          "_id": "6a6179d518c4e2e00f3bd9a8"
+        },
+        {
+          "status": "in_progress",
+          "timestamp": "2026-07-23T02:17:29.308Z",
+          "note": "Status changed to in_progress",
+          "_id": "6a6179d518c4e2e00f3bd9a9"
+        },
+        {
+          "status": "completed",
+          "timestamp": "2026-07-23T02:17:29.382Z",
+          "note": "Task completed by volunteer",
+          "_id": "6a6179d518c4e2e00f3bd9aa"
+        },
+        {
+          "status": "completed",
+          "timestamp": "2026-07-23T02:17:31.175Z",
+          "note": "Task finished by volunteer",
+          "_id": "6a6179d518c4e2e00f3bd9ab"
+        },
+        {
+          "status": "completed",
+          "timestamp": "2026-07-23T02:17:32.754Z",
+          "note": "Task finished by volunteer",
+          "_id": "6a6179d518c4e2e00f3bd9ac"
+        },
+        {
+          "status": "completed",
+          "timestamp": "2026-07-23T02:17:34.513Z",
+          "note": "Task finished by volunteer",
+          "_id": "6a6179d518c4e2e00f3bd9ad"
+        },
+        {
+          "status": "completed",
+          "timestamp": "2026-07-23T02:17:56.231Z",
+          "note": "Task finished by volunteer",
+          "_id": "6a6179d518c4e2e00f3bd9ae"
+        },
+        {
+          "status": "submitted",
+          "timestamp": "2026-07-23T02:29:16.305Z",
+          "note": "Status changed to submitted",
+          "_id": "6a617e6218c4e2e00f3bdadf"
+        }
+      ],
+      "createdAt": "2026-07-23T02:04:54.898Z",
+      "updatedAt": "2026-07-23T02:37:22.351Z",
+      "__v": 0,
+      "assignedVolunteerId": ""
     }
   },
   "campaigns": {
@@ -3527,9 +3021,9 @@
       "type": "new_task",
       "title": "New Task Available",
       "message": "A new task \"Lifecycle Test\" has been submitted and is available for acceptance.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-14T09:20:01.264Z",
-      "updatedAt": "2026-07-14T09:20:01.264Z",
+      "updatedAt": "2026-07-23T02:20:19.039Z",
       "__v": 0
     },
     "notif-1784020801325-9jrx": {
@@ -3755,9 +3249,9 @@
       "type": "new_task",
       "title": "New Task Available",
       "message": "A new task \"Race Condition Test\" has been submitted and is available for acceptance.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-14T09:20:03.665Z",
-      "updatedAt": "2026-07-14T09:20:03.665Z",
+      "updatedAt": "2026-07-23T02:20:19.039Z",
       "__v": 0
     },
     "notif-1784020803726-oql6": {
@@ -3983,9 +3477,9 @@
       "type": "new_task",
       "title": "New Task Available",
       "message": "A new task \"UI Test Request\" has been submitted and is available for acceptance.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:14:11.595Z",
-      "updatedAt": "2026-07-17T02:14:11.595Z",
+      "updatedAt": "2026-07-23T02:20:19.039Z",
       "__v": 0
     },
     "notif-1784254451655-8tr0": {
@@ -4043,9 +3537,9 @@
       "type": "new_task",
       "title": "Task Created",
       "message": "Your task \"UI Test Aid\" has been submitted successfully.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:13.758Z",
-      "updatedAt": "2026-07-17T02:38:13.758Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255893884-fccp": {
@@ -4163,9 +3657,9 @@
       "type": "new_task",
       "title": "New Task Available",
       "message": "A new task \"UI Test Aid\" has been submitted and is available for acceptance.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:14.466Z",
-      "updatedAt": "2026-07-17T02:38:14.466Z",
+      "updatedAt": "2026-07-23T02:20:19.039Z",
       "__v": 0
     },
     "notif-1784255894528-1g3r": {
@@ -4223,9 +3717,9 @@
       "type": "status_update",
       "title": "Task Cancelled",
       "message": "Your task \"UI Test Aid\" has been cancelled.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:15.468Z",
-      "updatedAt": "2026-07-17T02:38:15.468Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255895825-et1a": {
@@ -4235,9 +3729,9 @@
       "type": "new_task",
       "title": "Task Created",
       "message": "Your task \"Vol Accept Test\" has been submitted successfully.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:15.825Z",
-      "updatedAt": "2026-07-17T02:38:15.825Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255896007-6zve": {
@@ -4355,9 +3849,9 @@
       "type": "new_task",
       "title": "New Task Available",
       "message": "A new task \"Vol Accept Test\" has been submitted and is available for acceptance.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:16.921Z",
-      "updatedAt": "2026-07-17T02:38:16.921Z",
+      "updatedAt": "2026-07-23T02:20:19.039Z",
       "__v": 0
     },
     "notif-1784255897000-deb0": {
@@ -4415,9 +3909,9 @@
       "type": "volunteer_matched",
       "title": "Volunteer Matched",
       "message": "A volunteer has accepted your task \"Vol Accept Test\".",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:17.392Z",
-      "updatedAt": "2026-07-17T02:38:17.392Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255897954-kkr0": {
@@ -4427,9 +3921,9 @@
       "type": "request_completed",
       "title": "Task Completed",
       "message": "Your task \"Vol Accept Test\" has been completed.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:17.954Z",
-      "updatedAt": "2026-07-17T02:38:17.954Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255898415-brbj": {
@@ -4439,9 +3933,9 @@
       "type": "status_update",
       "title": "Task Finished",
       "message": "Your task \"Vol Accept Test\" is now finished.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:18.415Z",
-      "updatedAt": "2026-07-17T02:38:18.415Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255898499-4pn8": {
@@ -4451,9 +3945,9 @@
       "type": "status_update",
       "title": "Task Finished",
       "message": "Task \"Vol Accept Test\" has been marked as finished.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:18.499Z",
-      "updatedAt": "2026-07-17T02:38:18.499Z",
+      "updatedAt": "2026-07-23T02:20:19.039Z",
       "__v": 0
     },
     "notif-1784255898881-toap": {
@@ -4463,9 +3957,9 @@
       "type": "new_task",
       "title": "Task Created",
       "message": "Your task \"Race Test\" has been submitted successfully.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:18.881Z",
-      "updatedAt": "2026-07-17T02:38:18.881Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255899022-ziju": {
@@ -4583,9 +4077,9 @@
       "type": "new_task",
       "title": "New Task Available",
       "message": "A new task \"Race Test\" has been submitted and is available for acceptance.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:19.971Z",
-      "updatedAt": "2026-07-17T02:38:19.971Z",
+      "updatedAt": "2026-07-23T02:20:19.039Z",
       "__v": 0
     },
     "notif-1784255900041-zp3j": {
@@ -4667,9 +4161,9 @@
       "type": "new_task",
       "title": "Task Created",
       "message": "Your task \"AutoRoute Test\" has been submitted successfully.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:27.341Z",
-      "updatedAt": "2026-07-17T02:38:27.341Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255907513-g3zq": {
@@ -4787,9 +4281,9 @@
       "type": "new_task",
       "title": "New Task Available",
       "message": "A new task \"AutoRoute Test\" has been submitted and is available for acceptance.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:28.086Z",
-      "updatedAt": "2026-07-17T02:38:28.086Z",
+      "updatedAt": "2026-07-23T02:20:19.039Z",
       "__v": 0
     },
     "notif-1784255908149-8qvz": {
@@ -4859,9 +4353,9 @@
       "type": "new_assignment",
       "title": "Task Assigned",
       "message": "You have been assigned to task \"AutoRoute Test\".",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:29.125Z",
-      "updatedAt": "2026-07-17T02:38:29.125Z",
+      "updatedAt": "2026-07-23T02:20:19.039Z",
       "__v": 0
     },
     "notif-1784255909186-kpjr": {
@@ -4871,9 +4365,9 @@
       "type": "volunteer_matched",
       "title": "Volunteer Assigned",
       "message": "A volunteer has been assigned to your task \"AutoRoute Test\".",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:29.186Z",
-      "updatedAt": "2026-07-17T02:38:29.186Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255909523-q1ky": {
@@ -4883,9 +4377,9 @@
       "type": "new_assignment",
       "title": "Campaign Assigned",
       "message": "You have been assigned to campaign \"UI Test Campaign\".",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:29.523Z",
-      "updatedAt": "2026-07-17T02:38:29.523Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255910364-3vib": {
@@ -4895,9 +4389,9 @@
       "type": "new_task",
       "title": "Task Created",
       "message": "Your task \"नेपाली शीर्षक\" has been submitted successfully.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:30.364Z",
-      "updatedAt": "2026-07-17T02:38:30.364Z",
+      "updatedAt": "2026-07-22T14:52:12.680Z",
       "__v": 0
     },
     "notif-1784255910531-mgwn": {
@@ -5015,9 +4509,9 @@
       "type": "new_task",
       "title": "New Task Available",
       "message": "A new task \"नेपाली शीर्षक\" has been submitted and is available for acceptance.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-07-17T02:38:31.076Z",
-      "updatedAt": "2026-07-17T02:38:31.076Z",
+      "updatedAt": "2026-07-23T02:20:19.039Z",
       "__v": 0
     },
     "notif-1784255911136-4axf": {
@@ -5079,18 +4573,169 @@
       "createdAt": "2026-07-17T02:38:31.392Z",
       "updatedAt": "2026-07-17T02:38:31.392Z",
       "__v": 0
+    },
+    "notif-1784772295071-d0zq": {
+      "_id": "6a6176c718c4e2e00f3bd2b2",
+      "id": "notif-1784772295071-d0zq",
+      "userId": "usr-1782821709419-62kc",
+      "type": "new_task",
+      "title": "Task Created",
+      "message": "Your task \",,,,,,,,\" has been submitted successfully.",
+      "read": true,
+      "data": {
+        "taskId": "req-1784772293240_4mm6h9jeg"
+      },
+      "createdAt": "2026-07-23T02:04:55.071Z",
+      "updatedAt": "2026-07-23T02:05:12.269Z",
+      "__v": 0
+    },
+    "notif-1784772295525-ayof": {
+      "_id": "6a6176c718c4e2e00f3bd2b3",
+      "id": "notif-1784772295525-ayof",
+      "userId": "usr-1782821709053-bnhl",
+      "type": "new_task",
+      "title": "New Task Available",
+      "message": "A new task \",,,,,,,,\" has been submitted and is available for acceptance.",
+      "read": true,
+      "data": {
+        "taskId": "req-1784772293240_4mm6h9jeg"
+      },
+      "createdAt": "2026-07-23T02:04:55.525Z",
+      "updatedAt": "2026-07-23T02:18:25.861Z",
+      "__v": 0
+    },
+    "notif-1784772295703-0o9d": {
+      "_id": "6a6176c718c4e2e00f3bd2b4",
+      "id": "notif-1784772295703-0o9d",
+      "userId": "usr-1783843619325-ood5zx",
+      "type": "new_task",
+      "title": "New Task Available",
+      "message": "A new task \",,,,,,,,\" has been submitted and is available for acceptance.",
+      "read": false,
+      "data": {
+        "taskId": "req-1784772293240_4mm6h9jeg"
+      },
+      "createdAt": "2026-07-23T02:04:55.703Z",
+      "updatedAt": "2026-07-23T02:04:55.703Z",
+      "__v": 0
+    },
+    "notif-1784772295880-7v0d": {
+      "_id": "6a6176c718c4e2e00f3bd2b5",
+      "id": "notif-1784772295880-7v0d",
+      "userId": "usr-1783843619604-wm0nj0",
+      "type": "new_task",
+      "title": "New Task Available",
+      "message": "A new task \",,,,,,,,\" has been submitted and is available for acceptance.",
+      "read": false,
+      "data": {
+        "taskId": "req-1784772293240_4mm6h9jeg"
+      },
+      "createdAt": "2026-07-23T02:04:55.880Z",
+      "updatedAt": "2026-07-23T02:04:55.880Z",
+      "__v": 0
+    },
+    "notif-1784772296062-11cx": {
+      "_id": "6a6176c818c4e2e00f3bd2b6",
+      "id": "notif-1784772296062-11cx",
+      "userId": "usr-1783843689171-fi96xa",
+      "type": "new_task",
+      "title": "New Task Available",
+      "message": "A new task \",,,,,,,,\" has been submitted and is available for acceptance.",
+      "read": false,
+      "data": {
+        "taskId": "req-1784772293240_4mm6h9jeg"
+      },
+      "createdAt": "2026-07-23T02:04:56.062Z",
+      "updatedAt": "2026-07-23T02:04:56.062Z",
+      "__v": 0
+    },
+    "notif-1784772296250-pzs1": {
+      "_id": "6a6176c818c4e2e00f3bd2b7",
+      "id": "notif-1784772296250-pzs1",
+      "userId": "usr-1783843689495-qh0837",
+      "type": "new_task",
+      "title": "New Task Available",
+      "message": "A new task \",,,,,,,,\" has been submitted and is available for acceptance.",
+      "read": false,
+      "data": {
+        "taskId": "req-1784772293240_4mm6h9jeg"
+      },
+      "createdAt": "2026-07-23T02:04:56.250Z",
+      "updatedAt": "2026-07-23T02:04:56.250Z",
+      "__v": 0
+    },
+    "notif-1784772296434-wwfx": {
+      "_id": "6a6176c818c4e2e00f3bd2b8",
+      "id": "notif-1784772296434-wwfx",
+      "userId": "usr-1784255900537-lltvhb",
+      "type": "new_task",
+      "title": "New Task Available",
+      "message": "A new task \",,,,,,,,\" has been submitted and is available for acceptance.",
+      "read": false,
+      "data": {
+        "taskId": "req-1784772293240_4mm6h9jeg"
+      },
+      "createdAt": "2026-07-23T02:04:56.434Z",
+      "updatedAt": "2026-07-23T02:04:56.434Z",
+      "__v": 0
+    },
+    "notif-1784773046991-i0ra": {
+      "_id": "6a6179b618c4e2e00f3bd47b",
+      "id": "notif-1784773046991-i0ra",
+      "userId": "usr-1782821709419-62kc",
+      "type": "volunteer_matched",
+      "title": "Volunteer Matched",
+      "message": "A volunteer has accepted your task \",,,,,,,,\".",
+      "read": true,
+      "data": {
+        "taskId": "req-1784772293240_4mm6h9jeg"
+      },
+      "createdAt": "2026-07-23T02:17:26.991Z",
+      "updatedAt": "2026-07-23T02:37:22.281Z",
+      "__v": 0
+    },
+    "notif-1784773050020-00y8": {
+      "_id": "6a6179ba18c4e2e00f3bd573",
+      "id": "notif-1784773050020-00y8",
+      "userId": "usr-1782821709419-62kc",
+      "type": "request_completed",
+      "title": "Task Completed",
+      "message": "Your task \",,,,,,,,\" has been completed.",
+      "read": true,
+      "data": {
+        "taskId": "req-1784772293240_4mm6h9jeg"
+      },
+      "createdAt": "2026-07-23T02:17:30.020Z",
+      "updatedAt": "2026-07-23T02:37:22.196Z",
+      "__v": 0
     }
   },
-  "volunteers": {},
+  "chatMessages": {
+    "msg-1784773070698-7wx1m7": {
+      "_id": "6a6179ce18c4e2e00f3bd998",
+      "id": "msg-1784773070698-7wx1m7",
+      "taskId": "req-1784772293240_4mm6h9jeg",
+      "senderId": "usr-1782821709053-bnhl",
+      "senderName": "Volunteer User",
+      "senderRole": "volunteer",
+      "content": "Hyy",
+      "timestamp": "2026-07-23T02:17:50.698Z",
+      "read": false,
+      "createdAt": "2026-07-23T02:17:50.698Z",
+      "updatedAt": "2026-07-23T02:17:50.698Z",
+      "__v": 0
+    }
+  },
+  "pushTokens": {},
   "queue": [],
   "meta": {
-    "lastSync": 1784286495277,
-    "lastSuccessfulSync": 1784286495277,
+    "lastSync": 1785372487763,
+    "lastSuccessfulSync": 1785372487763,
     "syncState": "idle",
     "pendingOperations": 0,
     "failedOperations": 0,
     "databaseStatus": "connected",
     "offlineStatus": false,
-    "lastCheckedAt": 1784295860797
+    "lastCheckedAt": 1785376338850
   }
 }

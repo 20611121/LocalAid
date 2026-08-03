@@ -1,3 +1,5 @@
+import { useTranslation } from "@/lib/i18n/context";
+
 interface BrandLogoProps {
   className?: string;
   containerClassName?: string;
@@ -13,34 +15,38 @@ export function BrandLogo({
   inverted = false,
   showText = true,
 }: BrandLogoProps) {
+  const { t } = useTranslation();
   const sizes = {
-    sm: { icon: "h-8 w-8", text: "text-base", gap: "gap-2" },
-    md: { icon: "h-10 w-10", text: "text-xl", gap: "gap-2.5" },
-    lg: { icon: "h-14 w-14", text: "text-3xl", gap: "gap-3" },
-    xl: { icon: "h-20 w-20", text: "text-4xl", gap: "gap-3" },
+    sm: { icon: 32, text: "text-base", gap: "gap-2.5" },
+    md: { icon: 40, text: "text-xl", gap: "gap-3" },
+    lg: { icon: 56, text: "text-3xl", gap: "gap-3.5" },
+    xl: { icon: 80, text: "text-4xl", gap: "gap-4" },
   };
 
   const s = sizes[size];
-  const textColor = inverted ? "text-white" : "text-foreground";
-  const subtextColor = inverted ? "text-white/70" : "text-muted-foreground";
+  const textColor = inverted ? "text-white" : "text-[#0F172A] dark:text-[#E8EDE9]";
+  const subtextColor = inverted ? "text-white/60" : "text-[#64748B] dark:text-gray-400";
 
   return (
     <div className={`flex items-center ${s.gap} ${containerClassName}`}>
       <img
         src="/icon.png"
-        alt="LocalAid Logo"
-        className={`${s.icon} rounded-full object-cover shrink-0 ${className}`}
+        alt={t("brandLogo.alt")}
+        className={`shrink-0 rounded-xl ${className}`}
+        style={{ width: s.icon, height: s.icon, objectFit: "contain" }}
       />
       {showText && (
         <div className="flex flex-col">
-          <span className={`font-bold tracking-tight ${s.text} ${textColor} leading-tight`}>
-            LocalAid
+          <span
+            className={`font-extrabold tracking-tight ${s.text} ${textColor} leading-none`}
+          >
+            {t("brandLogo.alt")}
           </span>
-          {size === "lg" || size === "xl" ? (
-            <span className={`text-xs ${subtextColor} leading-tight`}>
-              Community-Centric Social Support
+          {(size === "lg" || size === "xl") && (
+            <span className={`text-[11px] font-medium ${subtextColor} leading-tight mt-0.5`}>
+              {t("brandLogo.subtitle")}
             </span>
-          ) : null}
+          )}
         </div>
       )}
     </div>
@@ -48,12 +54,15 @@ export function BrandLogo({
 }
 
 export function LogoIcon({ className = "", size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
-  const iconSizes = { sm: "h-6 w-6", md: "h-8 w-8", lg: "h-10 w-10" };
+  const { t } = useTranslation();
+  const iconSizes = { sm: 24, md: 32, lg: 40 };
+  const s = iconSizes[size];
   return (
     <img
       src="/icon.png"
-      alt="LocalAid"
-      className={`${iconSizes[size]} rounded-full object-cover ${className}`}
+      alt={t("brandLogo.alt")}
+      className={`shrink-0 rounded-lg ${className}`}
+      style={{ width: s, height: s, objectFit: "contain" }}
     />
   );
 }

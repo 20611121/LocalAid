@@ -15,16 +15,16 @@ export default function DashboardHeaderControls() {
   const colors = useColors();
 
   const buttonStyle = {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: 12,
-    backgroundColor: colors.primaryForeground + "33",
+    backgroundColor: colors.muted,
     alignItems: "center" as const,
     justifyContent: "center" as const,
   };
 
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t("toggleTheme")}
@@ -34,7 +34,7 @@ export default function DashboardHeaderControls() {
         <Feather
           name={isDark ? "sun" : "moon"}
           size={18}
-          color={colors.primaryForeground}
+          color={colors.foreground}
         />
       </Pressable>
       <Pressable
@@ -45,7 +45,7 @@ export default function DashboardHeaderControls() {
       >
         <Text
           style={{
-            color: colors.primaryForeground,
+            color: colors.foreground,
             fontSize: 12,
             fontWeight: "700",
             fontFamily: "Inter_700Bold",

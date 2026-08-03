@@ -50,6 +50,21 @@ export default function TaskCard({
         "Nearby")
       : "Nearby";
 
+  const getStatusColor = () => {
+    switch (task.status) {
+      case "completed":
+        return colors.success;
+      case "in_progress":
+        return colors.warning;
+      case "accepted":
+        return colors.primary;
+      case "cancelled":
+        return colors.destructive;
+      default:
+        return colors.info;
+    }
+  };
+
   return (
     <Card
       onPress={() => router.push(`/task/${task.id}` as any)}
@@ -59,13 +74,13 @@ export default function TaskCard({
         style={{
           flexDirection: "row",
           alignItems: "flex-start",
-          gap: 10,
-          marginBottom: 10,
+          gap: 12,
+          marginBottom: 12,
         }}
       >
         <View
           style={{
-            backgroundColor: colors.primary + "15",
+            backgroundColor: colors.primary + "10",
             borderRadius: 12,
             padding: 10,
           }}
@@ -79,6 +94,7 @@ export default function TaskCard({
               fontWeight: "600",
               color: colors.foreground,
               fontFamily: "Inter_600SemiBold",
+              letterSpacing: 0.1,
             }}
             numberOfLines={1}
           >
@@ -89,6 +105,7 @@ export default function TaskCard({
               fontSize: 12,
               color: colors.mutedForeground,
               fontFamily: "Inter_400Regular",
+              marginTop: 2,
             }}
           >
             {CATEGORY_LABELS[task.category]} · {citizenName}
@@ -102,7 +119,7 @@ export default function TaskCard({
           fontSize: 13,
           color: colors.mutedForeground,
           lineHeight: 18,
-          marginBottom: 10,
+          marginBottom: 12,
           fontFamily: "Inter_400Regular",
         }}
         numberOfLines={2}
@@ -134,12 +151,12 @@ export default function TaskCard({
             >
               <Feather
                 name="map-pin"
-                size={11}
+                size={12}
                 color={colors.mutedForeground}
               />
               <Text
                 style={{
-                  fontSize: 11,
+                  fontSize: 12,
                   color: colors.mutedForeground,
                   fontFamily: "Inter_400Regular",
                 }}
@@ -149,10 +166,10 @@ export default function TaskCard({
             </View>
           )}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <Feather name="navigation" size={11} color={colors.primary} />
+            <Feather name="navigation" size={12} color={colors.primary} />
             <Text
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 color: colors.primary,
                 fontFamily: "Inter_500Medium",
               }}
@@ -161,10 +178,10 @@ export default function TaskCard({
             </Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <Feather name="clock" size={11} color={colors.mutedForeground} />
+            <Feather name="clock" size={12} color={colors.mutedForeground} />
             <Text
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 color: colors.mutedForeground,
                 fontFamily: "Inter_400Regular",
               }}
@@ -187,12 +204,16 @@ export default function TaskCard({
                 alignItems: "center",
                 gap: 4,
                 backgroundColor: colors.primary + "10",
-                borderRadius: 8,
+                borderRadius: 10,
                 paddingHorizontal: 10,
                 paddingVertical: 5,
               }}
             >
-              <Ionicons name="chatbubble-outline" size={13} color={colors.primary} />
+              <Ionicons
+                name="chatbubble-outline"
+                size={13}
+                color={colors.primary}
+              />
               <Text
                 style={{
                   fontSize: 11,
@@ -227,13 +248,13 @@ export default function TaskCard({
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 4,
-                  backgroundColor: colors.success + "15",
-                  borderRadius: 8,
+                  backgroundColor: colors.success + "12",
+                  borderRadius: 10,
                   paddingHorizontal: 10,
                   paddingVertical: 5,
                 }}
               >
-                <Feather name="check-circle" size={12} color={colors.success} />
+                <Feather name="check-circle" size={13} color={colors.success} />
                 <Text
                   style={{
                     fontSize: 12,

@@ -3,6 +3,7 @@ import { Campaign, Request as AidRequest, User } from "@workspace/mongodb";
 import { authenticate } from "../middlewares/auth.js";
 import { authorizeNgoAdmin } from "../middlewares/authorize.js";
 import { formatUserDisplayId, withDisplayId } from "../lib/display-id.js";
+import { success, error as apiError, paginated } from "../lib/response.js";
 
 const router: IRouter = Router();
 
@@ -129,27 +130,19 @@ router.get(
 
       const total = rows.length;
       const start = (page - 1) * limit;
-      return res.json({
-        data: rows.slice(start, start + limit),
-        meta: {
+      return res.json(
+        paginated(rows.slice(start, start + limit), {
           total,
           page,
           limit,
           totalPages: Math.max(1, Math.ceil(total / limit)),
-        },
-        campaigns: campaigns.map((campaign: any) => ({
-          id: campaign.id,
-          title: campaign.title,
-          ngoName: campaign.ngoName,
-          totalParticipants: campaign.registeredCount || 0,
-          maxVolunteers: campaign.maxVolunteers || 0,
-        })),
-      });
+        }),
+      );
     } catch (error) {
       console.error("[GET /admin/campaign-participants] Error:", error);
       return res
         .status(500)
-        .json({ error: "Failed to fetch campaign participants" });
+        .json(apiError("Failed to fetch campaign participants"));
     }
   },
 );
@@ -254,20 +247,19 @@ router.get(
         };
       });
 
-      return res.json({
-        data,
-        meta: {
+      return res.json(
+        paginated(data, {
           total,
           page,
           limit,
           totalPages: Math.max(1, Math.ceil(total / limit)),
-        },
-      });
+        }),
+      );
     } catch (error) {
       console.error("[GET /admin/request-engagement] Error:", error);
       return res
         .status(500)
-        .json({ error: "Failed to fetch request engagement" });
+        .json(apiError("Failed to fetch request engagement"));
     }
   },
 );
@@ -281,12 +273,12 @@ router.get(
       const user = await User.findOne({ id: req.params.id })
         .select(userSafeFields)
         .lean();
-      if (!user) return res.status(404).json({ error: "User not found" });
+      if (!user) return res.status(404).json(apiError("User not found"));
       if (
         !["citizen", "volunteer"].includes(user.role) &&
         !["superadmin", "admin", "ngo"].includes(req.user?.role || "")
       ) {
-        return res.status(403).json({ error: "Forbidden" });
+        return res.status(403).json(apiError("Forbidden"));
       }
 
       const [campaignsJoinedList, requestsCreatedList, requestsCompletedList] =
@@ -299,7 +291,7 @@ router.get(
           }).lean(),
         ]);
 
-      return res.json({
+      return res.json(success({
         user: mapUser(user),
         stats: {
           totalCampaignsJoined: campaignsJoinedList.length,
@@ -311,10 +303,10 @@ router.get(
         campaigns: campaignsJoinedList.map((c: any) => ({ id: c.id, title: c.title, status: c.status })),
         requests: requestsCreatedList.map((r: any) => ({ id: r.id, title: r.title, status: r.status, category: r.category })),
         tasks: requestsCompletedList.map((r: any) => ({ id: r.id, title: r.title, status: r.status, category: r.category })),
-      });
+      }));
     } catch (error) {
       console.error("[GET /admin/users/:id/profile] Error:", error);
-      return res.status(500).json({ error: "Failed to fetch user profile" });
+      return res.status(500).json(apiError("Failed to fetch user profile"));
     }
   },
 );
@@ -358,17 +350,17 @@ router.get(
           }),
         ]);
 
-      return res.json({
+      return res.json(success({
         total,
         pending,
         inProgress,
         assigned,
         completed,
         overdue,
-      });
+      }));
     } catch (error) {
       console.error("[GET /admin/tasks/stats] Error:", error);
-      return res.status(500).json({ error: "Failed to fetch task stats" });
+      return res.status(500).json(apiError("Failed to fetch task stats"));
     }
   },
 );
@@ -432,17 +424,17 @@ router.get(
         }
       }
 
-      return res.json({
+      return res.json(success({
         completionRate: Math.round(completionRate * 10) / 10,
         averageCompletionTimeHours:
           Math.round(averageCompletionTimeHours * 10) / 10,
         categoryBreakdown,
-      });
+      }));
     } catch (error) {
       console.error("[GET /admin/tasks/completion-metrics] Error:", error);
       return res
         .status(500)
-        .json({ error: "Failed to fetch completion metrics" });
+        .json(apiError("Failed to fetch completion metrics"));
     }
   },
 );

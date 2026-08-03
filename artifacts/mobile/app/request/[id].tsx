@@ -142,7 +142,7 @@ export default function RequestDetailScreen() {
                 fontFamily: "Inter_400Regular",
               }}
             >
-              {request.location?.district ?? "Unknown"}
+              {request.location?.district ?? t("detail.unknown")}
             </Text>
           </View>
           <Text
@@ -375,7 +375,7 @@ export default function RequestDetailScreen() {
               >
                 {request.location?.address ||
                   request.location?.district ||
-                  "Unknown location"}
+                  t("detail.unknownLocation")}
               </Text>
               <Text
                 style={{
@@ -384,7 +384,7 @@ export default function RequestDetailScreen() {
                   fontFamily: "Inter_400Regular",
                 }}
               >
-                {request.location?.district ?? "Unknown district"}
+                {request.location?.district ?? t("detail.unknownDistrict")}
               </Text>
             </View>
           </View>
@@ -540,7 +540,7 @@ export default function RequestDetailScreen() {
                 fontFamily: "Inter_600SemiBold",
               }}
             >
-              Chat with {assignedVol?.name ?? "volunteer"}
+              {t("detail.chatWith")}{assignedVol?.name ?? t("detail.unknown")}
             </Text>
           </Pressable>
         )}
@@ -549,7 +549,7 @@ export default function RequestDetailScreen() {
       <ThemedModal
         visible={modalVisible}
         title={t("cancelRequest")}
-        message="Are you sure you want to cancel this request?"
+        message={t("task.cancelConfirm")}
         type="warning"
         onClose={() => setModalVisible(false)}
         actions={[

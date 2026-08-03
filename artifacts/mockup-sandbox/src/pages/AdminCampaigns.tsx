@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Plus,
@@ -9,6 +9,9 @@ import {
   Download,
   Users,
   CheckCircle,
+  Megaphone,
+  Calendar,
+  MapPin,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,17 +39,18 @@ import { useTranslation } from "@/lib/i18n/context";
 import * as api from "@/lib/api";
 import { toast } from "@/components/ui/toast";
 import { ApiConnectionError } from "@/components/ApiConnectionError";
+import { useWebSocket } from "@/hooks/useWebSocket";
 
 const statusBadge = (status: string) => {
   const map: Record<string, string> = {
-    published: "bg-green-100 text-green-700 hover:bg-green-100",
-    ongoing: "bg-blue-100 text-blue-700 hover:bg-blue-100",
-    draft: "bg-amber-100 text-amber-700 hover:bg-amber-100",
-    completed: "bg-gray-100 text-gray-700 hover:bg-gray-100",
-    cancelled: "bg-red-100 text-red-700 hover:bg-red-100",
+    published: "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800",
+    ongoing: "bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800",
+    draft: "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800",
+    completed: "bg-slate-50 dark:bg-slate-950/30 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800",
+    cancelled: "bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800",
   };
   return (
-    map[status.toLowerCase()] || "bg-gray-100 text-gray-700 hover:bg-gray-100"
+    map[status.toLowerCase()] || "bg-slate-50 dark:bg-slate-950/30 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800"
   );
 };
 
@@ -284,6 +288,21 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
     fetchCampaigns();
   }, [fetchCampaigns]);
 
+  const fetchCampaignsRef = useRef(fetchCampaigns);
+  useEffect(() => {
+    fetchCampaignsRef.current = fetchCampaigns;
+  }, [fetchCampaigns]);
+
+  const wsHandlers = useMemo(
+    () => [
+      { entity: "campaign", action: "created", handler: () => fetchCampaignsRef.current() },
+      { entity: "campaign", action: "updated", handler: () => fetchCampaignsRef.current() },
+      { entity: "campaign", action: "deleted", handler: () => fetchCampaignsRef.current() },
+    ],
+    [],
+  );
+  useWebSocket(wsHandlers);
+
   const fetchParticipants = useCallback(async () => {
     setParticipantLoading(true);
     try {
@@ -428,166 +447,220 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {fetchError && !loading && (
         <ApiConnectionError message={fetchError} onRetry={fetchCampaigns} />
       )}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-        <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">
-          <div className="relative w-full sm:w-60">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder={t("campaigns.search")}
-              className="pl-10 h-9"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+
+      {/* Header Section */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#F58A2A]/10">
+            <Megaphone className="h-5 w-5 text-[#F58A2A]" />
           </div>
-          <Select
-            value={statusFilter}
-            onValueChange={(v) => {
-              setStatusFilter(v);
-              setSearchParams({ section: "campaigns", status: v });
-            }}
-          >
-            <SelectTrigger className="w-full sm:w-40 h-9">
-              <SelectValue placeholder="All Statuses" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="draft">Draft</SelectItem>
-              <SelectItem value="published">Published</SelectItem>
-              <SelectItem value="ongoing">Ongoing</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
-            </SelectContent>
-          </Select>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#E8EDE9]">{t("campaigns.title")}</h2>
+            <p className="text-sm text-[#64748B] dark:text-gray-400">{t("campaigns.subtitle")}</p>
+          </div>
         </div>
-        <div className="flex gap-2 shrink-0">
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={handleExportCampaignsCSV}
-            className="h-9 gap-1.5 text-xs"
+            className="h-9 gap-1.5 text-xs border-[#E2E8F0] dark:border-[#2C3A33] hover:bg-slate-50 dark:hover:bg-[#243029]"
           >
-            <Download className="h-3.5 w-3.5" /> CSV
+            <Download className="h-3.5 w-3.5" /> {t("campaigns.csv")}
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={handleExportCampaignsPDF}
-            className="h-9 gap-1.5 text-xs"
+            className="h-9 gap-1.5 text-xs border-[#E2E8F0] dark:border-[#2C3A33] hover:bg-slate-50 dark:hover:bg-[#243029]"
           >
-            <Download className="h-3.5 w-3.5" /> PDF
+            <Download className="h-3.5 w-3.5" /> {t("campaigns.pdf")}
           </Button>
           <Button
             variant="outline"
             size="icon"
             onClick={fetchCampaigns}
             disabled={loading}
-            className="h-9 w-9"
+            className="h-9 w-9 border-[#E2E8F0] dark:border-[#2C3A33] hover:bg-slate-50 dark:hover:bg-[#243029]"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
-          <Button onClick={openCreate} className="h-9 gap-2 text-xs">
+          <Button
+            onClick={openCreate}
+            className="h-9 gap-2 text-xs bg-[#F58A2A] hover:bg-[#F58A2A]/90 text-white shadow-sm"
+          >
             <Plus className="h-4 w-4" /> {t("campaigns.newCampaign")}
           </Button>
         </div>
       </div>
 
-      <div className="rounded-md border bg-card">
+      {/* Search & Filters */}
+      <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm p-4">
+        <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+          <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-gray-400" />
+              <Input
+                placeholder={t("campaigns.search")}
+                className="pl-10 h-9 bg-[#F8FAFC] dark:bg-[#18211D] border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#F58A2A] focus:ring-[#F58A2A]/20"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <Select
+              value={statusFilter}
+              onValueChange={(v) => {
+                setStatusFilter(v);
+                setSearchParams({ section: "campaigns", status: v });
+              }}
+            >
+              <SelectTrigger className="w-full sm:w-40 h-9 bg-[#F8FAFC] dark:bg-[#18211D] border-[#E2E8F0] dark:border-[#2C3A33]">
+                <SelectValue placeholder={t("campaigns.allStatuses")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("campaigns.allStatuses")}</SelectItem>
+                <SelectItem value="draft">{t("campaigns.statusDraft")}</SelectItem>
+                <SelectItem value="published">{t("campaigns.statusPublished")}</SelectItem>
+                <SelectItem value="ongoing">{t("campaigns.statusOngoing")}</SelectItem>
+                <SelectItem value="completed">{t("campaigns.statusCompleted")}</SelectItem>
+                <SelectItem value="cancelled">{t("campaigns.statusCancelled")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Badge variant="secondary" className="bg-[#F58A2A]/10 text-[#F58A2A] border-0 font-medium px-3 py-1">
+            {t("campaigns.count", { count: sortedCampaigns.length })}
+          </Badge>
+        </div>
+      </div>
+
+      {/* Campaigns Table */}
+      <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/30">
+              <tr className="border-b border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC] dark:bg-[#18211D]/80">
                 <th
-                  className="text-left p-3 font-medium cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("title")}
                 >
                   {t("campaigns.tableTitle")} {renderSortIndicator("title")}
                 </th>
                 <th
-                  className="text-left p-3 font-medium cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("ngoName")}
                 >
                   {t("campaigns.tableNgo")} {renderSortIndicator("ngoName")}
                 </th>
                 <th
-                  className="text-left p-3 font-medium cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("location")}
                 >
                   {t("campaigns.tableLocation")} {renderSortIndicator("location")}
                 </th>
                 <th
-                  className="text-left p-3 font-medium cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("eventDate")}
                 >
                   {t("campaigns.tableDate")} {renderSortIndicator("eventDate")}
                 </th>
                 <th
-                  className="text-left p-3 font-medium cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("maxVolunteers")}
                 >
                   {t("campaigns.tableVolunteers")} {renderSortIndicator("maxVolunteers")}
                 </th>
                 <th
-                  className="text-left p-3 font-medium cursor-pointer hover:text-foreground"
+                  className="text-left px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 cursor-pointer hover:text-[#0F172A] dark:text-[#E8EDE9] transition-colors"
                   onClick={() => handleSort("status")}
                 >
                   {t("campaigns.tableStatus")} {renderSortIndicator("status")}
                 </th>
-                <th className="text-right p-3 font-medium">
-                  Quick Actions & {t("campaigns.tableActions")}
+                <th className="text-right px-5 py-3.5 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
+                  {t("campaigns.quickActions")} & {t("campaigns.tableActions")}
                 </th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="p-6 text-center text-muted-foreground"
-                  >
-                    {t("campaigns.loading")}
+                  <td colSpan={7} className="text-center py-16">
+                    <div className="flex flex-col items-center gap-3">
+                      <RefreshCw className="h-6 w-6 text-[#F58A2A] animate-spin" />
+                      <span className="text-sm text-[#64748B] dark:text-gray-400">{t("campaigns.loading")}</span>
+                    </div>
                   </td>
                 </tr>
               ) : sortedCampaigns.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="p-6 text-center text-muted-foreground"
-                  >
-                    {t("campaigns.noCampaigns")}
+                  <td colSpan={7} className="text-center py-16">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-[#1E2A26] flex items-center justify-center">
+                        <Megaphone className="h-8 w-8 text-[#64748B] dark:text-gray-400" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-[#0F172A] dark:text-[#E8EDE9]">{t("campaigns.noCampaigns")}</p>
+                        <p className="text-xs text-[#64748B] dark:text-gray-400 mt-1">{t("campaigns.empty")}</p>
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ) : (
                 sortedCampaigns.map((c) => (
-                  <tr key={c.id} className="border-b hover:bg-muted/30">
-                    <td className="p-3 font-medium">{c.title}</td>
-                    <td className="p-3 text-muted-foreground">{c.ngoName}</td>
-                    <td className="p-3 text-muted-foreground">
-                      {c.location?.district || "-"}
+                  <tr key={c.id} className="border-b border-[#E2E8F0] dark:border-[#2C3A33]/60 last:border-0 hover:bg-green-50/30 dark:hover:bg-[#18211D]/50 transition-colors">
+                    <td className="px-5 py-4">
+                      <div className="font-semibold text-[#0F172A] dark:text-[#E8EDE9]">{c.title}</div>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Badge className={`text-[10px] font-medium ${statusBadge(c.status)}`}>
+                          {t("status." + c.status) || c.status}
+                        </Badge>
+                      </div>
                     </td>
-                    <td className="p-3 text-muted-foreground">
-                      {c.eventDate
-                        ? new Date(c.eventDate).toLocaleDateString()
-                        : "-"}
+                    <td className="px-5 py-4 text-[#64748B] dark:text-gray-400">{c.ngoName}</td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-1 text-[#64748B] dark:text-gray-400">
+                        <MapPin className="h-3 w-3" />
+                        {c.location?.district || "-"}
+                      </div>
                     </td>
-                    <td className="p-3 text-muted-foreground">
-                      {c.registeredCount || 0}/{c.maxVolunteers}
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-1 text-[#64748B] dark:text-gray-400">
+                        <Calendar className="h-3 w-3" />
+                        {c.eventDate
+                          ? new Date(c.eventDate).toLocaleDateString()
+                          : "-"}
+                      </div>
                     </td>
-                    <td className="p-3">
-                      <Badge className={statusBadge(c.status)}>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-[#1E2A26] max-w-[80px]">
+                          <div
+                            className="h-full rounded-full bg-[#F58A2A]"
+                            style={{
+                              width: `${Math.min(100, ((c.registeredCount || 0) / (c.maxVolunteers || 1)) * 100)}%`,
+                            }}
+                          />
+                        </div>
+                        <span className="text-xs text-[#64748B] dark:text-gray-400">
+                          {c.registeredCount || 0}/{c.maxVolunteers}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <Badge className={`text-xs font-medium ${statusBadge(c.status)}`}>
                         {t("status." + c.status) || c.status}
                       </Badge>
                     </td>
-                    <td className="p-3 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="px-5 py-4 text-right">
+                      <div className="flex items-center justify-end gap-1">
                         {c.status === "draft" && (
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-xs text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 gap-0.5"
+                            className="h-8 px-2.5 text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 gap-1 rounded-lg"
                             onClick={() => handleQuickPublish(c.id)}
                           >
                             <CheckCircle className="h-3.5 w-3.5" /> Publish
@@ -596,19 +669,19 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8"
+                          className="h-8 w-8 rounded-lg hover:bg-slate-100 dark:bg-[#1E2A26] dark:hover:bg-[#243029]"
                           onClick={() => openEdit(c)}
                         >
-                          <Edit3 className="h-4 w-4 text-muted-foreground" />
+                          <Edit3 className="h-4 w-4 text-[#64748B] dark:text-gray-400" />
                         </Button>
                         {isSuperAdmin && (
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-destructive"
+                            className="h-8 w-8 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30"
                             onClick={() => setDeleteId(c.id)}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4 text-red-500 dark:text-red-400" />
                           </Button>
                         )}
                       </div>
@@ -621,32 +694,36 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
         </div>
       </div>
 
-      <div className="rounded-md border bg-card">
-        <div className="border-b p-4 space-y-4">
+      {/* Participants Section */}
+      <div className="bg-white dark:bg-[#18211D] rounded-xl border border-[#E2E8F0] dark:border-[#2C3A33] shadow-sm overflow-hidden">
+        <div className="p-5 border-b border-[#E2E8F0] dark:border-[#2C3A33] space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-semibold flex items-center gap-2">
-                <Users className="h-4 w-4" /> {t("campaigns.participants")}
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                {t("campaigns.participantsDesc")}
-              </p>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-green-50">
+                <Users className="h-4 w-4 text-[#0B6B4A]" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("campaigns.participants")}</h3>
+                <p className="text-xs text-[#64748B] dark:text-gray-400">
+                  {t("campaigns.participantsDesc")}
+                </p>
+              </div>
             </div>
             <Button
               variant="outline"
               onClick={exportParticipants}
-              className="gap-2"
+              className="gap-2 h-9 text-xs border-[#E2E8F0] dark:border-[#2C3A33] hover:bg-slate-50 dark:hover:bg-[#243029]"
               disabled={participants.length === 0}
             >
-              <Download className="h-4 w-4" /> {t("campaigns.exportCsv")}
+              <Download className="h-3.5 w-3.5" /> {t("campaigns.exportCsv")}
             </Button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-gray-400" />
               <Input
                 placeholder={t("campaigns.searchParticipants")}
-                className="pl-10"
+                className="pl-10 h-9 bg-[#F8FAFC] dark:bg-[#18211D] border-[#E2E8F0] dark:border-[#2C3A33]"
                 value={participantSearch}
                 onChange={(e) => {
                   setParticipantPage(1);
@@ -661,7 +738,7 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
                 setParticipantRole(v);
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-9 bg-[#F8FAFC] dark:bg-[#18211D] border-[#E2E8F0] dark:border-[#2C3A33]">
                 <SelectValue placeholder="Role" />
               </SelectTrigger>
               <SelectContent>
@@ -681,7 +758,7 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
                 setParticipantCampaign(v);
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-9 bg-[#F8FAFC] dark:bg-[#18211D] border-[#E2E8F0] dark:border-[#2C3A33]">
                 <SelectValue placeholder="Campaign" />
               </SelectTrigger>
               <SelectContent>
@@ -699,7 +776,7 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
               value={participantSort}
               onValueChange={(v: "asc" | "desc") => setParticipantSort(v)}
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-9 bg-[#F8FAFC] dark:bg-[#18211D] border-[#E2E8F0] dark:border-[#2C3A33]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -716,29 +793,29 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/50">
-                <th className="text-left p-3 font-medium">
+              <tr className="border-b border-[#E2E8F0] dark:border-[#2C3A33] bg-[#F8FAFC] dark:bg-[#18211D]/80">
+                <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                   {t("campaigns.tableCampaign")}
                 </th>
-                <th className="text-left p-3 font-medium">
+                <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                   {t("campaigns.tableUserId")}
                 </th>
-                <th className="text-left p-3 font-medium">
+                <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                   {t("campaigns.tableName")}
                 </th>
-                <th className="text-left p-3 font-medium">
+                <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                   {t("campaigns.tableRole")}
                 </th>
-                <th className="text-left p-3 font-medium hidden md:table-cell">
+                <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 hidden md:table-cell">
                   {t("campaigns.tableEmail")}
                 </th>
-                <th className="text-left p-3 font-medium hidden lg:table-cell">
+                <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400 hidden lg:table-cell">
                   {t("campaigns.tablePhone")}
                 </th>
-                <th className="text-left p-3 font-medium">
+                <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                   {t("campaigns.tableJoined")}
                 </th>
-                <th className="text-left p-3 font-medium">
+                <th className="text-left px-5 py-3 font-semibold text-xs uppercase tracking-wider text-[#64748B] dark:text-gray-400">
                   {t("campaigns.tableStatus")}
                 </th>
               </tr>
@@ -746,54 +823,51 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
             <tbody>
               {participantLoading ? (
                 <tr>
-                  <td
-                    colSpan={8}
-                    className="p-6 text-center text-muted-foreground"
-                  >
-                    {t("campaigns.loadingParticipants")}
+                  <td colSpan={8} className="text-center py-12">
+                    <div className="flex flex-col items-center gap-3">
+                      <RefreshCw className="h-5 w-5 text-[#0B6B4A] animate-spin" />
+                      <span className="text-sm text-[#64748B] dark:text-gray-400">{t("campaigns.loadingParticipants")}</span>
+                    </div>
                   </td>
                 </tr>
               ) : participants.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={8}
-                    className="p-6 text-center text-muted-foreground"
-                  >
+                  <td colSpan={8} className="text-center py-12 text-sm text-[#64748B] dark:text-gray-400">
                     {t("campaigns.noParticipants")}
                   </td>
                 </tr>
               ) : (
                 participants.map((p) => (
-                  <tr
-                    key={`${p.campaignId}-${p.userId}`}
-                    className="border-b hover:bg-muted/30"
-                  >
-                    <td className="p-3 font-medium">{p.campaignTitle}</td>
-                    <td className="p-3 font-mono text-xs">{p.displayId}</td>
-                    <td className="p-3">
+                      <tr
+                        key={`${p.campaignId}-${p.userId}`}
+                        className="border-b border-[#E2E8F0] dark:border-[#2C3A33]/60 last:border-0 hover:bg-green-50/30 dark:hover:bg-[#18211D]/50 transition-colors"
+                      >
+                    <td className="px-5 py-3.5 font-medium text-[#0F172A] dark:text-[#E8EDE9]">{p.campaignTitle}</td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-[#64748B] dark:text-gray-400">{p.displayId}</td>
+                    <td className="px-5 py-3.5">
                       <button
-                        className="font-medium text-primary hover:underline"
+                        className="font-medium text-[#0B6B4A] hover:underline"
                         onClick={() => setProfileUserId(p.userId)}
                       >
                         {p.fullName}
                       </button>
                     </td>
-                    <td className="p-3">
-                      <Badge variant="secondary">
+                    <td className="px-5 py-3.5">
+                      <Badge variant="secondary" className="text-xs bg-slate-50 dark:bg-slate-950/30 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
                         {t("role." + p.role) || p.role}
                       </Badge>
                     </td>
-                    <td className="p-3 text-muted-foreground hidden md:table-cell">
+                    <td className="px-5 py-3.5 text-[#64748B] dark:text-gray-400 hidden md:table-cell">
                       {p.email || "-"}
                     </td>
-                    <td className="p-3 text-muted-foreground hidden lg:table-cell">
+                    <td className="px-5 py-3.5 text-[#64748B] dark:text-gray-400 hidden lg:table-cell">
                       {p.phone || "-"}
                     </td>
-                    <td className="p-3 text-muted-foreground">
+                    <td className="px-5 py-3.5 text-[#64748B] dark:text-gray-400 text-xs">
                       {p.joinDate ? new Date(p.joinDate).toLocaleString() : "-"}
                     </td>
-                    <td className="p-3">
-                      <Badge className={statusBadge(p.status)}>
+                    <td className="px-5 py-3.5">
+                      <Badge className={`text-[10px] font-medium ${statusBadge(p.status)}`}>
                         {t("status." + p.status) || p.status}
                       </Badge>
                     </td>
@@ -804,19 +878,20 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
           </table>
         </div>
         {participantTotalPages > 1 && (
-          <div className="flex items-center justify-between border-t px-4 py-3">
-            <span className="text-sm text-muted-foreground">
+          <div className="flex items-center justify-between border-t border-[#E2E8F0] dark:border-[#2C3A33] px-5 py-3.5 bg-[#F8FAFC] dark:bg-[#18211D]/50">
+            <span className="text-sm text-[#64748B] dark:text-gray-400">
               {t("campaigns.page", {
                 page: participantPage,
                 totalPages: participantTotalPages,
               })}
             </span>
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               <Button
                 variant="outline"
                 size="sm"
                 disabled={participantPage <= 1}
                 onClick={() => setParticipantPage((p) => p - 1)}
+                className="rounded-lg border-[#E2E8F0] dark:border-[#2C3A33]"
               >
                 {t("campaigns.previous")}
               </Button>
@@ -825,6 +900,7 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
                 size="sm"
                 disabled={participantPage >= participantTotalPages}
                 onClick={() => setParticipantPage((p) => p + 1)}
+                className="rounded-lg border-[#E2E8F0] dark:border-[#2C3A33]"
               >
                 {t("campaigns.next")}
               </Button>
@@ -835,12 +911,12 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
 
       {/* Create/Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl border-[#E2E8F0] dark:border-[#2C3A33] shadow-xl">
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="text-lg font-bold text-[#0F172A] dark:text-[#E8EDE9]">
               {editingId ? t("campaigns.dialogEdit") : t("campaigns.dialogNew")}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-sm text-[#64748B] dark:text-gray-400">
               {editingId
                 ? t("campaigns.dialogEditDesc")
                 : t("campaigns.dialogNewDesc")}
@@ -848,15 +924,16 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>{t("campaigns.formTitle")}</Label>
+              <Label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("campaigns.formTitle")}</Label>
               <Input
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder={t("campaigns.placeholderTitle")}
+                className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#F58A2A] focus:ring-[#F58A2A]/20"
               />
             </div>
             <div className="space-y-2">
-              <Label>{t("campaigns.formDescription")}</Label>
+              <Label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("campaigns.formDescription")}</Label>
               <Textarea
                 value={form.description}
                 onChange={(e) =>
@@ -864,34 +941,37 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
                 }
                 placeholder={t("campaigns.placeholderDescription")}
                 rows={3}
+                className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#F58A2A] focus:ring-[#F58A2A]/20"
               />
             </div>
             <div className="space-y-2">
-              <Label>{t("campaigns.formTags")}</Label>
+              <Label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("campaigns.formTags")}</Label>
               <Input
                 value={form.tags}
                 onChange={(e) => setForm({ ...form, tags: e.target.value })}
                 placeholder={t("campaigns.placeholderTags")}
+                className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#F58A2A] focus:ring-[#F58A2A]/20"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label>{t("campaigns.formEventDate")}</Label>
+                <Label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("campaigns.formEventDate")}</Label>
                 <Input
                   type="date"
                   value={form.eventDate}
                   onChange={(e) =>
                     setForm({ ...form, eventDate: e.target.value })
                   }
+                  className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#F58A2A] focus:ring-[#F58A2A]/20"
                 />
               </div>
               <div className="space-y-2">
-                <Label>{t("campaigns.formStatus")}</Label>
+                <Label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("campaigns.formStatus")}</Label>
                 <Select
                   value={form.status}
                   onValueChange={(v) => setForm({ ...form, status: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -909,12 +989,12 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
               </div>
             </div>
             <div className="space-y-2">
-              <Label>{t("campaigns.formDistrict")}</Label>
+              <Label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("campaigns.formDistrict")}</Label>
               <Select
                 value={form.district}
                 onValueChange={(v) => setForm({ ...form, district: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -927,37 +1007,40 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>{t("campaigns.formAddress")}</Label>
+              <Label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("campaigns.formAddress")}</Label>
               <Input
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
                 placeholder={t("campaigns.placeholderAddress")}
+                className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#F58A2A] focus:ring-[#F58A2A]/20"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label>{t("campaigns.formLatitude")}</Label>
+                <Label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("campaigns.formLatitude")}</Label>
                 <Input
                   value={form.lat}
                   onChange={(e) => setForm({ ...form, lat: e.target.value })}
                   placeholder={t("campaigns.placeholderLatitude")}
                   type="number"
                   step="any"
+                  className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#F58A2A] focus:ring-[#F58A2A]/20"
                 />
               </div>
               <div className="space-y-2">
-                <Label>{t("campaigns.formLongitude")}</Label>
+                <Label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("campaigns.formLongitude")}</Label>
                 <Input
                   value={form.lng}
                   onChange={(e) => setForm({ ...form, lng: e.target.value })}
                   placeholder={t("campaigns.placeholderLongitude")}
                   type="number"
                   step="any"
+                  className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#F58A2A] focus:ring-[#F58A2A]/20"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label>{t("campaigns.formMaxVolunteers")}</Label>
+              <Label className="text-xs font-semibold text-[#64748B] dark:text-gray-400 uppercase tracking-wider">{t("campaigns.formMaxVolunteers")}</Label>
               <Input
                 value={form.maxVolunteers}
                 onChange={(e) =>
@@ -968,14 +1051,15 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
                 }
                 type="number"
                 min={1}
+                className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33] focus:border-[#F58A2A] focus:ring-[#F58A2A]/20"
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <DialogClose asChild>
-              <Button variant="outline">{t("campaigns.cancel")}</Button>
+              <Button variant="outline" className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33]">{t("campaigns.cancel")}</Button>
             </DialogClose>
-            <Button onClick={handleSave}>
+            <Button onClick={handleSave} className="rounded-xl bg-[#F58A2A] hover:bg-[#F58A2A]/90 text-white">
               {editingId ? t("campaigns.update") : t("campaigns.create")}
             </Button>
           </DialogFooter>
@@ -984,20 +1068,21 @@ export default function AdminCampaigns({ onAction }: { onAction?: () => void }) 
 
       {/* Delete Confirmation */}
       <Dialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm rounded-2xl border-[#E2E8F0] dark:border-[#2C3A33] shadow-xl">
           <DialogHeader>
-            <DialogTitle>{t("campaigns.deleteTitle")}</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-lg font-bold text-[#0F172A] dark:text-[#E8EDE9]">{t("campaigns.deleteTitle")}</DialogTitle>
+            <DialogDescription className="text-sm text-[#64748B] dark:text-gray-400">
               {t("campaigns.deleteConfirm")}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteId(null)}>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setDeleteId(null)} className="rounded-xl border-[#E2E8F0] dark:border-[#2C3A33]">
               {t("campaigns.cancel")}
             </Button>
             <Button
               variant="destructive"
               onClick={() => deleteId && handleDelete(deleteId)}
+              className="rounded-xl"
             >
               {t("campaigns.delete")}
             </Button>

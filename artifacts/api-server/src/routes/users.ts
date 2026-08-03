@@ -12,6 +12,7 @@ import {
 } from "../middlewares/authorize.js";
 import { createUserDisplayId, withDisplayId } from "../lib/display-id.js";
 import { notifyUserUpdate } from "../lib/notify.js";
+import { success, created, error as apiError, paginated } from "../lib/response.js";
 
 const router: IRouter = Router();
 
@@ -95,7 +96,7 @@ router.get("/users", authenticate, async (req, res) => {
     ) {
       return res
         .status(403)
-        .json({ error: "Forbidden: insufficient permissions" });
+        .json(apiError("Forbidden: insufficient permissions"));
     }
 
     const query: any = {};
@@ -127,13 +128,15 @@ router.get("/users", authenticate, async (req, res) => {
       User.countDocuments(query),
     ]);
 
-    return res.json({
-      data: (users || []).map((user: any) => withDisplayId(user)),
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
-    });
+    return res.json(
+      paginated(
+        (users || []).map((user: any) => withDisplayId(user)),
+        { total, page, limit, totalPages: Math.ceil(total / limit) },
+      ),
+    );
   } catch (error) {
     console.error("[GET /users] Error:", error);
-    return res.status(500).json({ error: "Failed to fetch users" });
+    return res.status(500).json(apiError("Failed to fetch users"));
   }
 });
 
@@ -143,11 +146,11 @@ router.get("/users/profile", authenticate, async (req, res) => {
     const user = await User.findOne({ id: req.user?.id }).select(
       "-passwordHash",
     );
-    if (!user) return res.status(404).json({ error: "User not found" });
-    return res.json(withDisplayId(user.toObject ? user.toObject() : user));
+    if (!user) return res.status(404).json(apiError("User not found"));
+    return res.json(success(withDisplayId(user.toObject ? user.toObject() : user)));
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Unable to load user profile" });
+    return res.status(500).json(apiError("Unable to load user profile"));
   }
 });
 
@@ -156,20 +159,20 @@ router.get("/users/:id", authenticate, async (req, res) => {
   const { id } = req.params;
   try {
     const user = await User.findOne({ id }).select("-passwordHash");
-    if (!user) return res.status(404).json({ error: "User not found" });
+    if (!user) return res.status(404).json(apiError("User not found"));
 
     // NGO can only view citizens and volunteers
     if (
       req.user?.role === "ngo" &&
       !["citizen", "volunteer"].includes(user.role)
     ) {
-      return res.status(403).json({ error: "Forbidden" });
+      return res.status(403).json(apiError("Forbidden"));
     }
 
-    return res.json(withDisplayId(user.toObject ? user.toObject() : user));
+    return res.json(success(withDisplayId(user.toObject ? user.toObject() : user)));
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Unable to load user profile" });
+    return res.status(500).json(apiError("Unable to load user profile"));
   }
 });
 
@@ -178,12 +181,12 @@ router.put("/users/profile", authenticate, async (req, res) => {
   const userId = req.user?.id;
   const parsed = userUpdateSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({
-      error:
+    return res.status(400).json(
+      apiError(
         parsed.error.issues.map((i) => i.message).join("; ") ||
-        "Invalid payload",
-      details: parsed.error.format(),
-    });
+          "Invalid payload",
+      ),
+    );
   }
   try {
     const updatedUser = await User.findOneAndUpdate(
@@ -191,16 +194,18 @@ router.put("/users/profile", authenticate, async (req, res) => {
       { $set: parsed.data },
       { new: true, projection: { passwordHash: 0 } },
     );
-    if (!updatedUser) return res.status(404).json({ error: "User not found" });
+    if (!updatedUser) return res.status(404).json(apiError("User not found"));
     notifyUserUpdate(updatedUser.toObject ? updatedUser.toObject() : updatedUser);
-    return res.json({
-      user: withDisplayId(
-        updatedUser.toObject ? updatedUser.toObject() : updatedUser,
-      ),
-    });
+    return res.json(
+      success({
+        user: withDisplayId(
+          updatedUser.toObject ? updatedUser.toObject() : updatedUser,
+        ),
+      }),
+    );
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Unable to update profile" });
+    return res.status(500).json(apiError("Unable to update profile"));
   }
 });
 
@@ -215,20 +220,20 @@ router.put(
 
     const parsed = adminUserUpdateSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({
-      error:
+    return res.status(400).json(
+      apiError(
         parsed.error.issues.map((i) => i.message).join("; ") ||
-        "Invalid payload",
-      details: parsed.error.format(),
-    });
+          "Invalid payload",
+      ),
+    );
   }
 
   // Only superadmins can assign admin/superadmin roles
   if (parsed.data.role && ["admin", "superadmin"].includes(parsed.data.role)) {
     if (currentUser.role !== "superadmin") {
-      return res.status(403).json({
-        error: "Only super admins can assign admin or super admin roles",
-      });
+      return res.status(403).json(
+        apiError("Only super admins can assign admin or super admin roles"),
+      );
     }
   }
 
@@ -238,16 +243,18 @@ router.put(
       { $set: parsed.data },
       { new: true, projection: { passwordHash: 0 } },
     );
-    if (!updatedUser) return res.status(404).json({ error: "User not found" });
+    if (!updatedUser) return res.status(404).json(apiError("User not found"));
     notifyUserUpdate(updatedUser.toObject ? updatedUser.toObject() : updatedUser);
     return res.json(
-      withDisplayId(
-        updatedUser.toObject ? updatedUser.toObject() : updatedUser,
+      success(
+        withDisplayId(
+          updatedUser.toObject ? updatedUser.toObject() : updatedUser,
+        ),
       ),
     );
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ error: "Unable to update user profile" });
+    return res.status(500).json(apiError("Unable to update user profile"));
   }
 });
 
@@ -255,12 +262,12 @@ router.put(
 router.post("/users", authenticate, authorizeSuperAdmin(), async (req, res) => {
   const parsed = adminUserCreateSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({
-      error:
+    return res.status(400).json(
+      apiError(
         parsed.error.issues.map((i) => i.message).join("; ") ||
-        "Invalid payload",
-      details: parsed.error.format(),
-    });
+          "Invalid payload",
+      ),
+    );
   }
 
   try {
@@ -271,7 +278,7 @@ router.post("/users", authenticate, authorizeSuperAdmin(), async (req, res) => {
         ...(parsed.data.username ? [{ username: parsed.data.username }] : []),
       ],
     });
-    if (existing) return res.status(409).json({ error: "User already exists" });
+    if (existing) return res.status(409).json(apiError("User already exists"));
 
     const password = parsed.data.password || "changeme123";
     const passwordHash = await bcrypt.hash(password, 10);
@@ -287,10 +294,10 @@ router.post("/users", authenticate, authorizeSuperAdmin(), async (req, res) => {
     const obj = user.toObject();
     delete obj.passwordHash;
     notifyUserUpdate(obj);
-    return res.status(201).json(withDisplayId(obj));
+    return res.status(201).json(created(withDisplayId(obj)));
   } catch (error) {
     console.error("[POST /users] Error:", error);
-    return res.status(500).json({ error: "Failed to create user" });
+    return res.status(500).json(apiError("Failed to create user"));
   }
 });
 
@@ -304,21 +311,21 @@ router.patch(
     const { accountStatus } = req.body;
 
     if (!accountStatus || !["active", "inactive", "suspended"].includes(accountStatus)) {
-      return res.status(400).json({
-        error: "accountStatus must be one of: active, inactive, suspended",
-      });
+      return res.status(400).json(
+        apiError("accountStatus must be one of: active, inactive, suspended"),
+      );
     }
 
     try {
       const user = await User.findOne({ id });
-      if (!user) return res.status(404).json({ error: "User not found" });
+      if (!user) return res.status(404).json(apiError("User not found"));
 
       if (user.role === "superadmin" && accountStatus !== "active") {
         const superAdminCount = await User.countDocuments({ role: "superadmin", accountStatus: "active" });
         if (superAdminCount <= 1) {
-          return res.status(400).json({
-            error: "Cannot suspend or deactivate the last super admin",
-          });
+          return res.status(400).json(
+            apiError("Cannot suspend or deactivate the last super admin"),
+          );
         }
       }
 
@@ -338,12 +345,12 @@ router.patch(
         { $set: updateFields },
         { new: true, projection: { passwordHash: 0 } },
       );
-      if (!updated) return res.status(404).json({ error: "User not found" });
+      if (!updated) return res.status(404).json(apiError("User not found"));
       notifyUserUpdate(updated.toObject ? updated.toObject() : updated);
-      return res.json(withDisplayId(updated.toObject ? updated.toObject() : updated));
+      return res.json(success(withDisplayId(updated.toObject ? updated.toObject() : updated)));
     } catch (error) {
       console.error("[PATCH /users/:id/status] Error:", error);
-      return res.status(500).json({ error: "Failed to update user status" });
+      return res.status(500).json(apiError("Failed to update user status"));
     }
   },
 );
@@ -357,12 +364,12 @@ router.delete(
     const { id } = req.params;
     try {
       const deleted = await User.findOneAndDelete({ id });
-      if (!deleted) return res.status(404).json({ error: "User not found" });
+      if (!deleted) return res.status(404).json(apiError("User not found"));
       notifyUserUpdate({ id, deleted: true });
-      return res.json({ message: "User deleted successfully" });
+      return res.json(success(null, "User deleted successfully"));
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ error: "Failed to delete user" });
+      return res.status(500).json(apiError("Failed to delete user"));
     }
   },
 );
@@ -375,28 +382,28 @@ router.post("/users/change-password", authenticate, async (req, res) => {
   if (!currentPassword || !newPassword) {
     return res
       .status(400)
-      .json({ error: "Current password and new password are required" });
+      .json(apiError("Current password and new password are required"));
   }
   if (newPassword.length < 6) {
     return res
       .status(400)
-      .json({ error: "New password must be at least 6 characters long" });
+      .json(apiError("New password must be at least 6 characters long"));
   }
   if (currentPassword === newPassword) {
     return res
       .status(400)
-      .json({ error: "New password must be different from current password" });
+      .json(apiError("New password must be different from current password"));
   }
 
   try {
     const user = await User.findOne({ id: userId });
     if (!user || !user.passwordHash) {
-      return res.status(404).json({ error: "User not found" });
+      return res.status(404).json(apiError("User not found"));
     }
 
     const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
     if (!isMatch) {
-      return res.status(401).json({ error: "Current password is incorrect" });
+      return res.status(401).json(apiError("Current password is incorrect"));
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -404,10 +411,10 @@ router.post("/users/change-password", authenticate, async (req, res) => {
     user.passwordHash = hashedPassword;
     await user.save();
 
-    return res.json({ message: "Password changed successfully" });
+    return res.json(success(null, "Password changed successfully"));
   } catch (error) {
     console.error("[Auth] Change password error:", error);
-    return res.status(500).json({ error: "Failed to change password" });
+    return res.status(500).json(apiError("Failed to change password"));
   }
 });
 
@@ -419,7 +426,7 @@ router.post(
   async (req: Request, res: any) => {
     try {
       if (!req.file) {
-        return res.status(400).json({ error: "No file uploaded" });
+        return res.status(400).json(apiError("No file uploaded"));
       }
       const avatarUrl = `/uploads/${req.file.filename}`;
       const updatedUser = await User.findOneAndUpdate(
@@ -428,11 +435,11 @@ router.post(
         { new: true, projection: { passwordHash: 0 } },
       );
       if (!updatedUser)
-        return res.status(404).json({ error: "User not found" });
-      return res.json({ user: updatedUser, avatarUrl });
+        return res.status(404).json(apiError("User not found"));
+      return res.json(success({ user: updatedUser, avatarUrl }));
     } catch (error) {
       console.error("[POST /users/avatar] Error:", error);
-      return res.status(500).json({ error: "Failed to upload avatar" });
+      return res.status(500).json(apiError("Failed to upload avatar"));
     }
   },
 );

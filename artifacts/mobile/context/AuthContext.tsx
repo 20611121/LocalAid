@@ -3,7 +3,6 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
 } from "react";
 import * as api from "@/lib/api";
@@ -41,12 +40,9 @@ export interface User {
   badges?: string[];
 }
 
-export type ConnectivityStatus = "online" | "offline" | "connecting";
-
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
-  connectivity: ConnectivityStatus;
   login: (email: string, password: string) => Promise<void>;
   register: (
     name: string,
@@ -74,8 +70,6 @@ const MOBILE_ALLOWED_ROLES: UserRole[] = ["citizen", "volunteer", "ngo"];
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [connectivity, setConnectivity] = useState<ConnectivityStatus>("connecting");
-  const recoveryTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // ============================================
   // SESSION RESTORE ON MOUNT
@@ -90,8 +84,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const u = fullSession.user as User;
           setUser(u);
           api.setAuthTokenSync(fullSession.token);
-          setConnectivity("online");
-
           // Validate token in background (don't block UI)
           validateTokenInBackground(fullSession.token);
           return;
@@ -106,8 +98,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (cachedUser && token) {
           setUser(cachedUser);
           api.setAuthTokenSync(token);
-          setConnectivity("online");
-
           // Validate in background
           validateTokenInBackground(token);
           return;
@@ -123,65 +113,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // ============================================
-  // NETWORK STATUS MONITORING
-  // ============================================
-
-  useEffect(() => {
-    const unsubscribe = api.onNetworkChange((online) => {
-      setConnectivity(online ? "online" : "offline");
-    });
-
-    // Check initial health
-    api.checkApiHealth().then((healthy) => {
-      setConnectivity(healthy ? "online" : "offline");
-    });
-
-    return unsubscribe;
-  }, []);
-
-  // ============================================
-  // AUTO-RECOVERY: when API comes back online
-  // ============================================
-
-  useEffect(() => {
-    // Start polling for API recovery when offline
-    if (connectivity === "offline" && user) {
-      recoveryTimerRef.current = setInterval(() => {
-        api.backgroundHealthCheck();
-      }, 10000); // Check every 10 seconds
-    }
-
-    return () => {
-      if (recoveryTimerRef.current) {
-        clearInterval(recoveryTimerRef.current);
-        recoveryTimerRef.current = null;
-      }
-    };
-  }, [connectivity, user]);
-
-  // When connectivity transitions from offline to online, sync data
-  const wasOfflineRef = useRef(false);
-  useEffect(() => {
-    if (connectivity === "online" && wasOfflineRef.current && user) {
-      // API just came back - silently validate token and sync
-      api.backgroundHealthCheck();
-    }
-    wasOfflineRef.current = connectivity === "offline";
-  }, [connectivity, user]);
-
-  // ============================================
   // TOKEN VALIDATION (background, non-blocking)
   // ============================================
 
   async function validateTokenInBackground(token: string) {
     try {
-      const healthy = await api.checkApiHealth();
-      if (healthy) {
-        setConnectivity("online");
-      }
+      await api.checkApiHealth();
     } catch {
       // Don't log out - keep cached session
-      setConnectivity("offline");
     } finally {
       setIsLoading(false);
     }
@@ -193,7 +132,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const normalized = email.toLowerCase();
-    setConnectivity("connecting");
 
     try {
       const response = await api.login({ email: normalized, password });
@@ -208,7 +146,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // INSTANT: Set user immediately (triggers navigation + data fetch)
       setUser(profile);
-      setConnectivity("online");
 
       // BACKGROUND: Persist token + user to secure storage
       Promise.all([
@@ -217,13 +154,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         sessionManager.setFullSession(profile, response.token),
       ]).catch(() => {});
     } catch (error: any) {
-      setConnectivity(api.isOnline() ? "online" : "offline");
-
       // Map errors to user-friendly messages
-      if (error instanceof api.OfflineError) {
-        throw new Error("working_offline");
-      }
-
       const msg = error.message || "";
       if (msg === "Invalid credentials") {
         throw new Error("Invalid email or password. Please try again.");
@@ -247,7 +178,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const register = useCallback(
     async (name: string, email: string, password: string, role: UserRole, phone?: string, district?: string) => {
       const normalized = email.toLowerCase();
-      setConnectivity("connecting");
 
       try {
         const response = await api.register({
@@ -263,7 +193,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!profile.privacy) profile.privacy = DEFAULT_PRIVACY;
 
         setUser(profile);
-        setConnectivity("online");
 
         Promise.all([
           sessionManager.setToken(response.token),
@@ -271,12 +200,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           sessionManager.setFullSession(profile, response.token),
         ]).catch(() => {});
       } catch (error: any) {
-        setConnectivity(api.isOnline() ? "online" : "offline");
-
-        if (error instanceof api.OfflineError) {
-          throw new Error("working_offline");
-        }
-
         throw new Error(error.message || "Registration failed. Please try again.");
       }
     },
@@ -289,12 +212,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     setUser(null);
-    setConnectivity("connecting");
     await Promise.all([
       api.logout(),
       sessionManager.clear(),
     ]);
-    setConnectivity("online");
   }, []);
 
   // ============================================
@@ -348,7 +269,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         isLoading,
-        connectivity,
         login,
         register,
         logout,

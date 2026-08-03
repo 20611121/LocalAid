@@ -81,6 +81,7 @@ export interface Notification {
   title: string;
   message: string;
   read: boolean;
+  data?: Record<string, string>;
   createdAt: string;
 }
 

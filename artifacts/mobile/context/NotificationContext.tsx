@@ -6,24 +6,45 @@ import React, {
   useState,
 } from "react";
 import { Platform } from "react-native";
+import Constants from "expo-constants";
 import { useAuth } from "./AuthContext";
-import { registerPushToken } from "@/lib/api";
+import { registerPushToken, getApiBaseUrl } from "@/lib/api";
+import { connectRealtime, disconnectRealtime, onRealtimeEvent } from "@/lib/realtime";
 
 let Notifications: any = null;
 let Device: any = null;
 
-try {
-  Notifications = require("expo-notifications");
-  Device = require("expo-device");
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: true,
-    }),
+const isExpoGo = Constants.executionEnvironment === "storeClient";
+
+if (!isExpoGo) {
+  try {
+    Notifications = require("expo-notifications");
+    Device = require("expo-device");
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowAlert: true,
+        shouldPlaySound: true,
+        shouldSetBadge: true,
+      }),
+    });
+  } catch {
+    // expo-notifications not installed — push notifications disabled
+  }
+}
+
+// Real-time WebSocket event emitter
+type WsUpdateListener = () => void;
+const wsListeners = new Set<WsUpdateListener>();
+
+export function onWsUpdate(listener: WsUpdateListener): () => void {
+  wsListeners.add(listener);
+  return () => wsListeners.delete(listener);
+}
+
+export function emitWsUpdate() {
+  wsListeners.forEach((l) => {
+    try { l(); } catch {}
   });
-} catch {
-  // expo-notifications not installed — push notifications disabled
 }
 
 interface NotificationContextType {
@@ -50,29 +71,49 @@ export function NotificationProvider({
   useEffect(() => {
     if (!Notifications || !Device) return;
 
-    registerForPushNotifications();
+    try {
+      notificationListener.current =
+        Notifications.addNotificationReceivedListener((notification: any) => {
+          setLastNotification(notification);
+        });
 
-    notificationListener.current =
-      Notifications.addNotificationReceivedListener((notification: any) => {
-        setLastNotification(notification);
-      });
-
-    responseListener.current =
-      Notifications.addNotificationResponseReceivedListener(
-        (response: any) => {
-          // Notification tapped — handled by navigation
-        },
-      );
+      responseListener.current =
+        Notifications.addNotificationResponseReceivedListener(
+          (response: any) => {
+            // Notification tapped — handled by screen navigation
+          },
+        );
+    } catch {}
 
     return () => {
-      if (notificationListener.current)
-        Notifications.removeNotificationSubscription(
-          notificationListener.current,
-        );
-      if (responseListener.current)
-        Notifications.removeNotificationSubscription(responseListener.current);
+      try {
+        if (notificationListener.current)
+          Notifications.removeNotificationSubscription(
+            notificationListener.current,
+          );
+        if (responseListener.current)
+          Notifications.removeNotificationSubscription(responseListener.current);
+      } catch {}
     };
   }, []);
+
+  // Connect real-time WebSocket when user logs in
+  useEffect(() => {
+    if (user) {
+      const baseUrl = getApiBaseUrl().replace("/api", "");
+      connectRealtime(baseUrl, user.id, user.role);
+
+      const unsub = onRealtimeEvent(() => {
+        emitWsUpdate();
+      });
+
+      return () => {
+        unsub();
+        disconnectRealtime();
+      };
+    }
+    return undefined;
+  }, [user?.id, user?.role]);
 
   useEffect(() => {
     if (expoPushToken && user?.id) {
@@ -80,36 +121,36 @@ export function NotificationProvider({
     }
   }, [expoPushToken, user?.id]);
 
-  async function registerForPushNotifications() {
-    if (!Device || !Notifications) return;
-    if (Platform.OS === "web" || !Device.isDevice) {
-      return;
-    }
+  useEffect(() => {
+    if (isExpoGo || !Notifications || !Device) return;
+    if (Platform.OS === "web" || !Device.isDevice) return;
 
-    const { status: existingStatus } =
-      await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
+    (async () => {
+      try {
+        const { status: existingStatus } =
+          await Notifications.getPermissionsAsync();
+        let finalStatus = existingStatus;
 
-    if (existingStatus !== "granted") {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
+        if (existingStatus !== "granted") {
+          const { status } = await Notifications.requestPermissionsAsync();
+          finalStatus = status;
+        }
 
-    if (finalStatus !== "granted") {
-      return;
-    }
+        if (finalStatus !== "granted") return;
 
-    const tokenData = await Notifications.getExpoPushTokenAsync();
-    setExpoPushToken(tokenData.data);
+        const tokenData = await Notifications.getExpoPushTokenAsync();
+        setExpoPushToken(tokenData.data);
 
-    if (Platform.OS === "android") {
-      Notifications.setNotificationChannelAsync("default", {
-        name: "default",
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-      });
-    }
-  }
+        if (Platform.OS === "android") {
+          await Notifications.setNotificationChannelAsync("default", {
+            name: "default",
+            importance: Notifications.AndroidImportance.MAX,
+            vibrationPattern: [0, 250, 250, 250],
+          });
+        }
+      } catch {}
+    })();
+  }, []);
 
   return (
     <NotificationContext.Provider value={{ expoPushToken, lastNotification }}>

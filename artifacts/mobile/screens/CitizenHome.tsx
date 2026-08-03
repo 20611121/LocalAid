@@ -10,6 +10,7 @@ import RequestCard from "@/components/RequestCard";
 import { useAuth } from "@/context/AuthContext";
 import { useData } from "@/context/DataContext";
 import { useColors } from "@/hooks/useColors";
+import { useConnectivity } from "@/hooks/useConnectivity";
 import { useLanguage } from "@/context/LanguageContext";
 
 const QUICK_ACTIONS = [
@@ -55,7 +56,8 @@ export default function CitizenHome() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, connectivity } = useAuth();
+  const { user } = useAuth();
+  const connectivity = useConnectivity();
   const { requests, notifications, campaigns, refreshData } = useData();
   const { t } = useLanguage();
 

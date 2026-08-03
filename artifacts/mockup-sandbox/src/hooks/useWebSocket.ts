@@ -1,65 +1,78 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 
-type WSMessage = {
-  type: string;
-  payload: any;
+type EntityHandler = {
+  entity: string;
+  action: string;
+  handler: (data: any) => void;
 };
 
-type WSCallback = (message: WSMessage) => void;
-
-export function useWebSocket(room: string = "general", onMessage?: WSCallback) {
+export function useWebSocket(
+  handlers?: EntityHandler[],
+) {
   const wsRef = useRef<WebSocket | null>(null);
   const [connected, setConnected] = useState(false);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout>(undefined);
-  const pingIntervalRef = useRef<NodeJS.Timeout>(undefined);
-
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const connect = useCallback(() => {
     try {
-      const apiBase = import.meta.env.VITE_API_URL || "http://localhost:4000";
-      const wsUrl = apiBase.replace(/^http/, "ws") + `/ws?room=${room}`;
-
+      const apiBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") || (typeof window !== "undefined" && window.location?.origin ? `${window.location.origin}` : "http://localhost:4000");
+      const baseUrl = apiBase.replace(/\/api\/?$/, "").replace(/\/$/, "");
+      const userId = (typeof window !== "undefined" && localStorage.getItem("user_id")) || "";
+      const role = (typeof window !== "undefined" && localStorage.getItem("user_role")) || "";
+      const query = new URLSearchParams();
+      if (userId) query.set("userId", userId);
+      if (role) query.set("role", role);
+      const wsUrl = baseUrl.replace(/^http/, "ws") + "/ws?" + query.toString();
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => {
         setConnected(true);
-        // Send ping every 30s to keep alive
-        pingIntervalRef.current = setInterval(() => {
+        pingTimerRef.current = setInterval(() => {
           if (ws.readyState === WebSocket.OPEN) {
             ws.send(JSON.stringify({ type: "ping" }));
           }
-        }, 30000);
+        }, 25000);
       };
 
       ws.onmessage = (event) => {
         try {
-          const msg = JSON.parse(event.data) as WSMessage;
-          if (msg.type === "pong") return; // ignore pong
-          onMessage?.(msg);
+          const msg = JSON.parse(event.data);
+          // Socket.io Engine.IO messages start with a number
+          if (typeof msg === "string" && msg.startsWith("0")) return;
+          if (msg.type === "pong" || msg.type === "connected") return;
+          const payload = msg.payload || {};
+          const entity = msg.type?.split(":")[0] || "unknown";
+          const action = msg.type?.split(":")[1] || "updated";
+          if (handlers) {
+            for (const h of handlers) {
+              if (h.entity === entity && h.action === action) {
+                h.handler(payload);
+              }
+            }
+          }
         } catch {}
       };
 
       ws.onclose = () => {
         setConnected(false);
-        clearInterval(pingIntervalRef.current);
-        // Reconnect after 3 seconds
-        reconnectTimeoutRef.current = setTimeout(connect, 3000);
+        clearInterval(pingTimerRef.current ?? undefined);
+        reconnectTimerRef.current = setTimeout(connect, 3000);
       };
 
       ws.onerror = () => {
         ws.close();
       };
     } catch {
-      // Retry
-      reconnectTimeoutRef.current = setTimeout(connect, 3000);
+      reconnectTimerRef.current = setTimeout(connect, 3000);
     }
-  }, [room, onMessage]);
+  }, [handlers]);
 
   useEffect(() => {
     connect();
     return () => {
-      clearTimeout(reconnectTimeoutRef.current);
-      clearInterval(pingIntervalRef.current);
+      clearTimeout(reconnectTimerRef.current ?? undefined);
+      clearInterval(pingTimerRef.current ?? undefined);
       wsRef.current?.close();
     };
   }, [connect]);

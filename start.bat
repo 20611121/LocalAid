@@ -41,19 +41,16 @@ taskkill /FI "IMAGENAME eq node.exe" /FI "WINDOWTITLE eq *metro*" /F >nul 2>&1
 timeout /t 3 /nobreak >nul
 echo   Ports cleared.
 
-:: Build API server if needed
-echo [2/4] API server...
+:: Build API server
+echo [2/4] Building API server...
 cd /d "%~dp0artifacts\api-server"
-if not exist "dist\index.mjs" (
-    node build.mjs
-    if %ERRORLEVEL% neq 0 (
-        echo [ERROR] API build failed!
-        pause
-        exit /b 1
-    )
-) else (
-    echo   Build up to date.
+node build.mjs
+if %ERRORLEVEL% neq 0 (
+    echo [ERROR] API build failed!
+    pause
+    exit /b 1
 )
+echo   Build complete.
 
 :: Start API server
 start "LocalAid-API" /MIN node --env-file=.env --enable-source-maps dist\index.mjs
@@ -82,12 +79,12 @@ echo.
 
 start http://localhost:5173/dashboard
 
-:: Start Expo in foreground - ALWAYS port 8082, non-interactive
+:: Start Expo in foreground - LAN mode with QR code
 echo ============================================
 echo   Expo - scan QR with Expo Go (port 8082)
 echo ============================================
 cd /d "%~dp0artifacts\mobile"
-npx expo start --host lan --port 8082 --non-interactive
+npx expo start --host lan --port 8082
 
 :: Cleanup on exit
 echo.

@@ -66,25 +66,25 @@ export default function RequestCard({
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "flex-start",
-          marginBottom: 10,
+          marginBottom: 12,
         }}
       >
         <View
           style={{
             flexDirection: "row",
             alignItems: "center",
-            gap: 8,
+            gap: 10,
             flex: 1,
           }}
         >
           <View
             style={{
-              backgroundColor: colors.primary + "15",
-              borderRadius: 10,
-              padding: 8,
+              backgroundColor: colors.primary + "10",
+              borderRadius: 12,
+              padding: 10,
             }}
           >
-            <Feather name={icon as any} size={16} color={colors.primary} />
+            <Feather name={icon as any} size={18} color={colors.primary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text
@@ -93,6 +93,7 @@ export default function RequestCard({
                 fontWeight: "600",
                 color: colors.foreground,
                 fontFamily: "Inter_600SemiBold",
+                letterSpacing: 0.1,
               }}
               numberOfLines={1}
             >
@@ -103,6 +104,7 @@ export default function RequestCard({
                 fontSize: 12,
                 color: colors.mutedForeground,
                 fontFamily: "Inter_400Regular",
+                marginTop: 2,
               }}
             >
               {CATEGORY_LABELS[request.category]} · {timeAgo(request.createdAt)}
@@ -118,7 +120,7 @@ export default function RequestCard({
             fontSize: 13,
             color: colors.mutedForeground,
             lineHeight: 18,
-            marginBottom: 10,
+            marginBottom: 12,
             fontFamily: "Inter_400Regular",
           }}
           numberOfLines={2}
@@ -143,10 +145,10 @@ export default function RequestCard({
             flexShrink: 1,
           }}
         >
-          <Feather name="map-pin" size={11} color={colors.mutedForeground} />
+          <Feather name="map-pin" size={12} color={colors.mutedForeground} />
           <Text
             style={{
-              fontSize: 11,
+              fontSize: 12,
               color: colors.mutedForeground,
               fontFamily: "Inter_400Regular",
             }}
@@ -168,12 +170,16 @@ export default function RequestCard({
               alignItems: "center",
               gap: 4,
               backgroundColor: colors.primary + "10",
-              borderRadius: 8,
+              borderRadius: 10,
               paddingHorizontal: 10,
               paddingVertical: 5,
             }}
           >
-            <Ionicons name="chatbubble-outline" size={13} color={colors.primary} />
+            <Ionicons
+              name="chatbubble-outline"
+              size={13}
+              color={colors.primary}
+            />
             <Text
               style={{
                 fontSize: 11,

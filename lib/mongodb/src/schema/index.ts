@@ -123,9 +123,37 @@ const NotificationSchema = new mongoose.Schema(
     title: { type: String, required: true },
     message: { type: String, required: true },
     read: { type: Boolean, default: false },
+    data: { type: mongoose.Schema.Types.Mixed, default: null },
   },
   { timestamps: true },
 );
+
+const ChatMessageSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, unique: true },
+    taskId: { type: String, required: true },
+    senderId: { type: String, required: true },
+    senderName: { type: String, required: true },
+    senderRole: { type: String, required: true },
+    content: { type: String, required: true },
+    timestamp: { type: String, required: true },
+    read: { type: Boolean, default: false },
+  },
+  { timestamps: true },
+);
+
+const PushTokenSchema = new mongoose.Schema(
+  {
+    token: { type: String, required: true, unique: true },
+    userId: { type: String, required: true },
+    platform: { type: String, default: "unknown" },
+    createdAt: { type: String, default: () => new Date().toISOString() },
+  },
+  { timestamps: true },
+);
+
+NotificationSchema.index({ userId: 1, createdAt: -1 });
+NotificationSchema.index({ userId: 1, read: 1 });
 
 UserSchema.index({ role: 1 });
 UserSchema.index({ role: 1, createdAt: -1 });
@@ -140,7 +168,16 @@ CampaignSchema.index({ status: 1 });
 CampaignSchema.index({ status: 1, eventDate: 1 });
 CampaignSchema.index({ "participants.userId": 1 });
 
+ChatMessageSchema.index({ taskId: 1 });
+ChatMessageSchema.index({ taskId: 1, timestamp: 1 });
+ChatMessageSchema.index({ senderId: 1 });
+
+PushTokenSchema.index({ userId: 1 });
+PushTokenSchema.index({ token: 1 });
+
 export const User = mongoose.model("User", UserSchema);
 export const Request = mongoose.model("Request", RequestSchema);
 export const Campaign = mongoose.model("Campaign", CampaignSchema);
 export const Notification = mongoose.model("Notification", NotificationSchema);
+export const ChatMessage = mongoose.model("ChatMessage", ChatMessageSchema);
+export const PushToken = mongoose.model("PushToken", PushTokenSchema);

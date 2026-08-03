@@ -19,35 +19,35 @@ import { UserRole, useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
 import { useLanguage } from "@/context/LanguageContext";
 
-function validateEmail(email: string): string | null {
+function validateEmail(email: string, t: (key: string) => string): string | null {
   const trimmed = email.trim().toLowerCase();
-  if (!trimmed) return "Email is required";
+  if (!trimmed) return t("register.emailRequired");
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(trimmed)) return "Please enter a valid email address";
+  if (!emailRegex.test(trimmed)) return t("register.emailInvalid");
   return null;
 }
 
-function validatePhone(phone: string): string | null {
+function validatePhone(phone: string, t: (key: string) => string): string | null {
   const trimmed = phone.trim();
-  if (!trimmed) return "Phone number is required";
+  if (!trimmed) return t("register.phoneRequired");
   const phoneRegex = /^\+?[\d]{7,15}$/;
-  if (!phoneRegex.test(trimmed)) return "Please enter a valid phone number";
+  if (!phoneRegex.test(trimmed)) return t("register.phoneInvalid");
   return null;
 }
 
-function validatePassword(pw: string): string | null {
-  if (!pw) return "Password is required";
-  if (pw.length < 8) return "Password must be at least 8 characters";
-  if (!/[A-Z]/.test(pw)) return "Password must contain at least one uppercase letter";
-  if (!/[a-z]/.test(pw)) return "Password must contain at least one lowercase letter";
-  if (!/[0-9]/.test(pw)) return "Password must contain at least one number";
-  if (!/[!@#$%^&*(),.?":{}|<>]/.test(pw)) return "Password must contain at least one special character";
+function validatePassword(pw: string, t: (key: string) => string): string | null {
+  if (!pw) return t("register.passwordRequired");
+  if (pw.length < 8) return t("register.passwordMin");
+  if (!/[A-Z]/.test(pw)) return t("register.passwordUppercase");
+  if (!/[a-z]/.test(pw)) return t("register.passwordLowercase");
+  if (!/[0-9]/.test(pw)) return t("register.passwordNumber");
+  if (!/[!@#$%^&*(),.?":{}|<>]/.test(pw)) return t("register.passwordSpecial");
   return null;
 }
 
-function validateName(name: string): string | null {
-  if (!name.trim()) return "Full name is required";
-  if (name.trim().length < 2) return "Name must be at least 2 characters";
+function validateName(name: string, t: (key: string) => string): string | null {
+  if (!name.trim()) return t("register.nameRequired");
+  if (name.trim().length < 2) return t("register.nameMin");
   return null;
 }
 
@@ -67,13 +67,13 @@ export default function RegisterScreen() {
     {
       value: "citizen",
       labelKey: "citizen",
-      description: t("dontHaveAcc"),
+      description: t("citizenDesc"),
       icon: "user",
     },
     {
       value: "volunteer",
       labelKey: "volunteer",
-      description: t("signUp"),
+      description: t("volunteerDesc"),
       icon: "heart",
     },
   ];
@@ -96,16 +96,16 @@ export default function RegisterScreen() {
   });
 
   const showError = (message: string) => {
-    setModalConfig({ visible: true, title: "Error", message, type: "error" });
+    setModalConfig({ visible: true, title: t("error"), message, type: "error" });
   };
 
   const handleNext = () => {
     const newErrors: Record<string, string> = {};
-    const nameErr = validateName(name);
-    const emailErr = validateEmail(email);
-    const phoneErr = validatePhone(phone);
-    const districtErr = !district.trim() ? "District is required" : null;
-    const pwErr = validatePassword(password);
+    const nameErr = validateName(name, t);
+    const emailErr = validateEmail(email, t);
+    const phoneErr = validatePhone(phone, t);
+    const districtErr = !district.trim() ? t("register.districtRequired") : null;
+    const pwErr = validatePassword(password, t);
 
     if (nameErr) newErrors.name = nameErr;
     if (emailErr) newErrors.email = emailErr;
@@ -120,7 +120,7 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     if (!selectedRole) {
-      showError("Please select your role.");
+      showError(t("register.roleRequired"));
       return;
     }
     setLoading(true);
@@ -139,24 +139,24 @@ export default function RegisterScreen() {
       if (msg === "working_offline") {
         setModalConfig({
           visible: true,
-          title: "Working Offline",
-          message: "Registration requires a connection to the server. Please check your internet and try again.",
+          title: t("loginError.offline"),
+          message: t("register.offlineDesc"),
           type: "error",
         });
       } else if (msg.includes("already exists") || msg.includes("already registered")) {
         setModalConfig({
           visible: true,
-          title: "Account Exists",
+          title: t("register.accountExists"),
           message: msg.includes("phone")
-            ? "This phone number is already registered. Please use a different number."
-            : "An account with this email already exists. Please try logging in instead.",
+            ? t("register.phoneExists")
+            : t("register.emailExists"),
           type: "error",
         });
       } else {
         setModalConfig({
           visible: true,
-          title: "Registration Failed",
-          message: msg || "Could not complete registration. Please check your connection and try again.",
+          title: t("register.failed"),
+          message: msg || t("register.failedDesc"),
           type: "error",
         });
       }
@@ -313,28 +313,28 @@ export default function RegisterScreen() {
               <View style={{ gap: 16, marginTop: 8 }}>
                 {renderInput(t("fullName"), name, setName, {
                   key: "name",
-                  placeholder: "Your Name",
+                  placeholder: t("register.namePlaceholder"),
                 })}
                 {renderInput(t("email"), email, setEmail, {
                   key: "email",
-                  placeholder: "your@email.com",
+                  placeholder: t("register.emailPlaceholder"),
                   keyboardType: "email-address",
                   autoCapitalize: "none",
                 })}
                 {renderInput(t("phone"), phone, setPhone, {
                   key: "phone",
-                  placeholder: "+977XXXXXXXXX",
+                  placeholder: t("register.phonePlaceholder"),
                   keyboardType: "phone-pad",
                   autoCapitalize: "none",
                 })}
                 {renderInput(t("district"), district, setDistrict, {
                   key: "district",
-                  placeholder: "e.g. Kathmandu",
+                  placeholder: t("register.districtPlaceholder"),
                   autoCapitalize: "words",
                 })}
                 {renderInput(t("password"), password, setPassword, {
                   key: "password",
-                  placeholder: "Min. 8 characters",
+                  placeholder: t("register.passwordPlaceholder"),
                   secure: true,
                   autoCapitalize: "none",
                 })}
