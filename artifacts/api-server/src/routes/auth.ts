@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import { User } from "@workspace/mongodb";
 import { createUserDisplayId, withDisplayId } from "../lib/display-id.js";
 import { success, created, error as apiError } from "../lib/response.js";
+import { logger } from "../lib/logger.js";
 
 const router: IRouter = Router();
 
@@ -24,7 +25,7 @@ const registerSchema = z.object({
   phone: z.string().min(1, "Phone number is required"),
   district: z.string().min(1, "District is required"),
   role: z
-    .enum(["citizen", "volunteer", "ngo", "admin", "superadmin"])
+    .enum(["citizen", "volunteer", "ngo"])
     .default("citizen"),
 });
 
@@ -103,11 +104,11 @@ router.post("/auth/register", async (req, res) => {
     });
 
     const userObj = { ...createdUser };
-    delete userObj.passwordHash;
+    delete (userObj as { passwordHash?: string }).passwordHash;
 
     return res.status(201).json(created({ token, user: withDisplayId(userObj) }));
   } catch (error) {
-    console.error(error);
+    logger.error({ err: error }, "[Auth] Registration error");
     return res.status(500).json(apiError("Registration failed"));
   }
 });
@@ -163,11 +164,11 @@ router.post("/auth/login", async (req, res) => {
     });
 
     const userObj = user.toObject ? user.toObject() : { ...user };
-    delete userObj.passwordHash;
+    delete (userObj as { passwordHash?: string }).passwordHash;
 
     return res.json(success({ token, user: withDisplayId(userObj) }));
   } catch (error) {
-    console.error("[Auth] Login error:", error);
+    logger.error({ err: error }, "[Auth] Login error");
     return res.status(500).json(apiError("Login failed"));
   }
 });

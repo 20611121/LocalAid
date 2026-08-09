@@ -8,7 +8,7 @@ import React, {
 import { Platform } from "react-native";
 import Constants from "expo-constants";
 import { useAuth } from "./AuthContext";
-import { registerPushToken, getApiBaseUrl } from "@/lib/api";
+import { registerPushToken, getApiBaseUrl, getAuthTokenSync } from "@/lib/api";
 import { connectRealtime, disconnectRealtime, onRealtimeEvent } from "@/lib/realtime";
 
 let Notifications: any = null;
@@ -101,7 +101,8 @@ export function NotificationProvider({
   useEffect(() => {
     if (user) {
       const baseUrl = getApiBaseUrl().replace("/api", "");
-      connectRealtime(baseUrl, user.id, user.role);
+      const token = getAuthTokenSync();
+      connectRealtime(baseUrl, user.id, user.role, token ?? undefined);
 
       const unsub = onRealtimeEvent(() => {
         emitWsUpdate();

@@ -1,12 +1,17 @@
 import { Server as HttpServer } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import mongoose from "mongoose";
+import jwt from "jsonwebtoken";
 import { isMongoConnected } from "@workspace/mongodb";
+import { logger } from "./logger.js";
 
 interface WSMessage {
   type: string;
   payload: any;
 }
+
+// auth.ts throws at startup if JWT_SECRET is missing, so this is safe to cast.
+const JWT_SECRET = process.env.JWT_SECRET as string;
 
 class RealtimeManager {
   private wss: WebSocketServer | null = null;
@@ -18,8 +23,29 @@ class RealtimeManager {
 
     this.wss.on("connection", (ws, req) => {
       const url = new URL(req.url || "", `http://${req.headers.host}`);
-      const userId = url.searchParams.get("userId") || "";
-      const role = url.searchParams.get("role") || "";
+      const token = url.searchParams.get("token") || "";
+
+      // Verify the connection is backed by a valid session before subscribing.
+      if (!token) {
+        ws.close(4001, "Missing auth token");
+        return;
+      }
+      let payload: { id?: string; role?: string };
+      try {
+        payload = jwt.verify(token, JWT_SECRET) as { id?: string; role?: string };
+        if (!payload.id) {
+          ws.close(4001, "Invalid auth token");
+          return;
+        }
+      } catch {
+        ws.close(4001, "Invalid auth token");
+        return;
+      }
+
+      // Identity is taken from the verified token, never from query params,
+      // so a user cannot subscribe to another user's personal room.
+      const userId = payload.id;
+      const role = payload.role || "";
 
       this.allClients.add(ws);
 
@@ -135,6 +161,19 @@ export const realtimeManager = new RealtimeManager();
 
 let changeStreamsStarted = false;
 
+const activeStreams = new Set<mongoose.mongo.ChangeStream>();
+
+function closeActiveStreams() {
+  activeStreams.forEach((stream) => {
+    try {
+      stream.close();
+    } catch {
+      // best effort
+    }
+  });
+  activeStreams.clear();
+}
+
 export function startChangeStreams() {
   if (changeStreamsStarted) return;
   changeStreamsStarted = true;
@@ -145,6 +184,10 @@ export function startChangeStreams() {
       return;
     }
 
+    // Ensure a single set of watchers at a time. On reconnect the previous
+    // streams are closed to avoid duplicate broadcasts and leaked cursors.
+    closeActiveStreams();
+
     const db = mongoose.connection.db;
     const collections = ["requests", "campaigns", "users", "notifications", "chatmessages"];
 
@@ -152,6 +195,7 @@ export function startChangeStreams() {
       try {
         const collection = db.collection(name);
         const changeStream = collection.watch([], { fullDocument: "updateLookup" });
+        activeStreams.add(changeStream);
 
         const entityMap: Record<string, string> = {
           requests: "request",
@@ -172,10 +216,12 @@ export function startChangeStreams() {
           realtimeManager.broadcast(entity, action, doc);
         });
 
-        changeStream.on("error", () => {
+        changeStream.on("error", (err) => {
+          logger.error({ err }, "[Realtime] Change stream error on " + name);
           setTimeout(watch, 5000);
         });
-      } catch {
+      } catch (err) {
+        logger.error({ err }, "[Realtime] Failed to watch " + name);
         setTimeout(watch, 5000);
       }
     }

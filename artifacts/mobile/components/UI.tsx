@@ -268,15 +268,15 @@ export function Badge({ label, variant = "default", size = "sm" }: BadgeProps) {
   const getBadgeColors = (): { bg: string; text: string } => {
     switch (variant) {
       case "success":
-        return { bg: "#DCFCE7", text: colors.success };
+        return { bg: colors.success + "20", text: colors.success };
       case "warning":
-        return { bg: "#FEF3C7", text: colors.warning };
+        return { bg: colors.warning + "20", text: colors.warning };
       case "error":
-        return { bg: "#FEE2E2", text: colors.destructive };
+        return { bg: colors.destructive + "20", text: colors.destructive };
       case "info":
-        return { bg: "#D1FAE5", text: colors.info };
+        return { bg: colors.info + "20", text: colors.info };
       case "accent":
-        return { bg: "#D1FAE5", text: colors.accent };
+        return { bg: colors.accent + "20", text: colors.accent };
       case "overlay":
         return {
           bg: colors.primaryForeground + "20",
@@ -368,7 +368,7 @@ export function Avatar({ name, size = 40, uri, role }: AvatarProps) {
       ) : (
         <Text
           style={{
-            color: "#FFFFFF",
+            color: colors.primaryForeground,
             fontSize: Math.max(size * 0.38, 12),
             fontWeight: "800",
             fontFamily: "Inter_800ExtraBold",

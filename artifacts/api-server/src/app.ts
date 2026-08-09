@@ -21,16 +21,21 @@ const allowedOrigins = (process.env.CORS_ORIGINS || "*")
   .map((o) => o.trim())
   .filter(Boolean);
 
+const useWildcard = allowedOrigins.includes("*");
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+      if (!origin || useWildcard || allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
         callback(new Error("Not allowed by CORS"));
       }
     },
-    credentials: true,
+    // A reflected `Access-Control-Allow-Origin: *` cannot be combined with
+    // credentials. When a wildcard is configured we disable credentials
+    // (clients authenticate via the Authorization header, not cookies).
+    credentials: !useWildcard,
   }),
 );
 app.use(helmet());
@@ -41,7 +46,7 @@ app.use(helmet());
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: process.env.NODE_ENV === "production" ? 30 : 1000,
   handler: (_req, res) => {
     res
       .status(429)
@@ -53,7 +58,7 @@ const loginLimiter = rateLimit({
 
 const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: process.env.NODE_ENV === "production" ? 100 : 500,
+  max: process.env.NODE_ENV === "production" ? 100 : 5000,
   handler: (_req, res) => {
     res
       .status(429)

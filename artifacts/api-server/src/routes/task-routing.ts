@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { User } from "@workspace/mongodb";
 import { authenticate } from "../middlewares/auth.js";
+import { authorizeNgoAdmin } from "../middlewares/authorize.js";
 import { success, error as apiError } from "../lib/response.js";
 
 const router: IRouter = Router();
@@ -181,6 +182,6 @@ const autoRouteTask = async (req: any, res: any) => {
   }
 };
 
-router.post("/tasks/auto-route", authenticate, autoRouteTask);
+router.post("/tasks/auto-route", authenticate, authorizeNgoAdmin(), autoRouteTask);
 
 export default router;

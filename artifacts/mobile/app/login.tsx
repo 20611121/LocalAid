@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
@@ -271,7 +271,7 @@ export default function LoginScreen() {
           </View>
 
           {DEMO_ACCOUNTS.length > 0 && (
-            <View style={styles.demoSection}>
+            <View style={[styles.demoSection, { borderColor: colors.border }]}>
               <View
                 style={{
                   flexDirection: "row",
@@ -443,7 +443,6 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#DDE5DF",
     borderStyle: "dashed",
   },
 });

@@ -3,6 +3,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import * as api from "@/lib/api";
@@ -70,6 +71,16 @@ const MOBILE_ALLOWED_ROLES: UserRole[] = ["citizen", "volunteer", "ngo"];
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // Serializes session writes so logout can wait for in-flight persists
+  // before clearing storage (prevents a stale write resurrecting a session).
+  const persistChainRef = useRef<Promise<void>>(Promise.resolve());
+
+  const queuePersist = useCallback((write: () => Promise<void>) => {
+    persistChainRef.current = persistChainRef.current
+      .then(write)
+      .catch(() => {});
+    return persistChainRef.current;
+  }, []);
 
   // ============================================
   // SESSION RESTORE ON MOUNT
@@ -147,12 +158,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // INSTANT: Set user immediately (triggers navigation + data fetch)
       setUser(profile);
 
-      // BACKGROUND: Persist token + user to secure storage
-      Promise.all([
-        sessionManager.setToken(response.token),
-        sessionManager.setUser(profile),
-        sessionManager.setFullSession(profile, response.token),
-      ]).catch(() => {});
+      // BACKGROUND: Persist token + user to secure storage, serialized so a
+      // logout that starts meanwhile waits for this write to finish before
+      // clearing storage.
+      queuePersist(() =>
+        Promise.all([
+          sessionManager.setToken(response.token),
+          sessionManager.setUser(profile),
+          sessionManager.setFullSession(profile, response.token),
+        ]).then(() => undefined),
+      );
     } catch (error: any) {
       // Map errors to user-friendly messages
       const msg = error.message || "";
@@ -194,11 +209,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         setUser(profile);
 
-        Promise.all([
-          sessionManager.setToken(response.token),
-          sessionManager.setUser(profile),
-          sessionManager.setFullSession(profile, response.token),
-        ]).catch(() => {});
+        queuePersist(() =>
+          Promise.all([
+            sessionManager.setToken(response.token),
+            sessionManager.setUser(profile),
+            sessionManager.setFullSession(profile, response.token),
+          ]).then(() => undefined),
+        );
       } catch (error: any) {
         throw new Error(error.message || "Registration failed. Please try again.");
       }
@@ -214,8 +231,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     await Promise.all([
       api.logout(),
-      sessionManager.clear(),
+      persistChainRef.current,
     ]);
+    await sessionManager.clear();
   }, []);
 
   // ============================================

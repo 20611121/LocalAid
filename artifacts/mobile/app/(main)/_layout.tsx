@@ -1,12 +1,13 @@
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { BlurView } from "expo-blur";
 import { Tabs, useRouter } from "expo-router";
 import React, { useEffect } from "react";
-import { Platform, StyleSheet, View, useColorScheme } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { useTheme } from "@/context/ThemeContext";
 
 type TabConfig = {
   name: string;
@@ -56,8 +57,7 @@ const ALL_SCREENS = [
 export default function MainTabLayout() {
   const { user, isLoading } = useAuth();
   const colors = useColors();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const { isDark } = useTheme();
   const isIOS = Platform.OS === "ios";
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -71,7 +71,7 @@ export default function MainTabLayout() {
 
   const activeTabs = user?.role === "volunteer" ? VOLUNTEER_TABS : CITIZEN_TABS;
 
-  const activeTabNames = activeTabs.map((t) => t.name);
+  const activeTabNames = activeTabs.map((tab) => tab.name);
 
   return (
     <Tabs

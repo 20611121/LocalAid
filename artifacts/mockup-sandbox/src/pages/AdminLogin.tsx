@@ -46,15 +46,11 @@ export default function AdminLogin() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    console.debug(
-      `[AdminLogin] Login attempt: ${email.includes("@") ? email : "username:" + email}`,
-    );
     try {
       const data = await login(email, password);
 
       const role = data.user?.role;
       if (!role || !ADMIN_ROLES.includes(role)) {
-        console.warn(`[AdminLogin] Access denied for role: ${role}`);
         setToken(null);
 
         let errorMsg = t("login.accessDenied");
@@ -71,9 +67,6 @@ export default function AdminLogin() {
         return;
       }
 
-      console.debug(
-        `[AdminLogin] Login successful: ${data.user.email} (${role})`,
-      );
       localStorage.setItem("user_role", role);
       localStorage.setItem("user_name", data.user.name);
       if (data.user.id) localStorage.setItem("user_id", data.user.id);

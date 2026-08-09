@@ -59,6 +59,8 @@ const RequestSchema = new mongoose.Schema(
     category: { type: String, required: true },
     urgency: { type: Number, default: 3 },
     status: { type: String, default: "submitted" },
+    completedAt: String,
+    finishedAt: String,
     district: String,
     address: String,
     location: {
@@ -91,6 +93,8 @@ const CampaignSchema = new mongoose.Schema(
     description: { type: String, required: true },
     category: String,
     status: { type: String, default: "draft" },
+    finishedAt: String,
+    completedAt: String,
     tags: [String],
     district: String,
     location: {
@@ -162,15 +166,19 @@ UserSchema.index({ accountStatus: 1 });
 RequestSchema.index({ status: 1 });
 RequestSchema.index({ status: 1, createdAt: -1 });
 RequestSchema.index({ citizenId: 1 });
+RequestSchema.index({ citizenId: 1, createdAt: -1 });
 RequestSchema.index({ assignedVolunteerId: 1 });
+RequestSchema.index({ assignedVolunteerId: 1, createdAt: -1 });
 
 CampaignSchema.index({ status: 1 });
 CampaignSchema.index({ status: 1, eventDate: 1 });
+CampaignSchema.index({ ngoId: 1, createdAt: -1 });
 CampaignSchema.index({ "participants.userId": 1 });
 
 ChatMessageSchema.index({ taskId: 1 });
 ChatMessageSchema.index({ taskId: 1, timestamp: 1 });
 ChatMessageSchema.index({ senderId: 1 });
+ChatMessageSchema.index({ timestamp: 1 });
 
 PushTokenSchema.index({ userId: 1 });
 PushTokenSchema.index({ token: 1 });

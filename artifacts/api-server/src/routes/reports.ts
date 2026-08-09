@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import mongoose from "mongoose";
 import { User } from "@workspace/mongodb";
 import { authenticate } from "../middlewares/auth.js";
+import { authorizeNgoAdmin } from "../middlewares/authorize.js";
 import { success, error as apiError } from "../lib/response.js";
 
 const router: IRouter = Router();
@@ -187,6 +188,6 @@ const getImpactReport = async (req: any, res: any) => {
   }
 };
 
-router.get("/reports/impact", authenticate, getImpactReport);
+router.get("/reports/impact", authenticate, authorizeNgoAdmin(), getImpactReport);
 
 export default router;

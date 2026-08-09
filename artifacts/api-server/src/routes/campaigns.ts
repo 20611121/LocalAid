@@ -15,6 +15,7 @@ const VALID_CAMPAIGN_STATUSES = [
   "ongoing",
   "active",
   "completed",
+  "FINISHED",
   "cancelled",
 ] as const;
 
@@ -189,18 +190,23 @@ router.put(
       }
 
       const updatedData: any = { ...parsed.data };
-      // Normalize "FINISHED" → "completed"
-      if (updatedData.status === "FINISHED") {
-        updatedData.status = "completed";
-      }
-      if (updatedData.status === "completed" && existing.status !== "completed") {
+      // Treat "FINISHED" as a completed status so it is stored verbatim
+      const isFinishedStatus = ["completed", "FINISHED"].includes(
+        updatedData.status,
+      );
+      const wasAlreadyFinished = ["completed", "FINISHED"].includes(
+        existing.status,
+      );
+      if (isFinishedStatus && !wasAlreadyFinished) {
         updatedData.finishedAt = new Date().toISOString();
+        updatedData.completedAt = updatedData.finishedAt;
       } else if (
         updatedData.status &&
-        updatedData.status !== "completed" &&
-        existing.status === "completed"
+        !isFinishedStatus &&
+        wasAlreadyFinished
       ) {
         updatedData.finishedAt = "";
+        updatedData.completedAt = "";
       }
 
       const updatedCampaign = await Campaign.findOneAndUpdate(
@@ -407,7 +413,7 @@ router.get("/campaigns/:id/participants", authenticate, async (req, res) => {
           inProgress: volunteerTasks.filter(
             (t: any) => t.status === "accepted" || t.status === "in_progress",
           ).length,
-          completed: volunteerTasks.filter((t: any) => ["completed", "resolved"].includes(t.status))
+          completed: volunteerTasks.filter((t: any) => ["completed", "resolved", "FINISHED"].includes(t.status))
             .length,
           finished: 0,
         };

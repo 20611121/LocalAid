@@ -26,6 +26,9 @@ config.resolver.nodeModulesPaths = [
 // Use half the CPU cores to prevent system overload
 config.maxWorkers = Math.max(2, Math.floor(os.cpus().length / 2));
 
+// Inline module requires so startup doesn't evaluate unused modules
+config.transformer.inlineRequires = true;
+
 // Skip .babelrc lookup (babel.config.js is used instead)
 config.transformer.enableBabelRCLookup = false;
 

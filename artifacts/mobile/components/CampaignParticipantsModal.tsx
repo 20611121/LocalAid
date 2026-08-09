@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import React, { useEffect, useState } from "react";
 import {
   Modal,
@@ -180,7 +180,7 @@ export default function CampaignParticipantsModal({
             ) : (
               filtered.map((p, idx) => (
                 <View
-                  key={idx}
+                  key={p.user?.id ?? `${p.joinedAt}-${idx}`}
                   style={[
                     styles.card,
                     {

@@ -312,9 +312,9 @@ const startServer = async () => {
           await ensureDemoUsers();
         }
       } catch (mongoError) {
-        console.error("[MongoDB] Background connection error:", mongoError);
+        logger.error({ err: mongoError }, "[MongoDB] Background connection error");
       }
-    })().catch(console.error);
+    })().catch((err) => logger.error({ err }, "[MongoDB] Startup error"));
   } catch (err) {
     logger.error({ err }, "Failed to start server");
     process.exit(1);

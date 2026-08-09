@@ -6,6 +6,7 @@ import {
   setupUser,
   jsonHeaders,
   uniqueSuffix,
+  dataOf,
 } from "../helpers.js";
 
 describe("Auth Routes", () => {
@@ -24,13 +25,14 @@ describe("Auth Routes", () => {
       });
 
       expect(status).toBe(201);
-      expect(body.token).toBeDefined();
-      expect(body.user).toBeDefined();
-      expect(body.user.email).toBe(citizenEmail);
-      expect(body.user.role).toBe("citizen");
-      expect(body.user.id).toBeDefined();
-      expect(body.user.passwordHash).toBeUndefined();
-      citizenToken = body.token;
+      const data = dataOf(body);
+      expect(data.token).toBeDefined();
+      expect(data.user).toBeDefined();
+      expect(data.user.email).toBe(citizenEmail);
+      expect(data.user.role).toBe("citizen");
+      expect(data.user.id).toBeDefined();
+      expect(data.user.passwordHash).toBeUndefined();
+      citizenToken = data.token;
     });
 
     it("returns 409 for duplicate email", async () => {
@@ -99,7 +101,7 @@ describe("Auth Routes", () => {
       });
 
       expect(status).toBe(201);
-      expect(body.user.role).toBe("volunteer");
+      expect(dataOf(body).user.role).toBe("volunteer");
     });
 
     it("registers with optional username", async () => {
@@ -112,7 +114,7 @@ describe("Auth Routes", () => {
       });
 
       expect(status).toBe(201);
-      expect(body.user.username).toBe(`authuname${suffix}`);
+      expect(dataOf(body).user.username).toBe(`authuname${suffix}`);
     });
 
     it("returns 409 for duplicate username", async () => {
@@ -142,11 +144,12 @@ describe("Auth Routes", () => {
       const { status, body } = await loginUser(citizenEmail, citizenPassword);
 
       expect(status).toBe(200);
-      expect(body.token).toBeDefined();
-      expect(body.user).toBeDefined();
-      expect(body.user.email).toBe(citizenEmail);
-      expect(body.user.role).toBe("citizen");
-      expect(body.user.passwordHash).toBeUndefined();
+      const data = dataOf(body);
+      expect(data.token).toBeDefined();
+      expect(data.user).toBeDefined();
+      expect(data.user.email).toBe(citizenEmail);
+      expect(data.user.role).toBe("citizen");
+      expect(data.user.passwordHash).toBeUndefined();
     });
 
     it("returns 401 for wrong password", async () => {
@@ -202,7 +205,7 @@ describe("Auth Routes", () => {
       });
 
       expect(status).toBe(200);
-      expect(body.token).toBeDefined();
+      expect(dataOf(body).token).toBeDefined();
     });
 
     it("returns 401 for wrong username", async () => {

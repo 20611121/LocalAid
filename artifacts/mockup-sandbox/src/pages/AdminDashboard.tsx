@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTheme } from "next-themes";
 import {
@@ -145,16 +145,22 @@ export default function AdminDashboard() {
     fetchDashboard();
   }, [fetchDashboard]);
 
-  const handlers = [
-    { entity: "request", action: "updated", handler: useCallback(() => fetchDashboard(), [fetchDashboard]) },
-    { entity: "request", action: "created", handler: useCallback(() => fetchDashboard(), [fetchDashboard]) },
-    { entity: "request", action: "deleted", handler: useCallback(() => fetchDashboard(), [fetchDashboard]) },
-    { entity: "campaign", action: "updated", handler: useCallback(() => fetchDashboard(), [fetchDashboard]) },
-    { entity: "campaign", action: "created", handler: useCallback(() => fetchDashboard(), [fetchDashboard]) },
-    { entity: "campaign", action: "deleted", handler: useCallback(() => fetchDashboard(), [fetchDashboard]) },
-    { entity: "user", action: "updated", handler: useCallback(() => fetchDashboard(), [fetchDashboard]) },
-    { entity: "activity", action: "new", handler: useCallback(() => fetchDashboard(), [fetchDashboard]) },
-  ];
+  const refresh = useCallback(() => fetchDashboard(), [fetchDashboard]);
+
+  // Stable handler list so useWebSocket does not reconnect on every render.
+  const handlers = useMemo(
+    () => [
+      { entity: "request", action: "updated", handler: refresh },
+      { entity: "request", action: "created", handler: refresh },
+      { entity: "request", action: "deleted", handler: refresh },
+      { entity: "campaign", action: "updated", handler: refresh },
+      { entity: "campaign", action: "created", handler: refresh },
+      { entity: "campaign", action: "deleted", handler: refresh },
+      { entity: "user", action: "updated", handler: refresh },
+      { entity: "activity", action: "new", handler: refresh },
+    ],
+    [refresh],
+  );
 
   const { connected: wsConnected } = useWebSocket(handlers);
 
@@ -165,13 +171,11 @@ export default function AdminDashboard() {
   }, [accessibleSections, defaultSection, section]);
 
   const handleLogout = () => {
-    console.debug("[AdminDashboard] Logging out - clearing auth state...");
     api.setToken(null);
     localStorage.removeItem("user_role");
     localStorage.removeItem("user_name");
     localStorage.removeItem("user_id");
     navigate("/", { replace: true });
-    console.debug("[AdminDashboard] Logout complete - redirected to login");
   };
 
   const sectionTitle =

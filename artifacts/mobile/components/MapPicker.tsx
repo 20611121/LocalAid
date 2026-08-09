@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useColors } from "@/hooks/useColors";
 import { useLanguage } from "@/context/LanguageContext";
@@ -18,17 +18,9 @@ const KATHMANDU_REGION = {
   longitudeDelta: 0.05,
 };
 
-let MapView: any = null;
-let Marker: any = null;
-let mapsAvailable = false;
-
-try {
-  const maps = require("react-native-maps");
-  MapView = maps.default || maps.MapView;
-  Marker = maps.Marker;
-  if (MapView) mapsAvailable = true;
-} catch {
-  // react-native-maps not available (e.g. Expo Go) - use fallback
+interface LazyMaps {
+  MapView: any;
+  Marker: any;
 }
 
 function MapFallback({
@@ -95,8 +87,27 @@ export default function MapPicker({
       ? { latitude, longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 }
       : KATHMANDU_REGION,
   );
+  const [maps, setMaps] = useState<LazyMaps | null>(null);
 
-  if (!mapsAvailable || !MapView || !Marker) {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const mod: any = await import("react-native-maps");
+        if (cancelled) return;
+        const MapView = mod.default || mod.MapView;
+        const Marker = mod.Marker;
+        if (MapView && Marker) setMaps({ MapView, Marker });
+      } catch {
+        // react-native-maps not available (e.g. Expo Go) - use fallback
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!maps) {
     return (
       <MapFallback
         height={height}
@@ -106,6 +117,8 @@ export default function MapPicker({
       />
     );
   }
+
+  const { MapView, Marker } = maps;
 
   return (
     <View

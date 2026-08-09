@@ -4,10 +4,10 @@ const listeners = new Set<RealtimeListener>();
 let ws: WebSocket | null = null;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let pingTimer: ReturnType<typeof setInterval> | null = null;
-let connected = false;
 let apiUrl = "";
 let userId = "";
 let role = "";
+let authToken = "";
 
 export function onRealtimeEvent(listener: RealtimeListener): () => void {
   listeners.add(listener);
@@ -20,22 +20,23 @@ function notifyListeners(entity: string, action: string, data: any) {
   });
 }
 
-export function connectRealtime(baseUrl: string, newUserId?: string, newRole?: string) {
+export function connectRealtime(baseUrl: string, newUserId?: string, newRole?: string, token?: string) {
   apiUrl = baseUrl;
   if (newUserId) userId = newUserId;
   if (newRole) role = newRole;
+  if (token) authToken = token;
   if (ws) return;
 
   const url = baseUrl.replace(/^http/, "ws");
   const query = new URLSearchParams();
   if (userId) query.set("userId", userId);
   if (role) query.set("role", role);
+  if (authToken) query.set("token", authToken);
 
   try {
     ws = new WebSocket(`${url}/ws?${query.toString()}`);
 
     ws.onopen = () => {
-      connected = true;
       pingTimer = setInterval(() => {
         if (ws?.readyState === WebSocket.OPEN) {
           ws.send(JSON.stringify({ type: "ping" }));
@@ -53,7 +54,6 @@ export function connectRealtime(baseUrl: string, newUserId?: string, newRole?: s
     };
 
     ws.onclose = () => {
-      connected = false;
       clearInterval(pingTimer!);
       scheduleReconnect();
     };
@@ -74,17 +74,12 @@ export function disconnectRealtime() {
     ws.close();
     ws = null;
   }
-  connected = false;
 }
 
 function scheduleReconnect() {
   clearTimeout(reconnectTimer!);
   reconnectTimer = setTimeout(() => {
     ws = null;
-    connectRealtime(apiUrl, userId, role);
+    connectRealtime(apiUrl, userId, role, authToken);
   }, 3000);
-}
-
-export function isRealtimeConnected(): boolean {
-  return connected;
 }

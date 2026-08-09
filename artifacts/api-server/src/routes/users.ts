@@ -65,15 +65,15 @@ const adminUserCreateSchema = z.object({
   role: z
     .enum(["citizen", "volunteer", "ngo", "admin", "superadmin"])
     .default("citizen"),
-  phone: z.string().optional(),
+  phone: z.string().min(1),
   location: z
     .object({
       lat: z.number().optional(),
       lng: z.number().optional(),
       address: z.string().optional(),
-      district: z.string().optional(),
+      district: z.string().min(1),
     })
-    .optional(),
+    .default({ district: "Kathmandu" }),
 });
 
 const adminUserUpdateSchema = userUpdateSchema.extend({
@@ -292,7 +292,7 @@ router.post("/users", authenticate, authorizeSuperAdmin(), async (req, res) => {
     });
 
     const obj = user.toObject();
-    delete obj.passwordHash;
+    delete (obj as { passwordHash?: string }).passwordHash;
     notifyUserUpdate(obj);
     return res.status(201).json(created(withDisplayId(obj)));
   } catch (error) {

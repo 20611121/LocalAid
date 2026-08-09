@@ -66,6 +66,14 @@ function parseApiResponse<T = any>(body: any): T {
   return body as T;
 }
 
+function unwrapList<T = any>(json: any): T[] {
+  if (Array.isArray(json)) return json as T[];
+  if (json && typeof json === "object" && Array.isArray(json.data)) {
+    return json.data as T[];
+  }
+  return [];
+}
+
 // ============================================
 // FETCH WITH TIMEOUT + RETRY
 // ============================================
@@ -81,10 +89,14 @@ async function fetchWithTimeout(
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeout);
 
-    const response = await fetch(url, { ...options, signal: controller.signal });
-
-    clearTimeout(timeoutId);
-    return response;
+    try {
+      const response = await fetch(url, { ...options, signal: controller.signal });
+      clearTimeout(timeoutId);
+      return response;
+    } catch (error: any) {
+      clearTimeout(timeoutId);
+      throw error;
+    }
   } catch (error: any) {
     const isTimeout = error.message?.includes("timed out") || error.name === "AbortError";
 
@@ -109,13 +121,8 @@ export function setAuthTokenSync(token: string | null) {
   cachedAuthToken = token;
 }
 
-export async function setAuthToken(token: string | null) {
-  cachedAuthToken = token;
-  if (token) {
-    await AsyncStorage.setItem("auth_token", token).catch(() => {});
-  } else {
-    await AsyncStorage.removeItem("auth_token").catch(() => {});
-  }
+export function getAuthTokenSync(): string | null {
+  return cachedAuthToken;
 }
 
 async function getHeaders(): Promise<Record<string, string>> {
@@ -137,10 +144,6 @@ export async function checkApiHealth(): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-export function backgroundHealthCheck() {
-  checkApiHealth().catch(() => {});
 }
 
 // ============================================
@@ -176,13 +179,6 @@ export async function login(payload: {
   }
 
   return result;
-}
-
-export class AuthError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "AuthError";
-  }
 }
 
 export async function register(payload: {
@@ -228,7 +224,7 @@ export async function getRequests(): Promise<any[]> {
   });
   if (!res.ok) throw new Error("Failed to fetch requests");
   const json = parseApiResponse(await res.json());
-  return json || [];
+  return unwrapList(json);
 }
 
 export async function getCampaigns(): Promise<any[]> {
@@ -237,7 +233,7 @@ export async function getCampaigns(): Promise<any[]> {
   });
   if (!res.ok) throw new Error("Failed to fetch campaigns");
   const json = parseApiResponse(await res.json());
-  return json || [];
+  return unwrapList(json);
 }
 
 export async function getJoinedCampaigns(): Promise<any[]> {
@@ -246,7 +242,7 @@ export async function getJoinedCampaigns(): Promise<any[]> {
   });
   if (!res.ok) throw new Error("Failed to fetch joined campaigns");
   const json = parseApiResponse(await res.json());
-  return json || [];
+  return unwrapList(json);
 }
 
 export async function getCampaignParticipants(id: string): Promise<any[]> {
@@ -256,7 +252,7 @@ export async function getCampaignParticipants(id: string): Promise<any[]> {
   );
   if (!res.ok) throw new Error("Failed to fetch participants");
   const json = parseApiResponse(await res.json());
-  return json || [];
+  return unwrapList(json);
 }
 
 export async function getVolunteers(): Promise<any[]> {
@@ -265,7 +261,7 @@ export async function getVolunteers(): Promise<any[]> {
   });
   if (!res.ok) throw new Error("Failed to fetch volunteers");
   const json = parseApiResponse(await res.json());
-  return json || [];
+  return unwrapList(json);
 }
 
 export async function getNotifications(): Promise<any[]> {
@@ -274,7 +270,7 @@ export async function getNotifications(): Promise<any[]> {
   });
   if (!res.ok) throw new Error("Failed to fetch notifications");
   const json = parseApiResponse(await res.json());
-  return json || [];
+  return unwrapList(json);
 }
 
 // ============================================
@@ -490,7 +486,7 @@ export async function getChatMessages(taskId: string): Promise<ChatMessage[]> {
   });
   if (!res.ok) throw new Error("Failed to fetch chat messages");
   const json = parseApiResponse(await res.json());
-  return json || [];
+  return unwrapList(json);
 }
 
 export async function sendChatMessage(
@@ -517,7 +513,7 @@ export async function getChatThreads(userId: string): Promise<ChatThread[]> {
   );
   if (!res.ok) throw new Error("Failed to fetch chat threads");
   const json = parseApiResponse(await res.json());
-  return json || [];
+  return unwrapList(json);
 }
 
 // ============================================
@@ -525,7 +521,7 @@ export async function getChatThreads(userId: string): Promise<ChatThread[]> {
 // ============================================
 
 export async function registerPushToken(userId: string, pushToken: string): Promise<void> {
-  await fetchWithTimeout(
+  const res = await fetchWithTimeout(
     `${API_URL}/notifications/register-push`,
     {
       method: "POST",
@@ -536,4 +532,7 @@ export async function registerPushToken(userId: string, pushToken: string): Prom
     0,
     0,
   );
+  if (!res.ok) {
+    throw new Error("Failed to register push token");
+  }
 }

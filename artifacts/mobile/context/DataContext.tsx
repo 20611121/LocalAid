@@ -45,6 +45,15 @@ function deduplicate<T extends { id: string }>(items: T[]): T[] {
   return Array.from(seen.values());
 }
 
+function safeMerge<T extends { id: string }>(incoming: unknown, prev: T[]): T[] {
+  try {
+    const items = Array.isArray(incoming) ? (incoming as T[]) : [];
+    return deduplicate([...items, ...prev]);
+  } catch {
+    return prev;
+  }
+}
+
 export function DataProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [requests, setRequests] = useState<Request[]>([]);
@@ -60,6 +69,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       setCampaigns([]);
       setVolunteers([]);
       setNotifications([]);
+      // Reset throttle so the next login always triggers a fresh fetch.
+      lastRefreshRef.current = 0;
       return;
     }
 
@@ -69,7 +80,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
     try {
       const reqs = await api.getRequests();
-      setRequests((prev) => deduplicate([...reqs, ...prev]));
+      setRequests((prev) => safeMerge(reqs, prev));
     } catch {}
 
     try {
@@ -78,9 +89,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         api.getVolunteers(),
         api.getNotifications(),
       ]);
-      setCampaigns((prev) => deduplicate([...camps, ...prev]));
-      setVolunteers((prev) => deduplicate([...vols, ...prev]));
-      setNotifications((prev) => deduplicate([...notifs, ...prev]));
+      setCampaigns((prev) => safeMerge(camps, prev));
+      setVolunteers((prev) => safeMerge(vols, prev));
+      setNotifications((prev) => safeMerge(notifs, prev));
     } catch {}
   }, [user]);
 
@@ -160,7 +171,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const interval = setInterval(async () => {
       try {
         const notifs = await api.getNotifications();
-        setNotifications((prev) => deduplicate([...notifs, ...prev]));
+        setNotifications((prev) => safeMerge(notifs, prev));
       } catch {}
     }, 30000);
     return () => clearInterval(interval);

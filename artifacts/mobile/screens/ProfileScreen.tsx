@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { LinearGradient } from "expo-linear-gradient";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar, Badge, Button, Card, Divider } from "@/components/UI";
+import ThemedModal from "@/components/ThemedModal";
 import { useAuth } from "@/context/AuthContext";
 import { useData } from "@/context/DataContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -268,6 +269,7 @@ export default function ProfileScreen() {
 
   // Sign out
   const [signingOut, setSigningOut] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
 
   if (!user) return null;
 
@@ -421,28 +423,20 @@ export default function ProfileScreen() {
     }
   };
 
-  const handleSignOut = async () => {
-    const confirmed =
-      Platform.OS === "web"
-        ? window.confirm(t("signOutOfLocalAid"))
-        : await new Promise<boolean>((resolve) =>
-            Alert.alert(t("signOut"), t("areYouSureSignOut"), [
-              {
-                text: t("cancel"),
-                style: "cancel",
-                onPress: () => resolve(false),
-              },
-              {
-                text: t("signOut"),
-                style: "destructive",
-                onPress: () => resolve(true),
-              },
-            ]),
-          );
-    if (!confirmed) return;
+  const handleSignOut = () => {
+    setSignOutOpen(true);
+  };
+
+  const confirmSignOut = async () => {
+    setSignOutOpen(false);
     setSigningOut(true);
-    await logout();
-    router.replace("/login");
+    try {
+      await logout();
+      router.replace("/login");
+    } catch {
+      // Sign out is best-effort; still navigate back to the login screen.
+      router.replace("/login");
+    }
   };
 
   const handleDeleteAccount = () => {
@@ -471,8 +465,9 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.background }}
+    <>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={{
         paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 110,
       }}
@@ -1425,6 +1420,27 @@ export default function ProfileScreen() {
           style={{ marginBottom: 8 }}
         />
       </View>
-    </ScrollView>
+      </ScrollView>
+
+      <ThemedModal
+        visible={signOutOpen}
+        title={t("signOut")}
+        message={t("areYouSureSignOut")}
+        type="warning"
+        onClose={() => setSignOutOpen(false)}
+        actions={[
+          {
+            label: t("cancel"),
+            variant: "secondary",
+            onPress: () => setSignOutOpen(false),
+          },
+          {
+            label: t("signOut"),
+            variant: "destructive",
+            onPress: confirmSignOut,
+          },
+        ]}
+      />
+    </>
   );
 }

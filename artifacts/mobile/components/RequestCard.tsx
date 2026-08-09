@@ -1,4 +1,5 @@
-import { Feather, Ionicons } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
@@ -39,12 +40,10 @@ const STATUS_CONFIG: Record<
 
 interface RequestCardProps {
   request: Request;
-  showAssign?: boolean;
-  onAssign?: () => void;
   compact?: boolean;
 }
 
-export default function RequestCard({
+export default React.memo(function RequestCard({
   request,
   compact = false,
 }: RequestCardProps) {
@@ -196,4 +195,4 @@ export default function RequestCard({
       </View>
     </Card>
   );
-}
+});

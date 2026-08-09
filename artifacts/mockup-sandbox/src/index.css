@@ -10,6 +10,8 @@
   --radius-xl: calc(var(--radius) + 4px);
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
+  --color-text: hsl(var(--foreground));
+  --color-error: hsl(var(--destructive));
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
   --color-popover: hsl(var(--popover));

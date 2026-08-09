@@ -1,9 +1,5 @@
 import { realtimeManager } from "./realtime.js";
 
-export function notifyTaskUpdate(task: any) {
-  realtimeManager.broadcast("task", task.deleted ? "deleted" : "updated", task);
-}
-
 export function notifyRequestUpdate(request: any) {
   realtimeManager.broadcast("request", request.deleted ? "deleted" : "updated", request);
 }

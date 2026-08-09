@@ -4,6 +4,7 @@ import {
   setupUser,
   jsonHeaders,
   uniqueSuffix,
+  uniquePhone,
   type TestUser,
 } from "../helpers.js";
 
@@ -130,6 +131,7 @@ describe("Users Routes", () => {
           email: `admin-created-${s}@localaid-test.com`,
           password: "test123456",
           role: "volunteer",
+          phone: uniquePhone(),
         }),
       });
 
@@ -205,6 +207,7 @@ describe("Users Routes", () => {
           name: "First",
           email,
           role: "citizen",
+          phone: uniquePhone(),
         }),
       });
 
@@ -215,6 +218,7 @@ describe("Users Routes", () => {
           name: "Second",
           email,
           role: "citizen",
+          phone: uniquePhone(),
         }),
       });
 
@@ -232,6 +236,7 @@ describe("Users Routes", () => {
           name: `Suspend Target ${s}`,
           email: `suspend-target-${s}@localaid-test.com`,
           role: "citizen",
+          phone: uniquePhone(),
         }),
       });
       suspendedUserId = created.id;
@@ -332,6 +337,7 @@ describe("Users Routes", () => {
           name: `Delete Target ${s}`,
           email: `delete-target-${s}@localaid-test.com`,
           role: "citizen",
+          phone: uniquePhone(),
         }),
       });
 

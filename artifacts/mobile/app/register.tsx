@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -189,18 +189,18 @@ export default function RegisterScreen() {
         {label}
       </Text>
       <View
-        style={[
-          styles.inputContainer,
-          {
-            backgroundColor: colors.card,
-            borderColor:
-              errors[opts.key]
-                ? "#EF4444"
-                : focusedField === opts.key
-                  ? colors.primary
-                  : colors.border,
-          },
-        ]}
+          style={[
+            styles.inputContainer,
+            {
+              backgroundColor: colors.card,
+              borderColor:
+                errors[opts.key]
+                  ? colors.destructive
+                  : focusedField === opts.key
+                    ? colors.primary
+                    : colors.border,
+            },
+          ]}
       >
         <TextInput
           value={value}
@@ -233,7 +233,7 @@ export default function RegisterScreen() {
         <Text
           style={{
             fontSize: 12,
-            color: "#EF4444",
+            color: colors.destructive,
             fontFamily: "Inter_400Regular",
           }}
         >

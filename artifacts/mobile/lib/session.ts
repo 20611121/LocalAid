@@ -204,20 +204,4 @@ export const sessionManager = {
     await AsyncStorage.removeItem(SESSION_CACHE_KEY);
     await deleteSecureItem(FULL_SESSION_KEY);
   },
-
-  clearUser: async (): Promise<void> => {
-    await AsyncStorage.removeItem(SESSION_CACHE_KEY);
-  },
-
-  isValid: async (): Promise<boolean> => {
-    try {
-      const [token, user] = await Promise.all([
-        sessionManager.getToken(),
-        sessionManager.getUser(),
-      ]);
-      return !!token && !!user;
-    } catch {
-      return false;
-    }
-  },
 };

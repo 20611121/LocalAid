@@ -208,7 +208,7 @@ router.get(
           ["accepted", "assigned"].includes(entry.status),
         );
         const completed = (request.timeline || []).find((entry: any) =>
-          ["completed", "resolved"].includes(entry.status),
+          ["completed", "resolved", "FINISHED"].includes(entry.status),
         );
         const volunteerHistory = (request.timeline || [])
           .filter((entry: any) =>
@@ -287,7 +287,7 @@ router.get(
           AidRequest.find({ citizenId: user.id }).lean(),
           AidRequest.find({
             assignedVolunteerId: user.id,
-            status: { $in: ["completed", "resolved"] },
+            status: { $in: ["completed", "resolved", "FINISHED"] },
           }).lean(),
         ]);
 
@@ -341,11 +341,11 @@ router.get(
           }),
           AidRequest.countDocuments({
             ...query,
-            status: { $in: ["completed", "resolved"] },
+            status: { $in: ["completed", "resolved", "FINISHED"] },
           }),
           AidRequest.countDocuments({
             ...query,
-            status: { $nin: ["completed", "resolved", "cancelled"] },
+            status: { $nin: ["completed", "resolved", "FINISHED", "cancelled"] },
             createdAt: { $lt: overdueThreshold },
           }),
         ]);
@@ -377,7 +377,7 @@ router.get(
         AidRequest.countDocuments(query),
         AidRequest.find({
           ...query,
-          status: { $in: ["completed", "resolved"] },
+          status: { $in: ["completed", "resolved", "FINISHED"] },
         }).lean(),
       ]);
 
@@ -390,9 +390,14 @@ router.get(
       let validCompletionsCount = 0;
 
       for (const task of completedTasks) {
-        if (task.createdAt && task.completedAt) {
+        if (
+          task.createdAt &&
+          (task as { completedAt?: string }).completedAt
+        ) {
           const start = new Date(task.createdAt).getTime();
-          const end = new Date(task.completedAt).getTime();
+          const end = new Date(
+            (task as { completedAt?: string }).completedAt as string,
+          ).getTime();
           if (end > start) {
             totalDurationMs += end - start;
             validCompletionsCount++;
@@ -419,7 +424,7 @@ router.get(
           categoryBreakdown[cat] = { total: 0, completed: 0 };
         }
         categoryBreakdown[cat].total++;
-        if (["completed", "resolved"].includes(t.status)) {
+        if (["completed", "resolved", "FINISHED"].includes(t.status)) {
           categoryBreakdown[cat].completed++;
         }
       }

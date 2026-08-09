@@ -1,4 +1,5 @@
-import { Feather, Ionicons } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
@@ -28,7 +29,7 @@ interface TaskCardProps {
   isAssigned?: boolean;
 }
 
-export default function TaskCard({
+export default React.memo(function TaskCard({
   task,
   onAccept,
   onUpdateStatus,
@@ -274,4 +275,4 @@ export default function TaskCard({
       </View>
     </Card>
   );
-}
+});

@@ -6,6 +6,7 @@ import { authorizeSuperAdmin } from "../middlewares/authorize.js";
 import { notifyRequestUpdate, notifyNewActivity } from "../lib/notify.js";
 import { notifyUser } from "../lib/notification-helper.js";
 import { success, created, error as apiError, paginated } from "../lib/response.js";
+import { logger } from "../lib/logger.js";
 
 const router: IRouter = Router();
 
@@ -118,7 +119,7 @@ router.get("/requests", authenticate, async (req, res) => {
       paginated(requests || [], { total, page, limit, totalPages: Math.ceil(total / limit) }),
     );
   } catch (error) {
-    console.error("[GET /requests] Error:", error);
+    logger.error({ err: error }, "[GET /requests] Error");
     return res.status(500).json(apiError("Failed to fetch requests"));
   }
 });
@@ -128,9 +129,27 @@ router.get("/requests/:id", authenticate, async (req, res) => {
   try {
     const request = await AidRequest.findOne({ id: req.params.id }).lean();
     if (!request) return res.status(404).json(apiError("Request not found"));
+
+    const currentUser = req.user!;
+    if (currentUser.role === "citizen" && request.citizenId !== currentUser.id) {
+      return res.status(403).json(apiError("Forbidden: not your request"));
+    }
+
+    if (currentUser.role === "volunteer") {
+      const isAssigned = request.assignedVolunteerId === currentUser.id;
+      const isOpen =
+        request.status === "submitted" &&
+        !request.assignedVolunteerId;
+      if (!isAssigned && !isOpen) {
+        return res
+          .status(403)
+          .json(apiError("Forbidden: not your assigned task"));
+      }
+    }
+
     return res.json(success(request));
   } catch (error) {
-    console.error("[GET /requests/:id] Error:", error);
+    logger.error({ err: error }, "[GET /requests/:id] Error");
     return res.status(500).json(apiError("Failed to fetch request"));
   }
 });
@@ -209,24 +228,19 @@ router.post("/requests", authenticate, async (req, res) => {
         });
       }
     } catch (err) {
-      console.error("[Notification] Failed to notify volunteers:", err);
+      logger.error({ err }, "[Notification] Failed to notify volunteers");
     }
 
     return res
       .status(201)
       .json(
         created(
-          newRequest.toObject
-            ? { ...newRequest.toObject(), passwordHash: undefined }
-            : newRequest,
+          newRequest.toObject ? { ...newRequest.toObject() } : newRequest,
         ),
       );
   } catch (error) {
-    const errorMsg = error instanceof Error ? error.message : String(error);
-    console.error("[POST /requests] Error:", errorMsg);
-    return res
-      .status(500)
-      .json(apiError("Failed to create request: " + errorMsg));
+    logger.error({ err: error }, "[POST /requests] Error");
+    return res.status(500).json(apiError("Failed to create request"));
   }
 });
 
@@ -301,15 +315,11 @@ router.put("/requests/:id", authenticate, async (req, res) => {
         },
       ];
 
-      // Normalize "FINISHED" → "completed" so all portals see the same status
-      if (updatedData.status === "FINISHED") {
-        updatedData.status = "completed";
-      }
-
-      const isCompletedStatus = ["completed", "resolved"].includes(
+      // "FINISHED" is stored verbatim and treated as a completed status
+      const isCompletedStatus = ["completed", "resolved", "FINISHED"].includes(
         updatedData.status,
       );
-      const wasAlreadyCompleted = ["completed", "resolved"].includes(
+      const wasAlreadyCompleted = ["completed", "resolved", "FINISHED"].includes(
         existing.status,
       );
 
@@ -400,7 +410,7 @@ router.put("/requests/:id", authenticate, async (req, res) => {
 
     return res.json(success(updatedRequest));
   } catch (error) {
-    console.error("[PUT /requests/:id] Error:", error);
+    logger.error({ err: error }, "[PUT /requests/:id] Error");
     return res.status(500).json(apiError("Failed to update request"));
   }
 });
@@ -419,7 +429,7 @@ router.delete(
       notifyRequestUpdate({ id, deleted: true });
       return res.json(success(null, "Request deleted successfully"));
     } catch (error) {
-      console.error("[DELETE /requests/:id] Error:", error);
+      logger.error({ err: error }, "[DELETE /requests/:id] Error");
       return res.status(500).json(apiError("Failed to delete request"));
     }
   },

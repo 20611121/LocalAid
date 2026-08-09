@@ -19,9 +19,11 @@ export function useWebSocket(
       const baseUrl = apiBase.replace(/\/api\/?$/, "").replace(/\/$/, "");
       const userId = (typeof window !== "undefined" && localStorage.getItem("user_id")) || "";
       const role = (typeof window !== "undefined" && localStorage.getItem("user_role")) || "";
+      const token = (typeof window !== "undefined" && localStorage.getItem("admin_token")) || "";
       const query = new URLSearchParams();
       if (userId) query.set("userId", userId);
       if (role) query.set("role", role);
+      if (token) query.set("token", token);
       const wsUrl = baseUrl.replace(/^http/, "ws") + "/ws?" + query.toString();
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
