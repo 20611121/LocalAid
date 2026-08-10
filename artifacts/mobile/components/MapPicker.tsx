@@ -23,6 +23,31 @@ interface LazyMaps {
   Marker: any;
 }
 
+let mapsCache: LazyMaps | null = null;
+let mapsPromise: Promise<LazyMaps | null> | null = null;
+
+function loadMaps(): Promise<LazyMaps | null> {
+  if (mapsCache) return Promise.resolve(mapsCache);
+  if (!mapsPromise) {
+    mapsPromise = (async () => {
+      try {
+        const mod: any = await import("react-native-maps");
+        const MapView = mod.default || mod.MapView;
+        const Marker = mod.Marker;
+        if (MapView && Marker) {
+          mapsCache = { MapView, Marker };
+          return mapsCache;
+        }
+        return null;
+      } catch {
+        // react-native-maps not available (e.g. Expo Go) - use fallback
+        return null;
+      }
+    })();
+  }
+  return mapsPromise;
+}
+
 function MapFallback({
   height,
   readOnly,
@@ -87,21 +112,13 @@ export default function MapPicker({
       ? { latitude, longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 }
       : KATHMANDU_REGION,
   );
-  const [maps, setMaps] = useState<LazyMaps | null>(null);
+  const [maps, setMaps] = useState<LazyMaps | null>(mapsCache);
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        const mod: any = await import("react-native-maps");
-        if (cancelled) return;
-        const MapView = mod.default || mod.MapView;
-        const Marker = mod.Marker;
-        if (MapView && Marker) setMaps({ MapView, Marker });
-      } catch {
-        // react-native-maps not available (e.g. Expo Go) - use fallback
-      }
-    })();
+    loadMaps().then((m) => {
+      if (!cancelled) setMaps(m);
+    });
     return () => {
       cancelled = true;
     };

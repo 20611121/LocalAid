@@ -20,6 +20,10 @@ import { useColors } from "@/hooks/useColors";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+function withAlpha(hex: string, alpha: string): string {
+  return /^#[0-9a-fA-F]{6}$/.test(hex) ? hex + alpha : hex;
+}
+
 interface ButtonProps {
   title: string;
   onPress: () => void;
@@ -268,18 +272,18 @@ export function Badge({ label, variant = "default", size = "sm" }: BadgeProps) {
   const getBadgeColors = (): { bg: string; text: string } => {
     switch (variant) {
       case "success":
-        return { bg: colors.success + "20", text: colors.success };
+        return { bg: withAlpha(colors.success, "20"), text: colors.success };
       case "warning":
-        return { bg: colors.warning + "20", text: colors.warning };
+        return { bg: withAlpha(colors.warning, "20"), text: colors.warning };
       case "error":
-        return { bg: colors.destructive + "20", text: colors.destructive };
+        return { bg: withAlpha(colors.destructive, "20"), text: colors.destructive };
       case "info":
-        return { bg: colors.info + "20", text: colors.info };
+        return { bg: withAlpha(colors.info, "20"), text: colors.info };
       case "accent":
-        return { bg: colors.accent + "20", text: colors.accent };
+        return { bg: withAlpha(colors.accent, "20"), text: colors.accent };
       case "overlay":
         return {
-          bg: colors.primaryForeground + "20",
+          bg: withAlpha(colors.primaryForeground, "20"),
           text: colors.primaryForeground,
         };
       case "outline":
@@ -425,7 +429,7 @@ export function StatCard({
         {icon && (
           <View
             style={{
-              backgroundColor: c + "12",
+              backgroundColor: withAlpha(c, "12"),
               borderRadius: 10,
               padding: 8,
             }}
@@ -487,7 +491,7 @@ export function EmptyState({
     >
       <View
         style={{
-          backgroundColor: colors.primary + "10",
+          backgroundColor: withAlpha(colors.primary, "10"),
           borderRadius: 28,
           padding: 24,
           marginBottom: 8,

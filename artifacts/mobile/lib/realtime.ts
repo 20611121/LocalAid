@@ -74,6 +74,12 @@ export function disconnectRealtime() {
     ws.close();
     ws = null;
   }
+  reconnectTimer = null;
+  pingTimer = null;
+  apiUrl = "";
+  userId = "";
+  role = "";
+  authToken = "";
 }
 
 function scheduleReconnect() {
